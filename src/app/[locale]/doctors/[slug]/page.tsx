@@ -237,6 +237,12 @@ export default async function DoctorProfilePage({
                 </a>
               </dd>
             </dl>
+            <Link
+              href={`/clinics/${clinic.slug}`}
+              className="inline-block text-sm font-medium text-primary hover:underline"
+            >
+              {t("viewClinic")}
+            </Link>
           </section>
         </div>
 

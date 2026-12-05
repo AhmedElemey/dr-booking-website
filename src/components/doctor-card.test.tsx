@@ -27,6 +27,9 @@ describe("DoctorCard", () => {
     expect(screen.getByRole("link", { name: "Book now" }).getAttribute("href")).toBe(
       "/en/doctors/sara-hassan/book",
     );
+    expect(screen.getByRole("link", { name: "Moonlight Dental Center" }).getAttribute("href")).toBe(
+      "/en/clinics/moonlight",
+    );
     expect(screen.getByText(/EGP/)).toBeTruthy();
     expect(screen.getByText("12 years of experience")).toBeTruthy();
     expect(screen.getByText("General Dentistry")).toBeTruthy();

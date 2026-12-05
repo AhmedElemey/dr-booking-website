@@ -10,18 +10,22 @@ async function call(path: string, lang: "ar" | "en" = "en") {
   return handleMockRequest(path, { headers: { "accept-language": lang } }, NOW);
 }
 
+const doctors = async (path: string, lang: "ar" | "en" = "en") =>
+  (await (await call(path, lang)).json()) as Paged<DoctorSummary>;
+
 describe("clinic directory", () => {
   beforeEach(() => resetMockState());
 
-  it("lists the regions clinics are grouped by", async () => {
-    const en = (await (await call("/regions")).json()) as string[];
-    const ar = (await (await call("/regions", "ar")).json()) as string[];
+  it("lists the regions and cities the clinics are in", async () => {
+    const regions = (await (await call("/regions")).json()) as string[];
+    const cities = (await (await call("/cities")).json()) as string[];
 
-    expect(en).toEqual(["Cairo"]);
-    expect(ar).toEqual(["القاهرة"]);
+    expect(regions).toEqual(["Cairo", "Giza"]);
+    expect(cities).toHaveLength(2);
+    expect(cities).toContain("Cairo");
   });
 
-  it("serves one clinic page by its slug", async () => {
+  it("serves one clinic page by its slug, with its own logo and cover", async () => {
     const en = (await (await call("/clinics/moonlight")).json()) as ClinicPage;
     const ar = (await (await call("/clinics/moonlight", "ar")).json()) as ClinicPage;
 
@@ -29,7 +33,17 @@ describe("clinic directory", () => {
     expect(en.region).toBe("Cairo");
     expect(en.phone).toBeTruthy();
     expect(en.doctors).toBe(3);
+    expect(en.logoUrl).toBe("/demo/clinic-logo.svg");
+    expect(en.coverImageUrl).toBe("/demo/clinic-cover.svg");
     expect(ar.name).not.toBe(en.name);
+  });
+
+  it("gives the second clinic its own region and doctors", async () => {
+    const giza = (await (await call("/clinics/nile-dental")).json()) as ClinicPage;
+
+    expect(giza.region).toBe("Giza");
+    expect(giza.doctors).toBe(1);
+    expect(giza.logoUrl).toBe("/demo/clinic-logo-nile.svg");
   });
 
   it("answers 404 for an unknown clinic slug", async () => {
@@ -39,11 +53,25 @@ describe("clinic directory", () => {
   });
 
   it("filters the doctor list by clinic slug", async () => {
-    const here = (await (await call("/doctors?clinic=moonlight")).json()) as Paged<DoctorSummary>;
-    const elsewhere = (await (await call("/doctors?clinic=some-other-clinic")).json()) as Paged<DoctorSummary>;
+    const here = await doctors("/doctors?clinic=moonlight");
+    const giza = await doctors("/doctors?clinic=nile-dental");
+    const elsewhere = await doctors("/doctors?clinic=some-other-clinic");
 
     expect(here.totalCount).toBe(3);
     expect(here.items.every((d) => d.clinic.slug === "moonlight")).toBe(true);
+    expect(giza.items.map((d) => d.slug)).toEqual(["hala-nabil"]);
     expect(elsewhere.totalCount).toBe(0);
+  });
+
+  it("filters the doctor list by region, in either language", async () => {
+    const cairo = await doctors("/doctors?region=Cairo");
+    const giza = await doctors("/doctors?region=Giza");
+    const arabic = await doctors("/doctors?region=القاهرة", "ar");
+    const empty = await doctors("/doctors?region=Alexandria");
+
+    expect(cairo.totalCount).toBe(3);
+    expect(giza.items.map((d) => d.clinic.slug)).toEqual(["nile-dental"]);
+    expect(arabic.totalCount).toBe(3);
+    expect(empty.totalCount).toBe(0);
   });
 });

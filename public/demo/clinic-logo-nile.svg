@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Clinic logo">
+  <rect width="200" height="200" rx="46" fill="#0E9F9A"/>
+  <path d="M100 38c-25 0-41 17-41 44 0 21 6 38 13 55 5 13 18 13 21-3 2-14 4-24 7-24s5 10 7 24c3 16 16 16 21 3 7-17 13-34 13-55 0-27-16-44-41-44z" fill="#ffffff"/>
+  <circle cx="100" cy="96" r="9" fill="#0E9F9A"/>
+</svg>
