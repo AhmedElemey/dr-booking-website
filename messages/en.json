@@ -1,4 +1,13 @@
 {
+  "Clinics": {
+    "metaDescription": "{name} in {city}: address, phone number, the clinic's doctors and online booking.",
+    "call": "Call the clinic {phone}",
+    "logoAlt": "{name} logo",
+    "coverAlt": "{name} cover photo",
+    "searchRegion": "Doctors in {region}",
+    "doctorsTitle": "Doctors at this clinic ({count})",
+    "noDoctors": "No published doctors at this clinic yet."
+  },
   "Meta": {
     "siteName": "{brand}",
     "description": "Find a trusted dentist near you and book a real, open appointment online in under a minute. Pay at the clinic."
@@ -73,20 +82,24 @@
   "Doctors": {
     "metaTitle": "Find a dentist in Egypt",
     "metaTitleSpecialty": "{specialty} dentists in Egypt",
-    "metaDescription": "Browse dentists by specialty and city, compare fees and experience, and book an open appointment online.",
+    "metaDescription": "Browse dentists by specialty, region and city, compare fees and experience, and book an open appointment online.",
     "title": "Find a dentist",
     "filtersTitle": "Filters",
     "searchLabel": "Doctor name",
     "searchPlaceholder": "Search by name",
     "specialtyLabel": "Specialty",
     "allSpecialties": "All specialties",
+    "regionLabel": "Region",
+    "allRegions": "All regions",
     "cityLabel": "City",
     "allCities": "All cities",
     "apply": "Apply filters",
     "reset": "Clear filters",
+    "clinicFilter": "Doctors at {clinic}",
+    "clearClinic": "Show all dentists",
     "resultsCount": "{count, plural, =0 {No dentists found} one {1 dentist found} other {{n} dentists found}}",
     "noResults": "No dentists match your search",
-    "noResultsHint": "Try another specialty or city, or clear the filters.",
+    "noResultsHint": "Try another specialty, region or city, or clear the filters.",
     "yearsExperience": "{count, plural, one {1 year of experience} other {{n} years of experience}}",
     "fee": "Consultation {fee}",
     "viewProfile": "View profile",
@@ -113,6 +126,7 @@
     "address": "Address",
     "phone": "Phone",
     "directions": "Get directions",
+    "viewClinic": "Clinic page",
     "services": "Treatments",
     "servicesHint": "Duration and price are informational.",
     "noServices": "The clinic has not listed treatments yet.",

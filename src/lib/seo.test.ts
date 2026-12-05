@@ -12,7 +12,7 @@ const doctor: DoctorProfile = {
   photoUrl: "https://cdn.example/sara.jpg",
   specialty: { id: "s1", name: "General Dentistry" },
   clinic: {
-    id: "c1",
+    id: "c1", slug: "moonlight",
     name: "Moonlight Dental Center",
     city: "Cairo",
     address: "12 Road 9, Maadi",

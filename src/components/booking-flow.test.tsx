@@ -13,7 +13,7 @@ const doctor: DoctorProfile = {
   photoUrl: null,
   specialty: { id: "s1", name: "General Dentistry" },
   clinic: {
-    id: "c1",
+    id: "c1", slug: "moonlight",
     name: "Moonlight Dental Center",
     city: "Cairo",
     address: "12 Road 9, Maadi",
@@ -46,7 +46,7 @@ const appointment = {
   startsAtLocal: "2026-11-02T09:00:00",
   timezone: "Africa/Cairo",
   doctor: { id: "d1", slug: "sara-hassan", name: "Dr. Sara Hassan" },
-  clinic: { id: "c1", name: "Moonlight Dental Center", address: "12 Road 9, Maadi", phone: "+20225550100" },
+  clinic: { id: "c1", slug: "moonlight", name: "Moonlight Dental Center", address: "12 Road 9, Maadi", phone: "+20225550100" },
 };
 
 async function pickFirstSlot() {

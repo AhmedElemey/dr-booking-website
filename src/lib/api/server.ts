@@ -2,6 +2,7 @@ import { catalogAuthHeaders } from "../gates";
 import { backendFetch } from "./backend";
 import { parseResponse } from "./errors";
 import type {
+  ClinicPage,
   DoctorProfile,
   DoctorSearchParams,
   DoctorSummary,
@@ -46,6 +47,16 @@ export function getSpecialties(locale: string) {
 
 export function getCities(locale: string) {
   return getJson<string[]>("/cities", locale);
+}
+
+/** The governorates a patient can search by (Dakahlia, Gharbia, ...). */
+export function getRegions(locale: string) {
+  return getJson<string[]>("/regions", locale);
+}
+
+/** One clinic by its slug: the page the /c short link lands on. */
+export function getClinic(locale: string, slug: string) {
+  return getJson<ClinicPage>(`/clinics/${encodeURIComponent(slug)}`, locale);
 }
 
 export function searchDoctors(locale: string, params: DoctorSearchParams = {}) {

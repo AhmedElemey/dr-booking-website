@@ -12,7 +12,7 @@ const doctor: DoctorSummary = {
   name: "Dr. Sara Hassan",
   photoUrl: null,
   specialty: { id: "s1", name: "General Dentistry" },
-  clinic: { id: "c1", name: "Moonlight Dental Center", city: "Cairo" },
+  clinic: { id: "c1", slug: "moonlight", name: "Moonlight Dental Center", city: "Cairo" },
   yearsExperience: 12,
   consultationFeeEgp: 300,
 };
@@ -26,6 +26,9 @@ describe("DoctorCard", () => {
     );
     expect(screen.getByRole("link", { name: "Book now" }).getAttribute("href")).toBe(
       "/en/doctors/sara-hassan/book",
+    );
+    expect(screen.getByRole("link", { name: "Moonlight Dental Center" }).getAttribute("href")).toBe(
+      "/en/clinics/moonlight",
     );
     expect(screen.getByText(/EGP/)).toBeTruthy();
     expect(screen.getByText("12 years of experience")).toBeTruthy();

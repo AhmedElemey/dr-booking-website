@@ -77,7 +77,10 @@ export function DoctorCard({
         <p className="text-sm font-medium text-accent">{doctor.specialty.name}</p>
         {features.reviews && doctor.rating ? <RatingBadge rating={doctor.rating} /> : null}
         <p className="text-sm text-muted">
-          {doctor.clinic.name} — {cityLabel(doctor.clinic.city, locale)}
+          <Link href={`/clinics/${doctor.clinic.slug}`} className="font-medium hover:underline">
+            {doctor.clinic.name}
+          </Link>{" "}
+          — {cityLabel(doctor.clinic.city, locale)}
         </p>
         <p className="flex flex-wrap gap-x-4 text-sm text-muted">
           {doctor.yearsExperience ? (

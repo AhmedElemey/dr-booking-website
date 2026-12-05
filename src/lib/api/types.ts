@@ -12,9 +12,27 @@ export type Specialty = { id: string; name: string };
 
 export type ClinicSummary = {
   id: string;
+  slug: string;
   name: string;
   city: string;
   address?: string;
+};
+
+/** The clinic page: what /c/{slug} sends a patient to. */
+export type ClinicPage = {
+  id: string;
+  slug: string;
+  name: string;
+  address: string;
+  city: string;
+  region: string;
+  phone: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  timezone: string;
+  logoUrl?: string | null;
+  coverImageUrl?: string | null;
+  doctors: number;
 };
 
 export type Named = { id: string; name: string };
@@ -281,6 +299,10 @@ export type TokenResponse = {
 export type DoctorSearchParams = {
   specialtyId?: string;
   city?: string;
+  /** The governorate (Dakahlia, Gharbia, ...). */
+  region?: string;
+  /** One clinic by its slug: what a clinic page asks for. */
+  clinic?: string;
   q?: string;
   insuranceProviderId?: string;
   page?: number;
