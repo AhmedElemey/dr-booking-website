@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 
 import { Link } from "@/i18n/navigation";
-import { brandName, clinicConfig } from "@/lib/clinic-config";
+import { clinicConfig } from "@/lib/clinic-config";
 import { ApiError } from "@/lib/api/errors";
 import type { BookingInput } from "@/lib/api/client";
 import type { Appointment, AppointmentMode, DoctorProfile, User } from "@/lib/api/types";
@@ -169,7 +169,7 @@ export function BookingFlow({
     if (!appointment) return;
     const blob = new Blob(
       [buildIcs(appointment, t("calendarSummary", { name: doctor.name }), {
-          name: brandName(locale),
+          name: appointment.clinic.name,
           slug: clinicConfig.slug,
         })],
       { type: "text/calendar;charset=utf-8" },

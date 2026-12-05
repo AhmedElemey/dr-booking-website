@@ -144,6 +144,10 @@ describe("brand helpers", () => {
     expect(brandTagline("en")).toBe(clinicConfig.tagline.en);
   });
 
+  it("names the platform rather than one clinic", () => {
+    expect(brandName("en")).toBe("Dr-booking");
+  });
+
   it("derives phone and email", () => {
     expect(dialablePhone("+20 (100) 000-0000")).toBe("+201000000000");
     expect(contactEmail()).toBe(`hello@${rawConfig().website.domain}`);
