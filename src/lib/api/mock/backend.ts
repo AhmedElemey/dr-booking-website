@@ -13,6 +13,7 @@ import {
 } from "../../clinic-config";
 import {
   clinic,
+  clinics,
   coupons,
   DEMO_CLOSURE_DAYS,
   DEMO_CLOSURE_NAME,
@@ -26,7 +27,7 @@ import {
   reviews as seedReviews,
   specialties,
 } from "./fixtures";
-import type { MockCoupon, MockDoctor } from "./fixtures";
+import type { MockClinic, MockCoupon, MockDoctor } from "./fixtures";
 
 // In-memory stand-in for the Dr booking API (MOCK_API=1). It follows the spec's
 // contract closely enough for the website to be demoed without the backend:
@@ -398,13 +399,26 @@ function specialtyDto(id: string, lang: Lang) {
   return { id: sp.id, name: localized(sp.name, lang) };
 }
 
-function clinicSummary(lang: Lang) {
+/** The clinic a doctor works at; the first demo clinic is the fallback. */
+function clinicOf(d: MockDoctor): MockClinic {
+  return clinics.find((c) => c.slug === d.clinicSlug) ?? clinic;
+}
+
+function clinicSummary(lang: Lang, c: MockClinic = clinic) {
   return {
-    id: clinic.id,
-    name: localized(clinic.name, lang),
-    city: localized(clinic.city, lang),
-    address: localized(clinic.address, lang),
+    id: c.id,
+    slug: c.slug,
+    name: localized(c.name, lang),
+    city: localized(c.city, lang),
+    address: localized(c.address, lang),
   };
+}
+
+/** The distinct values the API would list for one clinic field: the region is plain English text,
+ * the same value the doctor search filters on, while the demo's city is localized. */
+function distinctClinicField(field: "city" | "region", lang: Lang) {
+  const values = clinics.map((c) => (field === "region" ? c.region.en : localized(c.city, lang)));
+  return [...new Set(values)].sort((a, b) => a.localeCompare(b));
 }
 
 function firstName(full: string | null): string {
@@ -468,7 +482,7 @@ function doctorSummary(d: MockDoctor, lang: Lang, features: Features, now: Date)
     name: localized(d.name, lang),
     photoUrl: null,
     specialty: specialtyDto(d.specialtyId, lang),
-    clinic: clinicSummary(lang),
+    clinic: clinicSummary(lang, clinicOf(d)),
     yearsExperience: d.yearsExperience,
     consultationFeeEgp: d.consultationFeeEgp,
     rating: features.reviews ? ratingOf(d.id, lang, now) : null,
@@ -482,12 +496,12 @@ function doctorProfile(d: MockDoctor, lang: Lang, features: Features, now: Date)
     ...doctorSummary(d, lang, features, now),
     bio: localized(d.bio, lang),
     clinic: {
-      ...clinicSummary(lang),
-      address: localized(clinic.address, lang),
-      phone: clinic.phone,
-      latitude: clinic.latitude,
-      longitude: clinic.longitude,
-      timezone: clinic.timezone,
+      ...clinicSummary(lang, clinicOf(d)),
+      address: localized(clinicOf(d).address, lang),
+      phone: clinicOf(d).phone,
+      latitude: clinicOf(d).latitude,
+      longitude: clinicOf(d).longitude,
+      timezone: clinicOf(d).timezone,
     },
     services: d.services.map((x) => ({
       id: x.id,
@@ -506,6 +520,7 @@ function memberRef(id: string | undefined) {
 function appointmentDto(a: MockAppointment, lang: Lang, features: Features) {
   const slot = state().slots.find((x) => x.id === a.slotId)!;
   const doctor = doctors.find((x) => x.id === slot.doctorId)!;
+  const at = clinicOf(doctor);
   const service = doctor.services.find((x) => x.id === a.serviceId);
   const total = a.priceEgp == null ? null : Math.max(0, a.priceEgp - a.discountEgp);
   return {
@@ -518,12 +533,12 @@ function appointmentDto(a: MockAppointment, lang: Lang, features: Features) {
     timezone: MOCK_TIMEZONE,
     doctor: { id: doctor.id, slug: doctor.slug, name: localized(doctor.name, lang), photoUrl: null },
     clinic: {
-      id: clinic.id,
-      name: localized(clinic.name, lang),
-      address: localized(clinic.address, lang),
-      phone: clinic.phone,
-      latitude: clinic.latitude,
-      longitude: clinic.longitude,
+      id: at.id,
+      name: localized(at.name, lang),
+      address: localized(at.address, lang),
+      phone: at.phone,
+      latitude: at.latitude,
+      longitude: at.longitude,
     },
     service: service
       ? {
@@ -713,7 +728,25 @@ export async function handleMockRequest(
     return Response.json(specialties.map((x) => specialtyDto(x.id, lang)));
   }
   if (method === "GET" && root === "cities") {
-    return Response.json([localized(clinic.city, lang)]);
+    return Response.json(distinctClinicField("city", lang));
+  }
+  if (method === "GET" && root === "regions") {
+    return Response.json(distinctClinicField("region", lang));
+  }
+  if (method === "GET" && root === "clinics" && second) {
+    const c = clinics.find((x) => x.slug === second);
+    if (!c) return problem("NOT_FOUND", lang);
+    return Response.json({
+      ...clinicSummary(lang, c),
+      region: localized(c.region, lang),
+      phone: c.phone,
+      latitude: c.latitude,
+      longitude: c.longitude,
+      timezone: c.timezone,
+      logoUrl: c.logoUrl,
+      coverImageUrl: c.coverImageUrl,
+      doctors: doctors.filter((d) => clinicOf(d).slug === c.slug).length,
+    });
   }
   if (method === "GET" && root === "insurance-providers") {
     if (!features.insurance) return off("insurance");
@@ -745,11 +778,20 @@ export async function handleMockRequest(
     const q = nameOnly(url.searchParams.get("q") ?? "");
     const specialtyId = url.searchParams.get("specialtyId");
     const insuranceProviderId = features.insurance ? url.searchParams.get("insuranceProviderId") : null;
+    const region = nameOnly(url.searchParams.get("region") ?? "");
     const city = nameOnly(url.searchParams.get("city") ?? "");
+    const clinicSlug = url.searchParams.get("clinic");
     const matches = doctors
+      .filter((d) => !clinicSlug || clinicOf(d).slug === clinicSlug)
       .filter((d) => !specialtyId || d.specialtyId === specialtyId)
       .filter((d) => !insuranceProviderId || d.insuranceIds.includes(insuranceProviderId))
-      .filter(() => !city || [clinic.city.ar, clinic.city.en].map(nameOnly).includes(city))
+      .filter(
+        (d) =>
+          !region || [clinicOf(d).region.ar, clinicOf(d).region.en].map(nameOnly).includes(region),
+      )
+      .filter(
+        (d) => !city || [clinicOf(d).city.ar, clinicOf(d).city.en].map(nameOnly).includes(city),
+      )
       .filter((d) => !q || [d.name.ar, d.name.en].some((n) => nameOnly(n).includes(q)))
       .map((d) => doctorSummary(d, lang, features, now));
     return Response.json(paged(matches, url));

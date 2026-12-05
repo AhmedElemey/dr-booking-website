@@ -1,5 +1,6 @@
-// Demo fixtures for MOCK_API=1: one Cairo clinic, three doctors, the seeded
-// specialties and a logged-in patient. All names are fictional.
+// Demo fixtures for MOCK_API=1: two Cairo-area clinics in two governorates,
+// four doctors, the seeded specialties and a logged-in patient. All names are
+// fictional.
 
 export const MOCK_TIMEZONE = "Africa/Cairo";
 
@@ -14,8 +15,27 @@ export const specialties: { id: string; name: Bilingual }[] = [
   { id: "a1000000-0000-4000-8000-000000000006", name: { ar: "جراحة الفم", en: "Oral Surgery" } },
 ];
 
-export const clinic = {
+export type MockClinic = {
+  id: string;
+  slug: string;
+  /** The governorate: the patient searches by region as well as by town. */
+  region: Bilingual;
+  name: Bilingual;
+  address: Bilingual;
+  city: Bilingual;
+  phone: string;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+  /** The clinic page's own branding. The real API answers absolute upload URLs; the demo serves its own files. */
+  logoUrl: string | null;
+  coverImageUrl: string | null;
+};
+
+export const clinic: MockClinic = {
   id: "c1000000-0000-4000-8000-000000000001",
+  slug: "moonlight",
+  region: { ar: "القاهرة", en: "Cairo" },
   name: { ar: "مركز مون لايت لطب الأسنان", en: "Moonlight Dental Center" },
   address: {
     ar: "١٢ شارع ٩، المعادي، القاهرة",
@@ -26,7 +46,30 @@ export const clinic = {
   latitude: 29.9602,
   longitude: 31.2569,
   timezone: MOCK_TIMEZONE,
+  logoUrl: "/demo/clinic-logo.svg",
+  coverImageUrl: "/demo/clinic-cover.svg",
 };
+
+/** The second clinic, in another governorate, so the directory and the region filter have something to show. */
+export const clinicTwo: MockClinic = {
+  id: "c1000000-0000-4000-8000-000000000002",
+  slug: "nile-dental",
+  region: { ar: "الجيزة", en: "Giza" },
+  name: { ar: "عيادة النيل لطب الأسنان", en: "Nile Dental Clinic" },
+  address: {
+    ar: "٤٥ شارع الهرم، الجيزة",
+    en: "45 El Haram Street, Giza",
+  },
+  city: { ar: "الجيزة", en: "Giza" },
+  phone: "+20225550200",
+  latitude: 30.0131,
+  longitude: 31.2089,
+  timezone: MOCK_TIMEZONE,
+  logoUrl: "/demo/clinic-logo-nile.svg",
+  coverImageUrl: "/demo/clinic-cover-giza.svg",
+};
+
+export const clinics: MockClinic[] = [clinic, clinicTwo];
 
 export type MockService = {
   id: string;
@@ -38,6 +81,8 @@ export type MockService = {
 export type MockDoctor = {
   id: string;
   slug: string;
+  /** The clinic the doctor works at, by slug. */
+  clinicSlug: string;
   name: Bilingual;
   bio: Bilingual;
   specialtyId: string;
@@ -57,6 +102,7 @@ export const doctors: MockDoctor[] = [
   {
     id: "d1000000-0000-4000-8000-000000000001",
     slug: "sara-hassan",
+    clinicSlug: "moonlight",
     name: { ar: "د. سارة حسن", en: "Dr. Sara Hassan" },
     bio: {
       ar: "طبيبة أسنان عامة بخبرة تتجاوز اثني عشر عامًا في الفحص الدوري وتنظيف الأسنان والحشوات التجميلية، وتهتم بتجربة علاج هادئة ومريحة لكل مريض.",
@@ -81,6 +127,7 @@ export const doctors: MockDoctor[] = [
   {
     id: "d1000000-0000-4000-8000-000000000002",
     slug: "omar-farouk",
+    clinicSlug: "moonlight",
     name: { ar: "د. عمر فاروق", en: "Dr. Omar Farouk" },
     bio: {
       ar: "أخصائي تقويم الأسنان للأطفال والبالغين، يقدّم خطط علاج واضحة مع تقويم معدني وشفاف ومتابعة شهرية منتظمة.",
@@ -101,6 +148,7 @@ export const doctors: MockDoctor[] = [
   {
     id: "d1000000-0000-4000-8000-000000000003",
     slug: "mona-adel",
+    clinicSlug: "moonlight",
     name: { ar: "د. منى عادل", en: "Dr. Mona Adel" },
     bio: {
       ar: "طبيبة أسنان أطفال تحرص على تحويل الزيارة إلى تجربة ممتعة، مع خبرة في الوقاية والفلورايد وعلاج تسوس الأسنان اللبنية.",
@@ -117,6 +165,27 @@ export const doctors: MockDoctor[] = [
     closedWeekday: null,
     offersVideo: true,
     insuranceIds: ["f1000000-0000-4000-8000-000000000001", "f1000000-0000-4000-8000-000000000003"],
+  },
+  {
+    id: "d1000000-0000-4000-8000-000000000004",
+    slug: "hala-nabil",
+    clinicSlug: "nile-dental",
+    name: { ar: "د. هالة نبيل", en: "Dr. Hala Nabil" },
+    bio: {
+      ar: "أخصائية علاج جذور وأعصاب الأسنان، تعمل على إنقاذ الأسنان المتضررة بأقل ألم ممكن ومع متابعة كاملة بعد الجلسة.",
+      en: "Root canal specialist who saves damaged teeth with as little pain as possible and follows each case after the visit.",
+    },
+    specialtyId: specialties[3].id,
+    yearsExperience: 9,
+    consultationFeeEgp: 400,
+    services: [
+      { id: "e1000000-0000-4000-8000-000000000008", name: { ar: "علاج جذور", en: "Root canal treatment" }, durationMinutes: 60, priceEgp: 1200 },
+      { id: "e1000000-0000-4000-8000-000000000009", name: { ar: "كشف وفحص", en: "Check-up" }, durationMinutes: 30, priceEgp: 400 },
+    ],
+    windows: [{ from: "12:00", to: "18:00" }],
+    closedWeekday: 6,
+    offersVideo: false,
+    insuranceIds: [],
   },
 ];
 

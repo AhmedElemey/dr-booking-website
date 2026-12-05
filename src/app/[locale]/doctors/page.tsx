@@ -7,10 +7,18 @@ import { DoctorCard } from "@/components/doctor-card";
 import { btnPrimary, btnSecondary, card, container, inputClass, labelClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api/errors";
-import { getCities, getInsuranceProviders, getSpecialties, searchDoctors } from "@/lib/api/server";
+import {
+  getCities,
+  getClinic,
+  getInsuranceProviders,
+  getRegions,
+  getSpecialties,
+  searchDoctors,
+} from "@/lib/api/server";
 import { getFeatures } from "@/lib/features";
 import { catalogAccess, redirectToLogin } from "@/lib/gates";
 import { formatNumber } from "@/lib/datetime";
+import { regionLabel } from "@/lib/regions";
 import { orFallback } from "@/lib/safe";
 import { pageMetadata } from "@/lib/seo";
 
@@ -18,9 +26,13 @@ const PAGE_SIZE = 10;
 
 type Filters = {
   q?: string;
+  /** The governorate (Dakahlia, Gharbia, ...): what a region link carries. */
+  region?: string;
   city?: string;
   specialtyId?: string;
   insuranceProviderId?: string;
+  /** One clinic by its slug: a clinic page or a printed link scopes the list to that clinic. */
+  clinic?: string;
   page: number;
 };
 
@@ -33,9 +45,11 @@ function readFilters(raw: { [key: string]: string | string[] | undefined }): Fil
   const page = Number(one("page"));
   return {
     q: one("q"),
+    region: one("region"),
     city: one("city"),
     specialtyId: one("specialtyId"),
     insuranceProviderId: one("insuranceProviderId"),
+    clinic: one("clinic"),
     page: Number.isInteger(page) && page > 0 ? page : 1,
   };
 }
@@ -43,9 +57,11 @@ function readFilters(raw: { [key: string]: string | string[] | undefined }): Fil
 function hrefFor(filters: Filters, page: number) {
   const search = new URLSearchParams();
   if (filters.q) search.set("q", filters.q);
+  if (filters.region) search.set("region", filters.region);
   if (filters.city) search.set("city", filters.city);
   if (filters.specialtyId) search.set("specialtyId", filters.specialtyId);
   if (filters.insuranceProviderId) search.set("insuranceProviderId", filters.insuranceProviderId);
+  if (filters.clinic) search.set("clinic", filters.clinic);
   if (page > 1) search.set("page", String(page));
   const query = search.toString();
   return query ? `/doctors?${query}` : "/doctors";
@@ -82,7 +98,7 @@ export async function generateMetadata({
     path: "/doctors",
     title,
     description: t("metaDescription"),
-    noIndex: Boolean(filters.q || filters.page > 1),
+    noIndex: Boolean(filters.q || filters.clinic || filters.page > 1),
   });
 }
 
@@ -103,16 +119,25 @@ export default async function DoctorsPage({
   const { multiBranch } = features;
   // Insurance filter and the doctor extras exist only while their feature is on.
   const insuranceProviderId = features.insurance ? filters.insuranceProviderId : undefined;
-  const [specialties, cities, insurers, results] = await Promise.all([
+  // A ?clinic= link scopes the list to one clinic. An unknown slug is dropped, like a stale ?city= link.
+  const clinicScope = filters.clinic
+    ? await orFallback(getClinic(locale, filters.clinic), null)
+    : null;
+  const [specialties, regions, cities, insurers, results] = await Promise.all([
     orFallback(getSpecialties(locale), []),
+    orFallback(getRegions(locale), []),
     multiBranch ? orFallback(getCities(locale), []) : Promise.resolve([]),
     features.insurance ? orFallback(getInsuranceProviders(locale), []) : Promise.resolve([]),
     searchDoctors(locale, {
       q: filters.q,
+      // The region is the platform's own filter, so it always applies; the select only shows
+      // when the platform has more than one governorate to choose from.
+      region: filters.region,
       // Single-branch clinics have no city filter, so ignore a stale ?city= link.
       city: multiBranch ? filters.city : undefined,
       specialtyId: filters.specialtyId,
       insuranceProviderId,
+      clinic: clinicScope?.slug,
       page: filters.page,
       pageSize: PAGE_SIZE,
     }).catch((error: unknown) => {
@@ -124,7 +149,12 @@ export default async function DoctorsPage({
 
   const totalPages = Math.max(1, Math.ceil(results.totalCount / results.pageSize));
   const hasFilters = Boolean(
-    filters.q || (multiBranch && filters.city) || filters.specialtyId || insuranceProviderId,
+    filters.q ||
+      filters.region ||
+      (multiBranch && filters.city) ||
+      filters.specialtyId ||
+      insuranceProviderId ||
+      clinicScope,
   );
 
   return (
@@ -135,6 +165,9 @@ export default async function DoctorsPage({
         <aside>
           <form method="get" className={`${card} space-y-4 lg:sticky lg:top-24`}>
             <h2 className="font-bold">{t("filtersTitle")}</h2>
+            {clinicScope ? (
+              <input type="hidden" name="clinic" value={clinicScope.slug} />
+            ) : null}
             <div>
               <label htmlFor="f-q" className={labelClass}>
                 {t("searchLabel")}
@@ -166,6 +199,26 @@ export default async function DoctorsPage({
                 ))}
               </select>
             </div>
+            {regions.length > 1 ? (
+              <div>
+                <label htmlFor="f-region" className={labelClass}>
+                  {t("regionLabel")}
+                </label>
+                <select
+                  id="f-region"
+                  name="region"
+                  defaultValue={filters.region ?? ""}
+                  className={inputClass}
+                >
+                  <option value="">{t("allRegions")}</option>
+                  {regions.map((region) => (
+                    <option key={region} value={region}>
+                      {regionLabel(region, locale)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
             {features.insurance && insurers.length > 0 ? (
               <div>
                 <label htmlFor="f-insurance" className={labelClass}>
@@ -209,6 +262,16 @@ export default async function DoctorsPage({
         </aside>
 
         <section aria-live="polite" className="space-y-4">
+          {clinicScope ? (
+            <p className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="rounded-full border border-border bg-surface px-3 py-1 font-medium">
+                {t("clinicFilter", { clinic: clinicScope.name })}
+              </span>
+              <Link href="/doctors" className="underline underline-offset-4">
+                {t("clearClinic")}
+              </Link>
+            </p>
+          ) : null}
           <p className="text-sm font-medium text-muted">
             {t("resultsCount", {
               count: results.totalCount,

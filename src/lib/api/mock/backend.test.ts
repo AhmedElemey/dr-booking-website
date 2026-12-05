@@ -45,11 +45,11 @@ describe("MOCK_API flag", () => {
 describe("mock backend", () => {
   beforeEach(() => resetMockState());
 
-  it("serves a Cairo clinic with three doctors, localized by Accept-Language", async () => {
+  it("serves the demo clinics' doctors, localized by Accept-Language", async () => {
     const ar = (await (await call("/doctors", { headers: { "accept-language": "ar" } })).json()) as Paged<{ name: string; clinic: { city: string } }>;
     const en = (await (await call("/doctors", { headers: { "accept-language": "en" } })).json()) as typeof ar;
 
-    expect(ar.totalCount).toBe(3);
+    expect(ar.totalCount).toBe(4);
     expect(ar.items[0].name).toBe("د. سارة حسن");
     expect(en.items[0].name).toBe("Dr. Sara Hassan");
     expect(en.items[0].clinic.city).toBe("Cairo");
