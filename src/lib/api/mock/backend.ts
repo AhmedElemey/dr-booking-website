@@ -401,6 +401,7 @@ function specialtyDto(id: string, lang: Lang) {
 function clinicSummary(lang: Lang) {
   return {
     id: clinic.id,
+    slug: clinic.slug,
     name: localized(clinic.name, lang),
     city: localized(clinic.city, lang),
     address: localized(clinic.address, lang),
@@ -715,6 +716,23 @@ export async function handleMockRequest(
   if (method === "GET" && root === "cities") {
     return Response.json([localized(clinic.city, lang)]);
   }
+  if (method === "GET" && root === "regions") {
+    return Response.json([localized(clinic.region, lang)]);
+  }
+  if (method === "GET" && root === "clinics" && second) {
+    if (second !== clinic.slug) return problem("NOT_FOUND", lang);
+    return Response.json({
+      ...clinicSummary(lang),
+      region: localized(clinic.region, lang),
+      phone: clinic.phone,
+      latitude: clinic.latitude,
+      longitude: clinic.longitude,
+      timezone: clinic.timezone,
+      logoUrl: null,
+      coverImageUrl: null,
+      doctors: doctors.length,
+    });
+  }
   if (method === "GET" && root === "insurance-providers") {
     if (!features.insurance) return off("insurance");
     return Response.json(insuranceProviders.map((p) => insuranceDto(p.id, lang)));
@@ -746,7 +764,9 @@ export async function handleMockRequest(
     const specialtyId = url.searchParams.get("specialtyId");
     const insuranceProviderId = features.insurance ? url.searchParams.get("insuranceProviderId") : null;
     const city = nameOnly(url.searchParams.get("city") ?? "");
+    const clinicSlug = url.searchParams.get("clinic");
     const matches = doctors
+      .filter(() => !clinicSlug || clinicSlug === clinic.slug)
       .filter((d) => !specialtyId || d.specialtyId === specialtyId)
       .filter((d) => !insuranceProviderId || d.insuranceIds.includes(insuranceProviderId))
       .filter(() => !city || [clinic.city.ar, clinic.city.en].map(nameOnly).includes(city))

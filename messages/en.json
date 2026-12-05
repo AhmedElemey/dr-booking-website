@@ -1,4 +1,11 @@
 {
+  "Clinics": {
+    "metaDescription": "{name} in {city}: address, phone number, the clinic's doctors and online booking.",
+    "call": "Call the clinic {phone}",
+    "searchRegion": "Doctors in {region}",
+    "doctorsTitle": "Doctors at this clinic ({count})",
+    "noDoctors": "No published doctors at this clinic yet."
+  },
   "Meta": {
     "siteName": "{brand}",
     "description": "Find a trusted dentist near you and book a real, open appointment online in under a minute. Pay at the clinic."

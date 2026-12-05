@@ -16,6 +16,8 @@ export const specialties: { id: string; name: Bilingual }[] = [
 
 export const clinic = {
   id: "c1000000-0000-4000-8000-000000000001",
+  slug: "moonlight",
+  region: { ar: "القاهرة", en: "Cairo" },
   name: { ar: "مركز مون لايت لطب الأسنان", en: "Moonlight Dental Center" },
   address: {
     ar: "١٢ شارع ٩، المعادي، القاهرة",

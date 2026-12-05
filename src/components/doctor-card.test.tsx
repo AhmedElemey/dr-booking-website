@@ -12,7 +12,7 @@ const doctor: DoctorSummary = {
   name: "Dr. Sara Hassan",
   photoUrl: null,
   specialty: { id: "s1", name: "General Dentistry" },
-  clinic: { id: "c1", name: "Moonlight Dental Center", city: "Cairo" },
+  clinic: { id: "c1", slug: "moonlight", name: "Moonlight Dental Center", city: "Cairo" },
   yearsExperience: 12,
   consultationFeeEgp: 300,
 };
