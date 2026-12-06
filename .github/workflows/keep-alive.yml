@@ -1,0 +1,71 @@
+name: Website keep-alive
+
+# Render spins a free web service down after 15 minutes without traffic, so the next visitor waits on the
+# "SERVICE WAKING UP" page before the site loads. This job sends a plain GET to the test website every 10
+# minutes inside a daily window, which keeps the Next.js service up while it can be visited.
+#
+# Free-hour budget (https://render.com/docs/free): a workspace gets 750 free instance hours a calendar month,
+# shared by every free web service, and Render suspends all of them for the rest of the month once the hours run
+# out. An always-on schedule would spend about 730 hours on the website alone, on top of the hourly backend
+# health probe in dr-booking-backend (about 180 hours a month). The window below keeps the website up 16 hours a
+# day, about 480 hours a month, and leaves the rest of the quota for the probe, the console and hands-on testing.
+# Widen the window only after subtracting those from 750.
+#
+# Repository variables (Settings > Secrets and variables > Actions > Variables):
+#   KEEPALIVE_URL         default https://moonlight-website-test.onrender.com/
+#   KEEPALIVE_START_HOUR  default 8   (Africa/Cairo, 0-23)
+#   KEEPALIVE_END_HOUR    default 24  (Africa/Cairo, 1-24; 24 is the end of the day)
+#
+# GitHub can start a scheduled run several minutes late, so each run pings twice, five minutes apart: a late run
+# still leaves less than 15 minutes without traffic. GitHub also pauses scheduled workflows after 60 days without
+# repository activity; any commit, or one manual run, re-arms them.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: website-keep-alive
+  cancel-in-progress: false
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SITE_URL: ${{ vars.KEEPALIVE_URL || 'https://moonlight-website-test.onrender.com/' }}
+      START_HOUR: ${{ vars.KEEPALIVE_START_HOUR || '8' }}
+      END_HOUR: ${{ vars.KEEPALIVE_END_HOUR || '24' }}
+    steps:
+      - name: Ping the site, wait five minutes, ping again
+        run: |
+          set -uo pipefail
+
+          hour="$(TZ=Africa/Cairo date +%-H)"
+          if [ "$hour" -lt "$START_HOUR" ] || [ "$hour" -ge "$END_HOUR" ]; then
+            echo "Outside the keep-alive window (${START_HOUR}:00-${END_HOUR}:00 Africa/Cairo, now ${hour}:00): skipping."
+            exit 0
+          fi
+
+          failures=0
+          ping() {
+            local code
+            # -L follows the locale redirect on /; a spinning-up service answers within the timeout.
+            code="$(curl -sS -o /dev/null -L -w '%{http_code}' --max-time 120 "$SITE_URL" || true)"
+            echo "GET $SITE_URL -> HTTP ${code:-000} at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            case "${code:-000}" in
+              2??|3??) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+
+          ping || failures=$((failures + 1))
+          sleep 300
+          ping || failures=$((failures + 1))
+
+          if [ "$failures" -ge 2 ]; then
+            echo "::error::The website answered neither ping. It may be down, or out of free instance hours."
+            exit 1
+          fi
