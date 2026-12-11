@@ -202,7 +202,9 @@
     "insuranceHint": "The clinic confirms your coverage after booking. You will see the status in your appointments.",
     "payAtClinicOrOnline": "You can pay at the clinic, or online after booking.",
     "videoNote": "You will get a Join video button on the day of your visit.",
-    "bookedFor": "Booked for"
+    "bookedFor": "Booked for",
+    "closedWeekly": "The clinic is closed every week",
+    "dayBooked": "This day is fully booked"
   },
   "Login": {
     "phoneLabel": "Mobile number",

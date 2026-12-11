@@ -57,6 +57,53 @@ describe("SlotPicker", () => {
     expect(screen.queryByRole("button", { name: /^0?9:00\s?am$/i })).toBeNull();
   });
 
+  it("keeps a weekly-closed day, a full day and an unpublished day and labels each", async () => {
+    // The API names the reason for every date with no open slot, so the picker can say which it is. The window the
+    // picker asks for starts today in the clinic zone, so the fixture is built from the same dates.
+    const dateIn = (days: number) =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date(Date.now() + days * 86_400_000));
+    const withReasons = {
+      doctorId: "d1",
+      timezone: "Africa/Cairo",
+      days: [
+        {
+          date: dateIn(0),
+          slots: [
+            { id: "s1", startsAt: new Date().toISOString(), endsAt: new Date().toISOString(), local: "09:00" },
+          ],
+        },
+      ],
+      closedDays: [
+        { date: dateIn(1), reason: "WeeklyClosed" },
+        { date: dateIn(2), reason: "Full" },
+        { date: dateIn(3), reason: "NotPublished" },
+        { date: dateIn(4), reason: "Holiday", name: "Eid" },
+      ],
+    };
+    stubApi({ "GET /api/doctors/d/slots": () => Response.json(withReasons) });
+    renderWithIntl(<SlotPicker doctorSlug="d" timezone="Africa/Cairo" onSelect={vi.fn()} />);
+
+    await screen.findByRole("button", { name: /^0?9:00\s?am$/i });
+    const options = screen.getAllByRole("option");
+
+    fireEvent.click(options[1]);
+    await waitFor(() => expect(screen.getByText("The clinic is closed every week")).toBeTruthy());
+
+    fireEvent.click(options[2]);
+    await waitFor(() => expect(screen.getByText("This day is fully booked")).toBeTruthy());
+
+    fireEvent.click(options[3]);
+    await waitFor(() => expect(screen.getByText("No open times on this day.")).toBeTruthy());
+
+    fireEvent.click(options[4]);
+    await waitFor(() => expect(screen.getByText(/Eid/)).toBeTruthy());
+  });
+
   it("renders Arabic digits and labels in Arabic", async () => {
     stubApi({ "GET /api/doctors/d/slots": () => Response.json(slots) });
     renderWithIntl(<SlotPicker doctorSlug="d" timezone="Africa/Cairo" onSelect={vi.fn()} />, "ar");
