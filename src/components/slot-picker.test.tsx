@@ -170,6 +170,33 @@ describe("SlotPicker", () => {
     expect(screen.getByText("اختر اليوم")).toBeTruthy();
   });
 
+  it("keeps the old empty state when every day in the window is only unpublished", async () => {
+    // Nothing is closed and nothing is full: the clinic simply has not published a schedule. A strip of quiet days
+    // would say less than the one line the page has always shown.
+    const dateIn = (days: number) =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date(Date.now() + days * 86_400_000));
+    const unpublished = {
+      doctorId: "d1",
+      timezone: "Africa/Cairo",
+      days: [],
+      closedDays: [
+        { date: dateIn(0), reason: "NotPublished" },
+        { date: dateIn(1), reason: "NotPublished" },
+        { date: dateIn(2), reason: "NotPublished" },
+      ],
+    };
+    stubApi({ "GET /api/doctors/d/slots": () => Response.json(unpublished) });
+    renderWithIntl(<SlotPicker doctorSlug="d" timezone="Africa/Cairo" onSelect={vi.fn()} />);
+
+    expect(await screen.findByText(/no open times in the next two weeks/)).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
   it("says so when the doctor has no open slots", async () => {
     stubApi({
       "GET /api/doctors/d/slots": () => Response.json({ doctorId: "d1", timezone: "Africa/Cairo", days: [] }),
