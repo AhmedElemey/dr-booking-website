@@ -80,8 +80,15 @@ export function createApiClient(locale: string, fetcher: Fetcher = fetch) {
   }
 
   return {
-    requestOtp: (phone: string) =>
-      call<void>("/auth/otp/request", { method: "POST", body: { phone } }),
+    // The backend answers 204 with no body, except on a host running with the dev-only reveal on, where it returns the
+    // code in `devOtp` so a test phone can read it.
+    requestOtp: async (phone: string) => {
+      const body = await call<{ devOtp?: string } | undefined>("/auth/otp/request", {
+        method: "POST",
+        body: { phone },
+      });
+      return body?.devOtp ?? null;
+    },
     verifyOtp: (phone: string, code: string) =>
       call<OtpVerifyResult>("/auth/otp/verify", {
         method: "POST",

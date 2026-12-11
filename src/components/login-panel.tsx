@@ -30,6 +30,8 @@ export function LoginPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  // Set only when the backend hands the code back (dev-only reveal), so a test phone can read it.
+  const [devOtp, setDevOtp] = useState<string | null>(null);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -41,10 +43,11 @@ export function LoginPanel({
     setBusy(true);
     setError(null);
     try {
-      await api.requestOtp(target);
+      const revealed = await api.requestOtp(target);
       setPhone(target);
       setStep("code");
       setCode("");
+      setDevOtp(revealed);
       setCooldown(RESEND_SECONDS);
     } catch (err) {
       setError(errorMessage(err));
@@ -136,6 +139,11 @@ export function LoginPanel({
           className={`${inputClass} text-center text-2xl tracking-[0.5em]`}
         />
       </div>
+      {devOtp ? (
+        <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          {t("devOtp", { code: isolateLtr(devOtp) })}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className={alertError}>
           {error}

@@ -218,7 +218,8 @@
     "verifying": "Verifying…",
     "resendIn": "Resend the code in {seconds}s",
     "resend": "Resend code",
-    "changeNumber": "Use a different number"
+    "changeNumber": "Use a different number",
+    "devOtp": "Login code: {code} (test mode)"
   },
   "Account": {
     "metaTitle": "My appointments",
