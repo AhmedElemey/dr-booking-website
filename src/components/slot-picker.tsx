@@ -204,7 +204,9 @@ export function SlotPicker({
                   {closed
                     ? t("dayClosed")
                     : day.slots.length === 0
-                      ? t("dayFull")
+                      ? loaded.reasons.get(day.date)?.reason === "Full"
+                        ? t("dayFull")
+                        : t("dayNoSlots")
                       : t("daySlots", {
                           count: day.slots.length,
                           n: formatPlain(day.slots.length, locale),
@@ -220,20 +222,30 @@ export function SlotPicker({
         <h3 className="mb-2 text-sm font-semibold text-muted">
           {t("pickTime")} — {formatDateKey(activeDate, locale)}
         </h3>
+        {/* A closed or full day says why, and every one of those says there is nothing to book, in the same words the
+            mobile app uses so a patient reads one story on both clients. An unpublished day keeps the quiet line. */}
         {activeClosedName !== undefined ? (
-          <p role="status" className="rounded-xl bg-surface-muted px-4 py-3 text-sm">
-            <strong>{t("closedDay")}</strong> {activeClosedName}
-          </p>
+          <div role="status" className="space-y-1 rounded-xl bg-surface-muted px-4 py-3 text-sm">
+            <p>
+              <strong>{t("closedDay")}</strong> {activeClosedName}
+            </p>
+            <p className="text-muted">{t("noSlotsDay")}</p>
+          </div>
         ) : activeReason === "WeeklyClosed" ? (
-          <p role="status" className="rounded-xl bg-surface-muted px-4 py-3 text-sm">
-            {t("closedWeekly")}
-          </p>
+          <div role="status" className="space-y-1 rounded-xl bg-surface-muted px-4 py-3 text-sm">
+            <p>{t("closedWeekly")}</p>
+            <p className="text-muted">{t("noSlotsDay")}</p>
+          </div>
         ) : activeDay.slots.length === 0 ? (
           <div className="space-y-3">
-            {/* A day whose slots are all taken says so; an unpublished one keeps the quiet message. */}
-            <p className="text-muted">
-              {activeReason === "Full" ? t("dayBooked") : t("noSlotsDay")}
-            </p>
+            {activeReason === "Full" ? (
+              <div className="space-y-1">
+                <p>{t("dayBooked")}</p>
+                <p className="text-muted">{t("noSlotsDay")}</p>
+              </div>
+            ) : (
+              <p className="text-muted">{t("noSlotsDay")}</p>
+            )}
             {showFull ? (
               <WaitingJoin
                 doctorId={loaded.doctorId}
