@@ -91,17 +91,75 @@ describe("SlotPicker", () => {
     await screen.findByRole("button", { name: /^0?9:00\s?am$/i });
     const options = screen.getAllByRole("option");
 
+    // The full day's chip says so in one word, and the unpublished day keeps the quiet label instead of claiming to be
+    // full. Both clients share these words with the mobile app.
+    expect(options[2].textContent).toContain("Full");
+    expect(options[3].textContent).toContain("No slots");
+
     fireEvent.click(options[1]);
     await waitFor(() => expect(screen.getByText("The clinic is closed every week")).toBeTruthy());
+    expect(screen.getByText("No available appointments")).toBeTruthy();
 
     fireEvent.click(options[2]);
     await waitFor(() => expect(screen.getByText("This day is fully booked")).toBeTruthy());
+    expect(screen.getByText("No available appointments")).toBeTruthy();
 
     fireEvent.click(options[3]);
-    await waitFor(() => expect(screen.getByText("No open times on this day.")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("No available appointments")).toBeTruthy());
 
     fireEvent.click(options[4]);
     await waitFor(() => expect(screen.getByText(/Eid/)).toBeTruthy());
+    expect(screen.getByText("The clinic is closed:")).toBeTruthy();
+    expect(screen.getByText("No available appointments")).toBeTruthy();
+  });
+
+  it("says the same Arabic sentence for a closed, a weekly-closed and a full day", async () => {
+    // One story on both clients: the reason, then the same line that there is nothing to book. The day chip of a full
+    // day reads مكتمل rather than لا مواعيد.
+    const dateIn = (days: number) =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date(Date.now() + days * 86_400_000));
+    const withReasons = {
+      doctorId: "d1",
+      timezone: "Africa/Cairo",
+      days: [
+        {
+          date: dateIn(0),
+          slots: [
+            { id: "s1", startsAt: new Date().toISOString(), endsAt: new Date().toISOString(), local: "09:00" },
+          ],
+        },
+      ],
+      closedDays: [
+        { date: dateIn(1), reason: "WeeklyClosed" },
+        { date: dateIn(2), reason: "Full" },
+        { date: dateIn(4), reason: "Holiday", name: "عيد الفطر" },
+      ],
+    };
+    stubApi({ "GET /api/doctors/d/slots": () => Response.json(withReasons) });
+    renderWithIntl(<SlotPicker doctorSlug="d" timezone="Africa/Cairo" onSelect={vi.fn()} />, "ar");
+
+    await screen.findByRole("button", { name: /٩:٠٠/ });
+    const options = screen.getAllByRole("option");
+
+    fireEvent.click(options[1]);
+    await waitFor(() => expect(screen.getByText("العيادة مغلقة أسبوعيا")).toBeTruthy());
+    expect(screen.getByText("لا توجد مواعيد متاحة")).toBeTruthy();
+
+    fireEvent.click(options[2]);
+    await waitFor(() => expect(screen.getByText("هذا اليوم مكتمل")).toBeTruthy());
+    expect(options[2].textContent).toContain("مكتمل");
+    expect(screen.getByText("لا توجد مواعيد متاحة")).toBeTruthy();
+
+    // The holiday is the fourth day in the window: the third one is not in closedDays, so it stays unpublished.
+    fireEvent.click(options[4]);
+    await waitFor(() => expect(screen.getByText(/عيد الفطر/)).toBeTruthy());
+    expect(screen.getByText("العيادة مغلقة:")).toBeTruthy();
+    expect(screen.getByText("لا توجد مواعيد متاحة")).toBeTruthy();
   });
 
   it("renders Arabic digits and labels in Arabic", async () => {
