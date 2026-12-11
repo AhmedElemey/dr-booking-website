@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
-import type { ClosedDate, Slot, SlotDay } from "@/lib/api/types";
+import type { ClosedDate, ClosedDay, Slot, SlotDay } from "@/lib/api/types";
 import {
   addDays,
   formatDateKey,
@@ -41,6 +41,8 @@ type Loaded =
       doctorId: string;
       days: SlotDay[];
       closed: ClosedDate[];
+      /** Every date in the window with no open slot, and why. Empty against an older API. */
+      reasons: Map<string, ClosedDay>;
       timezone: string;
       from: string;
     };
@@ -90,6 +92,7 @@ export function SlotPicker({
           doctorId: res.doctorId,
           days: res.days.filter((d) => d.slots.length > 0),
           closed: res.closedDates ?? [],
+          reasons: new Map((res.closedDays ?? []).map((d) => [d.date, d] as const)),
           timezone: res.timezone,
           from,
         });
@@ -132,20 +135,30 @@ export function SlotPicker({
 
   const showClosed = Boolean(features.holidayCalendar);
   const showFull = Boolean(features.waitingList);
-  const closedByDate = new Map(
-    (showClosed ? loaded.closed : []).map((c) => [c.date, c.name] as const),
-  );
+  // The API's own reasons cover a weekly closure, a full day and an unpublished schedule; when it sends them the strip
+  // always shows the whole window so a closed day is labelled rather than dropped.
+  const showReasons = loaded.reasons.size > 0;
+  const closedByDate = new Map([
+    ...(showClosed ? loaded.closed : []).map((c) => [c.date, c.name] as const),
+    // A holiday the API names in closedDays is a closure too, whether or not the holiday feature is on.
+    ...[...loaded.reasons.values()]
+      .filter((d) => d.reason === "Holiday" && d.name)
+      .map((d) => [d.date, d.name!] as const),
+  ]);
   const slotsByDate = new Map(loaded.days.map((d) => [d.date, d.slots] as const));
   // With the waiting list or holidays on, every date of the window is shown, not only those with slots.
   const strip: { date: string; slots: Slot[] }[] =
-    showClosed || showFull
+    showClosed || showFull || showReasons
       ? Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(loaded.from, i)).map((date) => ({
           date,
           slots: slotsByDate.get(date) ?? [],
         }))
       : loaded.days;
 
-  if (strip.length === 0 || (strip.every((d) => d.slots.length === 0) && closedByDate.size === 0 && !showFull)) {
+  if (
+    strip.length === 0 ||
+    (strip.every((d) => d.slots.length === 0) && closedByDate.size === 0 && !showFull && !showReasons)
+  ) {
     return <p className="text-muted">{t("noSlotsAtAll")}</p>;
   }
 
@@ -156,6 +169,7 @@ export function SlotPicker({
       : (firstWithSlots ?? strip[0]).date;
   const activeDay = strip.find((d) => d.date === activeDate)!;
   const activeClosedName = closedByDate.get(activeDate);
+  const activeReason = loaded.reasons.get(activeDate)?.reason;
 
   return (
     <div className="space-y-5">
@@ -164,7 +178,9 @@ export function SlotPicker({
         <div role="listbox" aria-label={t("pickDay")} className="flex gap-2 overflow-x-auto pb-2">
           {strip.map((day) => {
             const active = day.date === activeDate;
-            const closed = closedByDate.has(day.date);
+            const closed =
+              closedByDate.has(day.date) ||
+              loaded.reasons.get(day.date)?.reason === "WeeklyClosed";
             return (
               <button
                 key={day.date}
@@ -208,9 +224,16 @@ export function SlotPicker({
           <p role="status" className="rounded-xl bg-surface-muted px-4 py-3 text-sm">
             <strong>{t("closedDay")}</strong> {activeClosedName}
           </p>
+        ) : activeReason === "WeeklyClosed" ? (
+          <p role="status" className="rounded-xl bg-surface-muted px-4 py-3 text-sm">
+            {t("closedWeekly")}
+          </p>
         ) : activeDay.slots.length === 0 ? (
           <div className="space-y-3">
-            <p className="text-muted">{t("noSlotsDay")}</p>
+            {/* A day whose slots are all taken says so; an unpublished one keeps the quiet message. */}
+            <p className="text-muted">
+              {activeReason === "Full" ? t("dayBooked") : t("noSlotsDay")}
+            </p>
             {showFull ? (
               <WaitingJoin
                 doctorId={loaded.doctorId}
