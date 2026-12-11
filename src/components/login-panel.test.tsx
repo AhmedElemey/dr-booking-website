@@ -49,6 +49,34 @@ describe("LoginPanel", () => {
     });
   });
 
+  it("shows the code when the backend hands it back (dev-only reveal)", async () => {
+    stubApi({
+      "POST /api/auth/otp/request": () => Response.json({ devOtp: "654321" }),
+    });
+    renderWithIntl(<LoginPanel onSuccess={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "010 1234 5678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+
+    // The code is wrapped in LTR isolate marks so it reads correctly inside the RTL page.
+    const status = (await screen.findByRole("status")).textContent ?? "";
+    expect(status).toContain("654321");
+    expect(status).toContain("(test mode)");
+  });
+
+  it("shows no code when the response carries none", async () => {
+    stubApi({
+      "POST /api/auth/otp/request": () => new Response(null, { status: 204 }),
+    });
+    renderWithIntl(<LoginPanel onSuccess={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "010 1234 5678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+
+    await screen.findByLabelText("Verification code");
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
   it("shows a localized message for a wrong code", async () => {
     stubApi({
       "POST /api/auth/otp/request": () => new Response(null, { status: 204 }),

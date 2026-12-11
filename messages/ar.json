@@ -218,7 +218,8 @@
     "verifying": "جارٍ التحقق…",
     "resendIn": "إعادة إرسال الرمز بعد {seconds} ثانية",
     "resend": "إعادة إرسال الرمز",
-    "changeNumber": "استخدام رقم آخر"
+    "changeNumber": "استخدام رقم آخر",
+    "devOtp": "كود الدخول: {code} (وضع تجريبي)"
   },
   "Account": {
     "metaTitle": "مواعيدي",
