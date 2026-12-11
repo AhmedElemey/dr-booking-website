@@ -155,8 +155,17 @@ export function SlotPicker({
         }))
       : loaded.days;
 
+  // A window whose every date is only "not published yet" has nothing to tell the patient: keep the old empty state
+  // instead of a strip of quiet days. One holiday, one weekly closure or one full day is worth the strip.
+  const onlyUnpublished =
+    loaded.reasons.size > 0 &&
+    strip.every((d) => d.slots.length === 0) &&
+    closedByDate.size === 0 &&
+    [...loaded.reasons.values()].every((d) => d.reason === "NotPublished");
+
   if (
     strip.length === 0 ||
+    onlyUnpublished ||
     (strip.every((d) => d.slots.length === 0) && closedByDate.size === 0 && !showFull && !showReasons)
   ) {
     return <p className="text-muted">{t("noSlotsAtAll")}</p>;
