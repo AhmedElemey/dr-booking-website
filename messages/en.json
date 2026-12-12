@@ -58,7 +58,7 @@
     "allCities": "All cities",
     "searchButton": "Search doctors",
     "specialtiesTitle": "Browse by specialty",
-    "specialtiesSubtitle": "From a routine check-up to braces and root canals.",
+    "specialtiesSubtitle": "From a routine check-up to a follow-up with a specialist.",
     "allDoctors": "See all doctors",
     "stepsTitle": "How it works",
     "step1Title": "Choose a doctor",
@@ -76,7 +76,7 @@
     "benefit3Text": "Cancel or reschedule from your account up to two hours before your visit.",
     "appTitle": "Take {brand} with you",
     "appText": "Book, get reminders 24 hours before your visit and manage appointments from the {brand} app.",
-    "ctaTitle": "Ready for a healthier smile?",
+    "ctaTitle": "Ready to see your doctor?",
     "ctaButton": "Find a doctor"
   },
   "Doctors": {

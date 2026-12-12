@@ -18,7 +18,9 @@ function strings(value: unknown, path = ""): Array<[string, string]> {
   return [];
 }
 
-const DENTAL = /أسنان|أطباء الأسنان|dentist|dental/i;
+// Dental-only wording that would narrow the platform back to dentists. "التقويم" is left out on purpose: it also
+// means "add to calendar" in the appointment copy.
+const DENTAL = /أسنان|أطباء الأسنان|ابتسام|علاج الجذور|dentist|dental|smile|braces|root canal/i;
 
 describe("the marketing copy sells doctors, not only dentists", () => {
   it.each([
