@@ -63,14 +63,13 @@ describe("pageMetadata", () => {
 });
 
 describe("buildDoctorJsonLd", () => {
-  it("describes the dentist as a schema.org Physician", () => {
+  it("describes the doctor as a schema.org Physician", () => {
     const ld = buildDoctorJsonLd(doctor, "en", BASE);
 
     expect(ld["@context"]).toBe("https://schema.org");
     expect(ld["@type"]).toBe("Physician");
     expect(ld.name).toBe("Dr. Sara Hassan");
     expect(ld.url).toBe(`${BASE}/en/doctors/sara-hassan`);
-    expect(ld.medicalSpecialty).toBe("Dentistry");
     expect(ld.image).toBe("https://cdn.example/sara.jpg");
     expect(ld.telephone).toBe("+20225550100");
     expect(ld.address).toEqual({
@@ -81,7 +80,7 @@ describe("buildDoctorJsonLd", () => {
     });
     expect(ld.geo).toEqual({ "@type": "GeoCoordinates", latitude: 29.96, longitude: 31.25 });
     expect(ld.priceRange).toBe("300 EGP");
-    expect(ld.location).toMatchObject({ "@type": "Dentist", name: "Moonlight Dental Center" });
+    expect(ld.location).toMatchObject({ "@type": "MedicalClinic", name: "Moonlight Dental Center" });
   });
 
   it("omits optional fields that the API did not return", () => {

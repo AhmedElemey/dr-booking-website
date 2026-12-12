@@ -37,17 +37,17 @@ describe("website=false: booking unavailable page", () => {
 
   it("header and footer drop the booking links but keep about and contact", () => {
     renderWithIntl(<SiteHeader features={{ ...features, website: false }} />);
-    expect(screen.queryByRole("link", { name: "Find a dentist" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Find a doctor" })).toBeNull();
     expect(screen.queryByRole("link", { name: "My appointments" })).toBeNull();
     expect(screen.getByRole("link", { name: "Contact" })).toBeTruthy();
     renderWithIntl(<SiteFooter features={{ ...features, website: false }} />);
-    expect(screen.queryAllByRole("link", { name: "Find a dentist" })).toHaveLength(0);
+    expect(screen.queryAllByRole("link", { name: "Find a doctor" })).toHaveLength(0);
     expect(screen.getByRole("link", { name: "Terms of use" })).toBeTruthy();
   });
 
   it("header shows the booking links when the website is on", () => {
     renderWithIntl(<SiteHeader features={features} />);
-    expect(screen.getByRole("link", { name: "Find a dentist" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Find a doctor" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "My appointments" })).toBeTruthy();
   });
 });
