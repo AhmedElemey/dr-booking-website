@@ -82,7 +82,6 @@ export function buildDoctorJsonLd(
     "@id": `${localizedUrl(locale, `/doctors/${doctor.slug}`, base)}#physician`,
     name: doctor.name,
     url: localizedUrl(locale, `/doctors/${doctor.slug}`, base),
-    medicalSpecialty: "Dentistry",
     knowsAbout: doctor.specialty.name,
     inLanguage: locale,
     address: {
@@ -93,7 +92,7 @@ export function buildDoctorJsonLd(
     },
     telephone: clinic.phone,
     location: {
-      "@type": "Dentist",
+      "@type": "MedicalClinic",
       name: clinic.name,
       telephone: clinic.phone,
       address: {
@@ -134,11 +133,11 @@ export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-/** schema.org `Dentist` (organisation) JSON-LD for the clinic itself, from clinic.config.json. */
+/** schema.org `MedicalClinic` (organisation) JSON-LD for the platform, from clinic.config.json. */
 export function buildOrganizationJsonLd(locale: string, base = siteUrl()): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
-    "@type": "Dentist",
+    "@type": "MedicalClinic",
     "@id": `${base}/#organization`,
     name: brandName(locale),
     description: brandTagline(locale),
