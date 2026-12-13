@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
+import { ClinicCallButton } from "@/components/clinic-call-button";
 import { DoctorAvatar, DoctorCard } from "@/components/doctor-card";
-import { btnPrimary, card, container } from "@/components/ui";
+import { card, container } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { cityLabel } from "@/lib/cities";
 import { regionLabel } from "@/lib/regions";
@@ -77,9 +78,7 @@ export default async function ClinicPage({
               {clinic.address} · {place}
             </p>
             <div className="flex flex-wrap items-center gap-4">
-              <a className={`${btnPrimary} w-fit`} href={`tel:${clinic.phone}`}>
-                {t("call", { phone: clinic.phone })}
-              </a>
+              <ClinicCallButton phone={clinic.phone} />
               <Link
                 className="underline underline-offset-4"
                 href={`/doctors?region=${encodeURIComponent(clinic.region)}`}
