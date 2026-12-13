@@ -48,6 +48,11 @@ export class ApiError extends Error {
   readonly code: string;
   readonly fieldErrors?: Record<string, string[]>;
   readonly reason?: string;
+  /**
+   * The API's own explanation (`detail`), already in the request's language. A refusal the patient
+   * is meant to read (a passed cancellation window, a closed feature) is shown word for word.
+   */
+  readonly detail?: string;
 
   constructor(
     status: number,
@@ -55,6 +60,7 @@ export class ApiError extends Error {
     message: string,
     fieldErrors?: Record<string, string[]>,
     reason?: string,
+    detail?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -62,6 +68,7 @@ export class ApiError extends Error {
     this.code = code;
     this.fieldErrors = fieldErrors;
     this.reason = reason;
+    this.detail = detail;
   }
 }
 
@@ -98,6 +105,7 @@ export async function errorFromResponse(res: Response): Promise<ApiError> {
     problem.detail ?? problem.title ?? `Request failed with status ${res.status}`,
     problem.errors,
     typeof problem.reason === "string" ? problem.reason : undefined,
+    typeof problem.detail === "string" && problem.detail.trim() ? problem.detail : undefined,
   );
 }
 
