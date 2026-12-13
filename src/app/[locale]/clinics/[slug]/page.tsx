@@ -6,6 +6,7 @@ import { DoctorAvatar, DoctorCard } from "@/components/doctor-card";
 import { btnPrimary, card, container } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { cityLabel } from "@/lib/cities";
+import { placeLine } from "@/lib/clinic-place";
 import { regionLabel } from "@/lib/regions";
 import { ApiError } from "@/lib/api/errors";
 import { getClinic, searchDoctors } from "@/lib/api/server";
@@ -48,10 +49,12 @@ export default async function ClinicPage({
     getFeatures(),
     getTranslations({ locale, namespace: "Clinics" }),
   ]);
-  // Most cities are their own governorate, so the place line shows the region once.
-  const place = [cityLabel(clinic.city, locale), regionLabel(clinic.region, locale)]
-    .filter((value, index, all) => all.indexOf(value) === index)
-    .join(" · ");
+  // The address usually ends with the city already, so the place line shows it once (QA P-12).
+  const place = placeLine(
+    clinic.address,
+    cityLabel(clinic.city, locale),
+    regionLabel(clinic.region, locale),
+  );
 
   return (
     <main className={`${container} space-y-8 py-10`}>
@@ -74,7 +77,7 @@ export default async function ClinicPage({
           <div className="min-w-0 flex-1 space-y-2">
             <h1 className="text-3xl font-bold">{clinic.name}</h1>
             <p className="text-lg text-neutral-600">
-              {clinic.address} · {place}
+              {place}
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <a className={`${btnPrimary} w-fit`} href={`tel:${clinic.phone}`}>
