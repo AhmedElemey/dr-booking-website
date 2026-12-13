@@ -121,7 +121,7 @@ export function AppointmentDetail({
       ) : null}
       <AppointmentCard
         appointment={appointment}
-        upcoming={appointment.status === "Confirmed" && new Date(appointment.endsAt).getTime() > now}
+        future={new Date(appointment.endsAt).getTime() > now}
         selfService={selfService}
         features={features}
         onChanged={(message) => {
