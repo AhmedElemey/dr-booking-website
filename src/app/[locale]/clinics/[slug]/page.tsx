@@ -8,6 +8,7 @@ import { card, container } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { cityLabel } from "@/lib/cities";
 import { placeLine } from "@/lib/clinic-place";
+import { formatNumber } from "@/lib/datetime";
 import { regionLabel } from "@/lib/regions";
 import { ApiError } from "@/lib/api/errors";
 import { getClinic, searchDoctors } from "@/lib/api/server";
@@ -77,16 +78,16 @@ export default async function ClinicPage({
           />
           <div className="min-w-0 flex-1 space-y-2">
             <h1 className="text-3xl font-bold">{clinic.name}</h1>
-            <p className="text-lg text-neutral-600">
-              {place}
-            </p>
+            <p className="text-lg text-neutral-600">{place}</p>
             <div className="flex flex-wrap items-center gap-4">
               <ClinicCallButton phone={clinic.phone} />
               <Link
                 className="underline underline-offset-4"
                 href={`/doctors?region=${encodeURIComponent(clinic.region)}`}
               >
-                {t("searchRegion", { region: regionLabel(clinic.region, locale) })}
+                {t("searchRegion", {
+                  region: regionLabel(clinic.region, locale),
+                })}
               </Link>
             </div>
           </div>
@@ -95,7 +96,8 @@ export default async function ClinicPage({
 
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">
-          {t("doctorsTitle", { count: clinic.doctors })}
+          {/* The count is a number of doctors, so it is printed in the page's own digits: ٣ in Arabic, 3 in English. */}
+          {t("doctorsTitle", { count: formatNumber(clinic.doctors, locale) })}
         </h2>
         {doctors.items.length === 0 ? (
           <p className={`${card} text-neutral-600`}>{t("noDoctors")}</p>
