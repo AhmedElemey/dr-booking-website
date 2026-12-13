@@ -1,7 +1,7 @@
 {
   "Clinics": {
     "metaDescription": "عيادة {name} في {city}: العنوان ورقم الهاتف وأطباء العيادة، والحجز أونلاين.",
-    "call": "اتصل بالعيادة {phone}",
+    "call": "اتصل بالعيادة <bdi>{phone}</bdi>",
     "logoAlt": "شعار {name}",
     "coverAlt": "صورة عيادة {name}",
     "searchRegion": "أطباء في {region}",
