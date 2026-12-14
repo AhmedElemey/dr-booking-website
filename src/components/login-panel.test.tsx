@@ -73,6 +73,29 @@ describe("LoginPanel", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
+  it("shows a second code in a new toast, not the one left from the code before it", async () => {
+    let requested = 0;
+    stubApi({
+      "POST /api/auth/otp/request": () =>
+        Response.json({ devOtp: requested++ === 0 ? "111111" : "222222" }),
+    });
+    renderWithIntl(<LoginPanel onSuccess={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "01012345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+    const first = await screen.findByRole("status");
+    expect(first.textContent).toContain("111111");
+
+    fireEvent.click(screen.getByRole("button", { name: "Use a different number" }));
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "01098765432" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+
+    const second = await screen.findByRole("status");
+    expect(second.textContent).toContain("222222");
+    // A new element, so its 30 seconds start again rather than running out on the old clock.
+    expect(second).not.toBe(first);
+  });
+
   it("shows no code when the response carries none", async () => {
     stubApi({
       "POST /api/auth/otp/request": () => new Response(null, { status: 204 }),
