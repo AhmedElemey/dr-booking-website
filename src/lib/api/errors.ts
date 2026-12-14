@@ -126,6 +126,19 @@ export function errorKey(error: unknown): ErrorCode | "NETWORK_ERROR" | "UNKNOWN
   return "UNKNOWN";
 }
 
+/**
+ * The API's own text, only where the site has no wording of its own: an unknown code on a 4xx.
+ * A known code keeps the site's sentence, the same rule the app follows, and a 5xx never shows the
+ * detail because it is a technical .NET message written in English.
+ */
+export function unknownCodeDetail(error: unknown): string | null {
+  if (!(error instanceof ApiError)) return null;
+  if (isErrorCode(error.code)) return null;
+  if (error.code === "VALIDATION_FAILED" || error.status >= 500) return null;
+  const detail = error.detail?.trim();
+  return detail ? detail : null;
+}
+
 const COUPON_REASONS = [
   "NotFound",
   "Expired",
