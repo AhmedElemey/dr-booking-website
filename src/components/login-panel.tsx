@@ -8,6 +8,7 @@ import { formatPlain } from "@/lib/datetime";
 import { formatEgyptPhone, isolateLtr, normalizeEgyptPhone, toAsciiDigits } from "@/lib/phone";
 
 import { alertError, btnGhost, btnPrimary, inputClass, labelClass } from "./ui";
+import { Toast } from "./toast";
 import { useApiClient, useErrorMessage } from "./use-api";
 
 const RESEND_SECONDS = 60;
@@ -19,6 +20,7 @@ export function LoginPanel({
   onSuccess: (result: OtpVerifyResult) => void;
 }) {
   const t = useTranslations("Login");
+  const common = useTranslations("Common");
   const locale = useLocale();
   const api = useApiClient();
   const errorMessage = useErrorMessage();
@@ -119,59 +121,63 @@ export function LoginPanel({
   }
 
   return (
-    <form onSubmit={onCodeSubmit} className="space-y-4" noValidate>
-      <p className="text-sm text-muted">
-        {t("codeSentTo", { phone: isolateLtr(phone ? formatEgyptPhone(phone) : "") })}
-      </p>
-      <div>
-        <label htmlFor="login-code" className={labelClass}>
-          {t("codeLabel")}
-        </label>
-        <input
-          id="login-code"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          dir="ltr"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          className={`${inputClass} text-center text-2xl tracking-[0.5em]`}
-        />
-      </div>
+    <>
+      <form onSubmit={onCodeSubmit} className="space-y-4" noValidate>
+        <p className="text-sm text-muted">
+          {t("codeSentTo", { phone: isolateLtr(phone ? formatEgyptPhone(phone) : "") })}
+        </p>
+        <div>
+          <label htmlFor="login-code" className={labelClass}>
+            {t("codeLabel")}
+          </label>
+          <input
+            id="login-code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            dir="ltr"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            className={`${inputClass} text-center text-2xl tracking-[0.5em]`}
+          />
+        </div>
+        {error ? (
+          <p role="alert" className={alertError}>
+            {error}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" disabled={busy} className={btnPrimary}>
+            {busy ? t("verifying") : t("verify")}
+          </button>
+          <button
+            type="button"
+            disabled={busy || cooldown > 0}
+            onClick={() => phone && void sendCode(phone)}
+            className={btnGhost}
+          >
+            {cooldown > 0 ? t("resendIn", { seconds: formatPlain(cooldown, locale) }) : t("resend")}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStep("phone");
+              setError(null);
+            }}
+            className={btnGhost}
+          >
+            {t("changeNumber")}
+          </button>
+        </div>
+      </form>
       {devOtp ? (
-        <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          {t("devOtp", { code: isolateLtr(devOtp) })}
-        </p>
+        <Toast
+          message={t("devOtp", { code: isolateLtr(devOtp) })}
+          onClose={() => setDevOtp(null)}
+          closeLabel={common("close")}
+        />
       ) : null}
-      {error ? (
-        <p role="alert" className={alertError}>
-          {error}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy} className={btnPrimary}>
-          {busy ? t("verifying") : t("verify")}
-        </button>
-        <button
-          type="button"
-          disabled={busy || cooldown > 0}
-          onClick={() => phone && void sendCode(phone)}
-          className={btnGhost}
-        >
-          {cooldown > 0 ? t("resendIn", { seconds: formatPlain(cooldown, locale) }) : t("resend")}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setStep("phone");
-            setError(null);
-          }}
-          className={btnGhost}
-        >
-          {t("changeNumber")}
-        </button>
-      </div>
-    </form>
+    </>
   );
 }
