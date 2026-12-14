@@ -48,6 +48,11 @@ export class ApiError extends Error {
   readonly code: string;
   readonly fieldErrors?: Record<string, string[]>;
   readonly reason?: string;
+  /**
+   * The API's own explanation (`detail`), already in the request's language. A refusal the patient
+   * is meant to read (a passed cancellation window, a closed feature) is shown word for word.
+   */
+  readonly detail?: string;
 
   constructor(
     status: number,
@@ -55,6 +60,7 @@ export class ApiError extends Error {
     message: string,
     fieldErrors?: Record<string, string[]>,
     reason?: string,
+    detail?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -62,6 +68,7 @@ export class ApiError extends Error {
     this.code = code;
     this.fieldErrors = fieldErrors;
     this.reason = reason;
+    this.detail = detail;
   }
 }
 
@@ -98,6 +105,7 @@ export async function errorFromResponse(res: Response): Promise<ApiError> {
     problem.detail ?? problem.title ?? `Request failed with status ${res.status}`,
     problem.errors,
     typeof problem.reason === "string" ? problem.reason : undefined,
+    typeof problem.detail === "string" && problem.detail.trim() ? problem.detail : undefined,
   );
 }
 
@@ -116,6 +124,19 @@ export function errorKey(error: unknown): ErrorCode | "NETWORK_ERROR" | "UNKNOWN
   }
   if (error instanceof TypeError) return "NETWORK_ERROR";
   return "UNKNOWN";
+}
+
+/**
+ * The API's own text, only where the site has no wording of its own: an unknown code on a 4xx.
+ * A known code keeps the site's sentence, the same rule the app follows, and a 5xx never shows the
+ * detail because it is a technical .NET message written in English.
+ */
+export function unknownCodeDetail(error: unknown): string | null {
+  if (!(error instanceof ApiError)) return null;
+  if (isErrorCode(error.code)) return null;
+  if (error.code === "VALIDATION_FAILED" || error.status >= 500) return null;
+  const detail = error.detail?.trim();
+  return detail ? detail : null;
 }
 
 const COUPON_REASONS = [

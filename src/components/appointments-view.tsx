@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { clinicConfig } from "@/lib/clinic-config";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, unknownCodeDetail } from "@/lib/api/errors";
 import type { Appointment, User } from "@/lib/api/types";
 import type { Features } from "@/lib/features";
 import {
@@ -210,7 +210,7 @@ export function AppointmentsView({
             <li key={appointment.id}>
               <AppointmentCard
                 appointment={appointment}
-                upcoming={tab === "upcoming"}
+                future={tab === "upcoming"}
                 selfService={selfService}
                 features={features}
                 onChanged={(message) => {
@@ -244,13 +244,14 @@ const STATUS_STYLE: Record<Appointment["status"], string> = {
 
 export function AppointmentCard({
   appointment,
-  upcoming,
+  future,
   selfService,
   features = {},
   onChanged,
 }: {
   appointment: Appointment;
-  upcoming: boolean;
+  /** The visit is still ahead of now, so the patient may still change it. */
+  future: boolean;
   selfService: boolean;
   features?: Partial<Features>;
   onChanged: (message: string) => void;
@@ -269,10 +270,10 @@ export function AppointmentCard({
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // The API lists a visit under "upcoming" while it is still ahead; a Pending visit can
-  // only be cancelled (rescheduling needs a confirmed slot on the backend).
-  const active = upcoming && (appointment.status === "Confirmed" || appointment.status === "Pending");
-  const reschedulable = upcoming && appointment.status === "Confirmed";
+  // The API takes a cancel and a reschedule on a Pending booking too (the visit keeps its slot and
+  // stays Pending when it moves), and enforces the two-hour window itself: past it the request comes
+  // back CANCEL_WINDOW_PASSED and the patient reads the API's own sentence below.
+  const active = future && (appointment.status === "Confirmed" || appointment.status === "Pending");
 
   async function run(action: () => Promise<unknown>, success: string) {
     setBusy(true);
@@ -285,7 +286,9 @@ export function AppointmentCard({
       setBusy(false);
       onChanged(success);
     } catch (err) {
-      setError(errorMessage(err));
+      // The app's rule: a code the site knows keeps the site's own sentence, an unknown one falls
+      // back to the API's text, and a server error never shows it (that detail is .NET, in English).
+      setError(unknownCodeDetail(err) ?? errorMessage(err));
       if (
         err instanceof ApiError &&
         (err.code === "SLOT_TAKEN" || err.code === "SLOT_UNAVAILABLE")
@@ -426,11 +429,9 @@ export function AppointmentCard({
           </a>
           {active && selfService ? (
             <>
-              {reschedulable ? (
-                <button type="button" className={btnSecondary} onClick={() => setMode("reschedule")}>
-                  {t("reschedule")}
-                </button>
-              ) : null}
+              <button type="button" className={btnSecondary} onClick={() => setMode("reschedule")}>
+                {t("reschedule")}
+              </button>
               <button type="button" className={btnGhost} onClick={() => setMode("cancel")}>
                 {t("cancel")}
               </button>
