@@ -61,10 +61,9 @@ describe("appointment page: changing a booking", () => {
     expect(screen.getByRole("button", { name: "Reschedule" })).toBeTruthy();
   });
 
-  it("shows the refusal the API returned, word for word", async () => {
-    // The API sends its own wording in the request's language; the site shows that text instead of
-    // re-wording the error code, so a patient reads the same sentence here as in the app.
-    const refusal = "It is too late to change this appointment. Please call the clinic.";
+  it("keeps the site's own sentence for a code it knows, whatever the API's detail says", async () => {
+    // The app's rule, applied here: a known code keeps the site's wording, so the same refusal
+    // reads the same in both clients even when the API sends its own sentence.
     stubApi({
       "GET /api/appointments/a1": () => Response.json(pending),
       "POST /api/appointments/a1/cancel": () =>
@@ -73,7 +72,7 @@ describe("appointment page: changing a booking", () => {
             code: "CANCEL_WINDOW_PASSED",
             status: 409,
             title: "Cancellation window passed",
-            detail: refusal,
+            detail: "It is too late to change this appointment. Please call the clinic.",
           },
           { status: 409 },
         ),
@@ -83,8 +82,46 @@ describe("appointment page: changing a booking", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Cancel appointment" }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
 
-    expect((await screen.findByRole("alert")).textContent).toBe(refusal);
-    expect(screen.queryByText(/too late to change this appointment online/)).toBeNull();
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "It is too late to change this appointment online. Please call the clinic.",
+    );
+    expect(screen.queryByText(/It is too late to change this appointment\./)).toBeNull();
+  });
+
+  it("falls back to the API's text for a code the site does not know", async () => {
+    const detail = "The clinic moved this visit to its other branch.";
+    stubApi({
+      "GET /api/appointments/a1": () => Response.json(pending),
+      "POST /api/appointments/a1/cancel": () =>
+        Response.json({ code: "BRANCH_MOVED", status: 409, title: "Branch moved", detail }, { status: 409 }),
+    });
+    renderWithIntl(<AppointmentDetail id="a1" />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel appointment" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe(detail);
+  });
+
+  it.each([
+    ["VALIDATION_FAILED", 400, "One or more fields are invalid."],
+    ["UNEXPECTED_SERVER_CODE", 500, "System.NullReferenceException at Moonlight.Api.Services"],
+  ])("never shows the API's text for %s", async (code, status, detail) => {
+    // A validation or server detail is technical text, often English .NET wording, so it stays out of the page.
+    stubApi({
+      "GET /api/appointments/a1": () => Response.json(pending),
+      "POST /api/appointments/a1/cancel": () =>
+        Response.json({ code, status, title: code, detail }, { status }),
+    });
+    renderWithIntl(<AppointmentDetail id="a1" />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel appointment" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).not.toBe(detail);
+    expect(alert.textContent).not.toContain("NullReferenceException");
+    expect(alert.textContent).not.toContain("fields are invalid");
   });
 
   it("moves a pending booking to the slot the patient picks", async () => {
