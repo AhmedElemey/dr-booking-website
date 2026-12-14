@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { clinicConfig } from "@/lib/clinic-config";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, unknownCodeDetail } from "@/lib/api/errors";
 import type { Appointment, User } from "@/lib/api/types";
 import type { Features } from "@/lib/features";
 import {
@@ -286,10 +286,9 @@ export function AppointmentCard({
       setBusy(false);
       onChanged(success);
     } catch (err) {
-      // A refusal is shown exactly as the API returned it: the API already writes it in the
-      // request's language, and re-wording it from the code told the patient something else.
-      // Without one (a gateway error, a dropped connection) the site's own wording stands.
-      setError(err instanceof ApiError && err.detail ? err.detail : errorMessage(err));
+      // The app's rule: a code the site knows keeps the site's own sentence, an unknown one falls
+      // back to the API's text, and a server error never shows it (that detail is .NET, in English).
+      setError(unknownCodeDetail(err) ?? errorMessage(err));
       if (
         err instanceof ApiError &&
         (err.code === "SLOT_TAKEN" || err.code === "SLOT_UNAVAILABLE")
