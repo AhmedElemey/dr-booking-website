@@ -50,10 +50,13 @@ const STEP_LABEL_KEY = {
 export function BookingFlow({
   doctor,
   features = {},
+  initialDate,
 }: {
   doctor: DoctorProfile;
   /** Phase-2 feature switches; each extra step of the flow is hidden unless its switch is on. */
   features?: Partial<Features>;
+  /** Day to open the picker on, from a `?date=` link such as the waiting list's Book button. */
+  initialDate?: string;
 }) {
   const t = useTranslations("Booking");
   const locale = useLocale();
@@ -223,6 +226,7 @@ export function BookingFlow({
           <SlotPicker
             doctorSlug={doctor.slug}
             timezone={doctor.clinic.timezone}
+            initialDate={initialDate}
             selectedSlotId={picked?.slot.id}
             onSelect={(next) => {
               setPicked(next);
