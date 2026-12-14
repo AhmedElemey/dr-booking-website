@@ -173,6 +173,9 @@ export function LoginPanel({
       </form>
       {devOtp ? (
         <Toast
+          // A new code is a new toast: the key remounts it, so its 30 seconds start again instead
+          // of running out on the clock of the code before it.
+          key={devOtp}
           message={t("devOtp", { code: isolateLtr(devOtp) })}
           onClose={() => setDevOtp(null)}
           closeLabel={common("close")}
