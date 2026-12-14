@@ -168,6 +168,7 @@
     "fullName": "Your full name",
     "fullNameHint": "So the clinic can recognise you at the door.",
     "fullNameRequired": "Please enter your full name.",
+    "fullNameTooLong": "That name is too long. Keep it within 200 characters.",
     "payAtClinic": "Pay at the clinic. Nothing is charged online.",
     "signedInAs": "Signed in as {phone}",
     "changeSlot": "Change time",

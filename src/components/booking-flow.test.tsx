@@ -87,6 +87,22 @@ describe("BookingFlow", () => {
     expect(screen.getByText(/Pay at the clinic/)).toBeTruthy();
   });
 
+  it("caps the name at 200 characters and explains it instead of the API's generic error", async () => {
+    stubApi({
+      "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
+      "GET /api/me": () => Response.json(patient),
+    });
+    renderWithIntl(<BookingFlow doctor={doctor} />);
+
+    await pickFirstSlot();
+    const name = await screen.findByLabelText("Your full name");
+    expect(name.getAttribute("maxlength")).toBe("200");
+    fireEvent.change(name, { target: { value: "ا".repeat(250) } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("too long");
+  });
+
   it("tells the patient a Pending booking was received and awaits clinic confirmation", async () => {
     stubApi({
       "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
