@@ -49,7 +49,7 @@ describe("LoginPanel", () => {
     });
   });
 
-  it("shows the code when the backend hands it back (dev-only reveal)", async () => {
+  it("shows the code in a toast when the backend hands it back (dev-only reveal)", async () => {
     stubApi({
       "POST /api/auth/otp/request": () => Response.json({ devOtp: "654321" }),
     });
@@ -59,9 +59,18 @@ describe("LoginPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send code" }));
 
     // The code is wrapped in LTR isolate marks so it reads correctly inside the RTL page.
-    const status = (await screen.findByRole("status")).textContent ?? "";
-    expect(status).toContain("654321");
-    expect(status).toContain("(test mode)");
+    const toast = await screen.findByRole("status");
+    const text = toast.textContent ?? "";
+    expect(text).toContain("654321");
+    expect(text).toContain("(test mode)");
+
+    // The field the user types the code into is still there, and the toast is not part of the form.
+    const codeInput = screen.getByLabelText("Verification code");
+    expect(codeInput.closest("form")?.contains(toast)).toBe(false);
+
+    // It can be closed by hand before it closes itself.
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("shows no code when the response carries none", async () => {
