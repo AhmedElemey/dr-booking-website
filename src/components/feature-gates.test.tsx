@@ -131,7 +131,7 @@ describe("patientSelfService", () => {
     expect(await screen.findByRole("link", { name: "Call clinic" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Reschedule" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Cancel appointment" })).toBeNull();
-    expect(screen.getByText(/please call the clinic on \+201000000000/i)).toBeTruthy();
+    expect(screen.getByText(new RegExp(`please call the clinic on \\${clinicConfig.supportPhone}`, "i"))).toBeTruthy();
   });
 
   it("shows a localized message for a 403 FEATURE_DISABLED problem", async () => {
@@ -143,7 +143,9 @@ describe("patientSelfService", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Cancel appointment" }));
     fireEvent.click(await screen.findByRole("button", { name: /Yes, cancel/i }));
     expect(
-      await screen.findByText("This service is not available online. Please call the clinic on +201000000000."),
+      await screen.findByText(
+        `This service is not available online. Please call the clinic on ${clinicConfig.supportPhone}.`,
+      ),
     ).toBeTruthy();
   });
 });
