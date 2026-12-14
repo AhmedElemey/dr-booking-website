@@ -21,6 +21,7 @@ import { formatNumber } from "@/lib/datetime";
 import { regionLabel } from "@/lib/regions";
 import { orFallback } from "@/lib/safe";
 import { pageMetadata } from "@/lib/seo";
+import { uuidParam } from "@/lib/search-params";
 
 const PAGE_SIZE = 10;
 
@@ -42,13 +43,16 @@ function readFilters(raw: { [key: string]: string | string[] | undefined }): Fil
     const text = Array.isArray(value) ? value[0] : value;
     return text?.trim() || undefined;
   };
+  // An id the API cannot parse makes it answer 400 and used to turn the page into a 500; a hand-edited or
+  // truncated link is dropped instead, the same way an unknown ?clinic= slug is.
+  const id = (key: string) => uuidParam(one(key));
   const page = Number(one("page"));
   return {
     q: one("q"),
     region: one("region"),
     city: one("city"),
-    specialtyId: one("specialtyId"),
-    insuranceProviderId: one("insuranceProviderId"),
+    specialtyId: id("specialtyId"),
+    insuranceProviderId: id("insuranceProviderId"),
     clinic: one("clinic"),
     page: Number.isInteger(page) && page > 0 ? page : 1,
   };
