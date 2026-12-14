@@ -63,6 +63,11 @@ export async function getFeatures(now: number = Date.now()): Promise<Features> {
   }
 }
 
+/** Prices are public only when the platform switch is on for this clinic (the API hides the amounts too). */
+export function pricesVisible(features: Partial<Features>) {
+  return Boolean(features.publicPrices || features.onlinePayments);
+}
+
 /** Locales the site serves: only Arabic when the English language switch is off. */
 export function activeLocales(features: Pick<Features, "englishLanguage">) {
   return features.englishLanguage ? routing.locales : routing.locales.filter((l) => l !== "en");

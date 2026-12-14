@@ -25,6 +25,7 @@ export const FEATURE_KEYS = [
   "patientRecords",
   "reviews",
   "promotions",
+  "publicPrices",
   "recallCampaigns",
   "reports",
 ] as const;
