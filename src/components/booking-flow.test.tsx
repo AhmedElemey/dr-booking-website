@@ -55,6 +55,55 @@ async function pickFirstSlot() {
 }
 
 describe("BookingFlow", () => {
+  it("comes back to the confirm step with the picked slot after a remount, such as a language switch", async () => {
+    const picked = { slot: slots.days[0].slots[0], date: "2026-11-02" };
+    window.sessionStorage.setItem(
+      "dr-booking-draft",
+      JSON.stringify({
+        slug: doctor.slug,
+        picked,
+        serviceId: "",
+        note: "",
+        fullName: "Ahmed",
+        step: "confirm",
+        savedAt: Date.now(),
+      }),
+    );
+    stubApi({
+      "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
+      "GET /api/me": () => Response.json(patient),
+    });
+    renderWithIntl(<BookingFlow doctor={doctor} />);
+
+    expect(await screen.findByRole("button", { name: "Confirm booking" })).toBeTruthy();
+    expect(screen.getByDisplayValue("Ahmed")).toBeTruthy();
+    window.sessionStorage.clear();
+  });
+
+  it("ignores a draft left for another doctor", async () => {
+    window.sessionStorage.setItem(
+      "dr-booking-draft",
+      JSON.stringify({
+        slug: "someone-else",
+        picked: { slot: slots.days[0].slots[0], date: "2026-11-02" },
+        serviceId: "",
+        note: "",
+        fullName: "Ahmed",
+        step: "confirm",
+        savedAt: Date.now(),
+      }),
+    );
+    stubApi({
+      "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
+      "GET /api/me": () => problem("UNAUTHORIZED", 401),
+    });
+    renderWithIntl(<BookingFlow doctor={doctor} />);
+
+    expect(await screen.findByRole("button", { name: /^0?9:00\s?am$/i })).toBeTruthy();
+    window.sessionStorage.clear();
+  });
+
+
   it("sends a guest to phone verification after picking a slot", async () => {
     stubApi({
       "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),

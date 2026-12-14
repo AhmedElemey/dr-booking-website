@@ -11,6 +11,8 @@ import en from "../../messages/en.json";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  // The booking flow keeps a draft in session storage; tests must not inherit one from each other.
+  window.sessionStorage.clear();
 });
 
 const MESSAGES = { ar: applyBrand(ar, "ar"), en: applyBrand(en, "en") };
