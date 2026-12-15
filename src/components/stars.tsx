@@ -63,7 +63,8 @@ export function RatingBadge({ rating }: { rating?: Rating | null }) {
       aria-label={t("ratingLabel", { average, count: rating.count, n: formatNumber(rating.count, locale) })}
     >
       <StarRow value={rating.average} />
-      <span className="font-bold">{average}</span>
+      {/* The number is Arabic-Indic in Arabic, and an RTL paragraph would flip "5.0" to "0.5"; keep it LTR. */}
+      <span className="font-bold" dir="ltr">{average}</span>
       <span className="text-muted">({formatNumber(rating.count, locale)})</span>
     </span>
   );
