@@ -382,7 +382,7 @@ function Settings({
           <div className="space-y-3 rounded-xl bg-surface-muted p-4">
             <h3 className="font-bold">{t("supportTitle")}</h3>
             <p className="text-sm text-muted">
-              {t("supportBody", { phone: clinicConfig.supportPhone })}
+              {t("supportBody", { phone: isolateLtr(formatEgyptPhone(clinicConfig.supportPhone)) })}
             </p>
             <div className="flex flex-wrap gap-2">
               <a href={`tel:${dialablePhone()}`} className={btnPrimary}>

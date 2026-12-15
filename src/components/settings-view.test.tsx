@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { clinicConfig } from "@/lib/clinic-config";
+import { formatEgyptPhone } from "@/lib/phone";
 import { defaultFeatures } from "@/lib/features";
 import { problem, renderWithIntl, stubApi } from "@/test/render";
 
@@ -117,8 +118,10 @@ describe("SettingsView delete account", () => {
     const title = await screen.findByRole("heading", {
       name: "This account needs help from support",
     });
-    // The number is on screen, not only in the call link.
-    expect(title.parentElement!.textContent).toContain(clinicConfig.supportPhone);
+    // The number is on screen, formatted and isolated, not only in the call link.
+    expect(title.parentElement!.textContent).toContain(
+      formatEgyptPhone(clinicConfig.supportPhone),
+    );
     expect(screen.getByRole("link", { name: "Call support" }).getAttribute("href")).toBe(
       `tel:${clinicConfig.supportPhone}`,
     );
@@ -183,6 +186,8 @@ describe("SettingsView delete account", () => {
     fireEvent.click(await screen.findByRole("button", { name: "حذف حسابي" }));
 
     const panel = screen.getByRole("heading", { name: "هل تريد حذف حسابك؟" }).parentElement!;
-    expect(within(panel).getByText(/هنلغي مواعيدك القادمة المؤكدة أو اللي مستنية تأكيد/)).toBeTruthy();
+    expect(
+      within(panel).getByText(/سنلغي مواعيدك القادمة المؤكدة أو التي بانتظار التأكيد/),
+    ).toBeTruthy();
   });
 });
