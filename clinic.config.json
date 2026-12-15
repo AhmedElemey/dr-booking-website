@@ -29,6 +29,7 @@
     "patientRecords": false,
     "reviews": false,
     "promotions": false,
+    "publicPrices": true,
     "recallCampaigns": false,
     "reports": false
   }

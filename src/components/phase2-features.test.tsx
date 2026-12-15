@@ -132,7 +132,7 @@ describe("my appointments with phase-2 features", () => {
     stubApi(listRoutes());
     renderWithIntl(<AppointmentsView features={allOff()} />);
     await screen.findByRole("button", { name: "Reschedule" });
-    for (const text of [/Pay online/, /Join video/, /Video visit/, /For Yassin/, /Nile Medical/, /Discount/, /Total/]) {
+    for (const text of [/Pay online/, /Join video/, /Video visit/, /For Yassin/, /Nile Medical/]) {
       expect(screen.queryByText(text)).toBeNull();
     }
     expect(screen.queryByRole("button", { name: /Pay online|Join video/ })).toBeNull();
@@ -150,6 +150,33 @@ describe("my appointments with phase-2 features", () => {
     expect(screen.getByRole("button", { name: "Pay online" })).toBeTruthy();
     // The video window is far in the future, so the join button is disabled.
     expect((screen.getByRole("button", { name: "Join video" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("shows the appointment price whenever the clinic's prices are public, with no discount and no online payment", async () => {
+    stubApi({
+      ...listRoutes(),
+      "GET /api/appointments": (url: string) =>
+        Response.json(
+          page(
+            url.includes("scope=upcoming")
+              ? [{ ...appointment, discountEgp: 0, totalEgp: 450 }]
+              : [completed],
+          ),
+        ),
+    });
+    renderWithIntl(<AppointmentsView features={{ ...allOff(), publicPrices: true }} />);
+    expect(await screen.findByText("Total")).toBeTruthy();
+    expect(screen.getAllByText(/450/).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Discount")).toBeNull();
+  });
+
+  it("hides the price when the platform switch for public prices is off", async () => {
+    stubApi(listRoutes());
+    renderWithIntl(
+      <AppointmentsView features={{ ...allOff(), publicPrices: false, onlinePayments: false }} />,
+    );
+    await screen.findByRole("button", { name: "Reschedule" });
+    expect(screen.queryByText("Total")).toBeNull();
   });
 
   it("offers 'Rate your visit' on a completed appointment and sends the rating", async () => {

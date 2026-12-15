@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { clinicConfig } from "@/lib/clinic-config";
 import { ApiError, unknownCodeDetail } from "@/lib/api/errors";
 import type { Appointment, User } from "@/lib/api/types";
-import type { Features } from "@/lib/features";
+import { pricesVisible, type Features } from "@/lib/features";
 import {
   formatAppointmentDate,
   formatAppointmentTime,
@@ -396,8 +396,7 @@ export function AppointmentCard({
         ) : null}
       </dl>
 
-      {(features.onlinePayments || (features.promotions && (appointment.discountEgp ?? 0) > 0)) &&
-      appointment.status !== "Cancelled" ? (
+      {pricesVisible(features) && appointment.status !== "Cancelled" ? (
         <PaymentSummary appointment={appointment} showStatus={Boolean(features.onlinePayments)} />
       ) : null}
 

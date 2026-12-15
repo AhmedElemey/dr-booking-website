@@ -8,7 +8,7 @@ import { clinicConfig } from "@/lib/clinic-config";
 import { ApiError } from "@/lib/api/errors";
 import type { BookingInput } from "@/lib/api/client";
 import type { Appointment, AppointmentMode, DoctorProfile, User } from "@/lib/api/types";
-import type { Features } from "@/lib/features";
+import { pricesVisible, type Features } from "@/lib/features";
 import {
   formatAppointmentDate,
   formatAppointmentTime,
@@ -187,7 +187,7 @@ export function BookingFlow({
   const basePrice = service?.priceEgp ?? doctor.consultationFeeEgp ?? null;
   const discount = coupon.status === "valid" ? coupon.check.discountEgp : 0;
   const total = basePrice == null ? null : Math.max(0, basePrice - discount);
-  const showPrice = basePrice != null && Boolean(features.onlinePayments || features.promotions);
+  const showPrice = basePrice != null && pricesVisible(features);
 
   return (
     <div className="space-y-8">
@@ -510,7 +510,7 @@ export function BookingFlow({
               <VideoBadge /> <span className="text-muted">{t("videoNote")}</span>
             </p>
           ) : null}
-          {features.onlinePayments || (features.promotions && (appointment.discountEgp ?? 0) > 0) ? (
+          {pricesVisible(features) ? (
             <PaymentSummary appointment={appointment} showStatus={Boolean(features.onlinePayments)} />
           ) : null}
           <p className="text-sm text-muted">
