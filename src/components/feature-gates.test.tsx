@@ -8,7 +8,8 @@ vi.mock("@/i18n/navigation", async (importOriginal) => ({
 }));
 
 import { defaultFeatures } from "@/lib/features";
-import { clinicConfig } from "@/lib/clinic-config";
+import { clinicConfig, dialablePhone } from "@/lib/clinic-config";
+import { formatEgyptPhone } from "@/lib/phone";
 import { problem, renderWithIntl, stubApi } from "@/test/render";
 
 import { AppointmentsView } from "./appointments-view";
@@ -17,22 +18,38 @@ import { CityField } from "./city-field";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
+/** The support number as the page must show it: display form, wrapped in LTR isolates. */
+const shownSupport = `\u2066${formatEgyptPhone(clinicConfig.supportPhone)}\u2069`;
+
 const features = defaultFeatures();
 
 describe("website=false: booking unavailable page", () => {
   it("asks the patient to call the clinic phone", () => {
     renderWithIntl(<BookingUnavailable />);
     expect(screen.getByRole("heading", { name: "Online booking is not available" })).toBeTruthy();
-    expect(screen.getAllByText(new RegExp(`\\${clinicConfig.supportPhone}`)).length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /Call/ }).getAttribute("href")).toBe(
-      `tel:${clinicConfig.supportPhone}`,
-    );
+    const call = screen.getByRole("link", { name: /Call/ });
+    // Formatted for reading, and isolated so the "+" stays at the start of the run in Arabic.
+    expect(call.textContent).toContain(shownSupport);
+    expect(call.getAttribute("href")).toBe(`tel:${clinicConfig.supportPhone}`);
     expect(screen.getByRole("link", { name: "Back to home" })).toBeTruthy();
   });
 
   it("is localized", () => {
     renderWithIntl(<BookingUnavailable />, "ar");
     expect(screen.getByRole("heading", { name: "الحجز عبر الإنترنت غير متاح" })).toBeTruthy();
+  });
+
+  it("shows the support number formatted and isolated, and keeps the raw number in the tel link", () => {
+    renderWithIntl(<BookingUnavailable />, "ar");
+    // The sentence carries the display form, not the raw +20...
+    const sentence = screen.getByText(
+      (_, element) =>
+        element?.tagName === "P" && Boolean(element.textContent?.includes(shownSupport)),
+    );
+    expect(sentence.textContent).toContain(shownSupport);
+    const call = screen.getByRole("link", { name: /اتصل/ });
+    expect(call.textContent).toContain(shownSupport);
+    expect(call.getAttribute("href")).toBe(`tel:${dialablePhone()}`);
   });
 
   it("header and footer drop the booking links but keep about and contact", () => {
@@ -131,7 +148,11 @@ describe("patientSelfService", () => {
     expect(await screen.findByRole("link", { name: "Call clinic" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Reschedule" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Cancel appointment" })).toBeNull();
-    expect(screen.getByText(new RegExp(`please call the clinic on \\${clinicConfig.supportPhone}`, "i"))).toBeTruthy();
+    const sentence = screen.getByText(
+      (_, element) =>
+        element?.tagName === "P" && Boolean(element.textContent?.includes("please call the clinic on")),
+    );
+    expect(sentence.textContent).toContain(shownSupport);
   });
 
   it("shows a localized message for a 403 FEATURE_DISABLED problem", async () => {
@@ -142,10 +163,11 @@ describe("patientSelfService", () => {
     renderWithIntl(<AppointmentsView />);
     fireEvent.click(await screen.findByRole("button", { name: "Cancel appointment" }));
     fireEvent.click(await screen.findByRole("button", { name: /Yes, cancel/i }));
-    expect(
-      await screen.findByText(
-        `This service is not available online. Please call the clinic on ${clinicConfig.supportPhone}.`,
-      ),
-    ).toBeTruthy();
+    // The number inside the message is the display form, isolated, like every other phone on the site.
+    const alert = await screen.findByText(
+      (_, element) =>
+        element?.tagName === "P" && Boolean(element.textContent?.includes("not available online")),
+    );
+    expect(alert.textContent).toContain(shownSupport);
   });
 });

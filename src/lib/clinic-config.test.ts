@@ -148,9 +148,10 @@ describe("brand helpers", () => {
     expect(brandName("en")).toBe("Dr-booking");
   });
 
-  it("derives phone and email", () => {
+  it("derives the dialable phone, and takes the email from the build instead of inventing one", () => {
     expect(dialablePhone("+20 (100) 000-0000")).toBe("+201000000000");
-    expect(contactEmail()).toBe(`hello@${rawConfig().website.domain}`);
+    // No fallback address: without NEXT_PUBLIC_SUPPORT_EMAIL the contact page leaves the row out.
+    expect(contactEmail()).toBeNull();
   });
 
   it("interpolates the brand into messages and escapes ICU braces", () => {

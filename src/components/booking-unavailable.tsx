@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
 import { clinicConfig, dialablePhone } from "@/lib/clinic-config";
+import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
 
 import { btnPrimary, btnSecondary, container } from "./ui";
 
@@ -9,14 +10,16 @@ import { btnPrimary, btnSecondary, container } from "./ui";
 export function BookingUnavailable() {
   const t = useTranslations("Gate");
   const phone = clinicConfig.supportPhone;
+  // Shown formatted and isolated; the link below keeps the raw number.
+  const shown = isolateLtr(formatEgyptPhone(phone));
 
   return (
     <main className={`${container} flex max-w-2xl flex-1 flex-col items-start gap-4 py-20`}>
       <h1 className="text-3xl font-bold">{t("title")}</h1>
-      <p className="text-lg text-muted">{t("text", { phone })}</p>
+      <p className="text-lg text-muted">{t("text", { phone: shown })}</p>
       <div className="flex flex-wrap gap-3">
         <a href={`tel:${dialablePhone(phone)}`} dir="ltr" className={btnPrimary}>
-          {t("call", { phone })}
+          {t("call", { phone: shown })}
         </a>
         <Link href="/" className={btnSecondary}>
           {t("home")}

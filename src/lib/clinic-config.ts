@@ -165,7 +165,16 @@ export function logoPublicPath(): string {
 export const dialablePhone = (phone: string = clinicConfig.supportPhone) =>
   phone.replace(/[^\d+]/g, "");
 
-export const contactEmail = () => `hello@${clinicConfig.website.domain}`;
+/**
+ * The address the contact page shows. It comes from NEXT_PUBLIC_SUPPORT_EMAIL at build time and has no
+ * fallback: a made-up `hello@...` address would be printed as if a patient could write to it. Null means
+ * the contact page leaves the email row out.
+ */
+export const contactEmail = () => {
+  const raw = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+  const trimmed = raw?.trim();
+  return trimmed ? trimmed : null;
+};
 
 /**
  * Replaces `{brand}` and `{tagline}` placeholders in a message tree with the
