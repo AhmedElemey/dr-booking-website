@@ -163,10 +163,11 @@ describe("patientSelfService", () => {
     renderWithIntl(<AppointmentsView />);
     fireEvent.click(await screen.findByRole("button", { name: "Cancel appointment" }));
     fireEvent.click(await screen.findByRole("button", { name: /Yes, cancel/i }));
-    expect(
-      await screen.findByText(
-        `This service is not available online. Please call the clinic on ${clinicConfig.supportPhone}.`,
-      ),
-    ).toBeTruthy();
+    // The number inside the message is the display form, isolated, like every other phone on the site.
+    const alert = await screen.findByText(
+      (_, element) =>
+        element?.tagName === "P" && Boolean(element.textContent?.includes("not available online")),
+    );
+    expect(alert.textContent).toContain(shownSupport);
   });
 });
