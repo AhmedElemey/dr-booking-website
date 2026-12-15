@@ -174,6 +174,9 @@ export function SlotPicker({
     return <p className="text-muted">{t("noSlotsAtAll")}</p>;
   }
 
+  // The API reports today with every time gone as "Full", the same reason it gives a booked-out day.
+  // For today the useful words are that the day's times are over, not that it is full.
+  const today = todayInZone(loaded.timezone);
   const firstWithSlots = strip.find((d) => d.slots.length > 0);
   const activeDate =
     chosenDay && strip.some((d) => d.date === chosenDay)
@@ -217,7 +220,9 @@ export function SlotPicker({
                     ? t("dayClosed")
                     : day.slots.length === 0
                       ? loaded.reasons.get(day.date)?.reason === "Full"
-                        ? t("dayFull")
+                        ? day.date === today
+                          ? t("dayOver")
+                          : t("dayFull")
                         : t("dayNoSlots")
                       : t("daySlots", {
                           count: day.slots.length,
@@ -252,7 +257,7 @@ export function SlotPicker({
           <div className="space-y-3">
             {activeReason === "Full" ? (
               <div className="space-y-1">
-                <p>{t("dayBooked")}</p>
+                <p>{activeDate === today ? t("dayOverText") : t("dayBooked")}</p>
                 <p className="text-muted">{t("noSlotsDay")}</p>
               </div>
             ) : (

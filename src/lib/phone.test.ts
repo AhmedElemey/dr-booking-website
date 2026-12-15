@@ -35,4 +35,13 @@ describe("phone helpers", () => {
     expect(formatEgyptPhone("+201012345678")).toBe("+20 101 234 5678");
     expect(isolateLtr("+20 1")).toBe("⁦+20 1⁩");
   });
+
+  it("formats a landline too, and leaves anything that is not Egyptian alone", () => {
+    // A clinic's own line is a landline: +20 2 for Cairo and Giza, +20 3 for Alexandria, +20 4x/5x elsewhere.
+    expect(formatEgyptPhone("+20225781234")).toBe("+20 2 2578 1234");
+    expect(formatEgyptPhone("+2034861234")).toBe("+20 3 486 1234");
+    expect(formatEgyptPhone("+20401234567")).toBe("+20 40 123 4567");
+    expect(formatEgyptPhone("+971501234567")).toBe("+971501234567");
+    expect(formatEgyptPhone("")).toBe("");
+  });
 });
