@@ -131,7 +131,7 @@
     "servicesHint": "Duration and price are informational.",
     "noServices": "The clinic has not listed treatments yet.",
     "availability": "Availability",
-    "nextAvailable": "Next available",
+    "nextAvailableAt": "Next available: {date}, {time}",
     "noAvailability": "No open times right now. Please check back soon.",
     "bookCta": "Book an appointment",
     "bookCtaHint": "You only sign in at the last step.",
@@ -206,7 +206,9 @@
     "videoNote": "You will get a Join video button on the day of your visit.",
     "bookedFor": "Booked for",
     "closedWeekly": "The clinic is closed every week",
-    "dayBooked": "This day is fully booked"
+    "dayBooked": "This day is fully booked",
+    "dayOver": "No times left",
+    "dayOverText": "No times left today"
   },
   "Login": {
     "phoneLabel": "Mobile number",

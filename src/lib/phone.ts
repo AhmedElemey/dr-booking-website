@@ -23,10 +23,22 @@ export function normalizeEgyptPhone(input: string): string | null {
   return match ? `+20${match[1]}` : null;
 }
 
-/** Display form of an E.164 Egyptian number: `+20 101 234 5678`. */
+/**
+ * Display form of an E.164 Egyptian number: `+20 101 234 5678` for a mobile, `+20 2 2578 1234` for a
+ * Cairo landline, `+20 40 123 4567` for a governorate one. Anything else is returned as it came.
+ */
 export function formatEgyptPhone(e164: string): string {
-  const m = /^\+20(\d{3})(\d{3})(\d{4})$/.exec(e164);
-  return m ? `+20 ${m[1]} ${m[2]} ${m[3]}` : e164;
+  const mobile = /^\+20(1\d{2})(\d{3})(\d{4})$/.exec(e164);
+  if (mobile) return `+20 ${mobile[1]} ${mobile[2]} ${mobile[3]}`;
+  // Landlines: Cairo and Giza are area 2 with eight digits, Alexandria is 3, the governorates are a
+  // two-digit area code (40, 45, 50, 65, ...), all with a seven- or eight-digit subscriber number.
+  const cairo = /^\+202(\d{4})(\d{4})$/.exec(e164);
+  if (cairo) return `+20 2 ${cairo[1]} ${cairo[2]}`;
+  const governorate = /^\+20([3-9]\d)(\d{3})(\d{4})$/.exec(e164);
+  if (governorate) return `+20 ${governorate[1]} ${governorate[2]} ${governorate[3]}`;
+  const shortArea = /^\+20([3-9])(\d{3})(\d{4})$/.exec(e164);
+  if (shortArea) return `+20 ${shortArea[1]} ${shortArea[2]} ${shortArea[3]}`;
+  return e164;
 }
 
 /** Wraps an LTR token (phone number) in Unicode isolates so it renders intact inside RTL text. */

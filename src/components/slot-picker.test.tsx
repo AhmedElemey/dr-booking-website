@@ -113,6 +113,48 @@ describe("SlotPicker", () => {
     expect(screen.getByText("No available appointments")).toBeTruthy();
   });
 
+  it("says today's times are over instead of calling the day full", async () => {
+    // The API gives today, with every time gone, the same "Full" reason as a booked-out day. For today the patient
+    // needs to read that the day is over, not that it was fully booked; a later day keeps the full wording.
+    const dateIn = (days: number) =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date(Date.now() + days * 86_400_000));
+    const overToday = {
+      doctorId: "d1",
+      timezone: "Africa/Cairo",
+      days: [
+        {
+          date: dateIn(1),
+          slots: [
+            { id: "s1", startsAt: new Date().toISOString(), endsAt: new Date().toISOString(), local: "09:00" },
+          ],
+        },
+      ],
+      closedDays: [
+        { date: dateIn(0), reason: "Full" },
+        { date: dateIn(2), reason: "Full" },
+      ],
+    };
+    stubApi({ "GET /api/doctors/d/slots": () => Response.json(overToday) });
+    renderWithIntl(<SlotPicker doctorSlug="d" timezone="Africa/Cairo" onSelect={vi.fn()} />);
+
+    await screen.findByRole("button", { name: /^0?9:00\s?am$/i });
+    const options = screen.getAllByRole("option");
+    expect(options[0].textContent).toContain("No times left");
+    expect(options[2].textContent).toContain("Full");
+
+    fireEvent.click(options[0]);
+    await waitFor(() => expect(screen.getByText("No times left today")).toBeTruthy());
+
+    fireEvent.click(options[2]);
+    await waitFor(() => expect(screen.getByText("This day is fully booked")).toBeTruthy());
+    expect(screen.queryByText("No times left today")).toBeNull();
+  });
+
   it("says the same Arabic sentence for a closed, a weekly-closed and a full day", async () => {
     // One story on both clients: the reason, then the same line that there is nothing to book. The day chip of a full
     // day reads مكتمل rather than لا مواعيد.

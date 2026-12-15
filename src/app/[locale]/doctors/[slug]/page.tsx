@@ -22,6 +22,7 @@ import {
 } from "@/lib/datetime";
 import { catalogAccess, redirectToLogin } from "@/lib/gates";
 import { getFeatures } from "@/lib/features";
+import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
 import { orFallback } from "@/lib/safe";
 import { buildDoctorJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 
@@ -232,8 +233,8 @@ export default async function DoctorProfilePage({
               </dd>
               <dt className="font-medium text-muted">{t("phone")}</dt>
               <dd>
-                <a href={`tel:${clinic.phone}`} dir="ltr" className="hover:underline">
-                  {clinic.phone}
+                <a href={`tel:${clinic.phone}`} className="hover:underline">
+                  {isolateLtr(formatEgyptPhone(clinic.phone))}
                 </a>
               </dd>
             </dl>
@@ -273,8 +274,10 @@ export default async function DoctorProfilePage({
               <p className="font-semibold">{t("availability")}</p>
               {next && nextSlot ? (
                 <p className="text-muted">
-                  {t("nextAvailable")}: {formatDateKey(next.date, locale)},{" "}
-                  {formatHHmm(nextSlot.local, locale)}
+                  {t("nextAvailableAt", {
+                    date: formatDateKey(next.date, locale),
+                    time: formatHHmm(nextSlot.local, locale),
+                  })}
                 </p>
               ) : (
                 <p className="text-muted">{t("noAvailability")}</p>
