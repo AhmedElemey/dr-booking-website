@@ -5,7 +5,7 @@
   "tagline": { "ar": "احجز طبيب أسنانك في دقيقة", "en": "Book your dentist in a minute" },
   "colors": { "primary": "#3F3CCF", "accent": "#0E9F9A" },
   "logo": "branding/logo.svg",
-  "supportPhone": "+201000000000",
+  "supportPhone": "+201019816854",
   "website": { "domain": "drbooking.example" },
   "mobile": { "androidApplicationId": "com.drbooking.app", "iosBundleId": "com.drbooking.app" },
   "console": { "url": "", "clinicId": "" },
