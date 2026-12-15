@@ -97,6 +97,10 @@ export function createApiClient(locale: string, fetcher: Fetcher = fetch) {
     logout: () => call<{ ok: true }>("/auth/logout", { method: "POST", body: {} }),
 
     getMe: () => call<User>("/me"),
+    // Deletes the signed-in patient's account (204). A 409 ACCOUNT_DELETE_REQUIRES_SUPPORT means the
+    // account holds something self-service cannot move (a medical record, a payment, a visit in
+    // progress); ACCOUNT_DELETE_RETRY means the data changed under us and the same call can be retried.
+    deleteAccount: () => call<void>("/me", { method: "DELETE" }),
     updateMe: (patch: {
       fullName?: string;
       preferredLanguage?: "ar" | "en";

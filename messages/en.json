@@ -418,7 +418,9 @@
     "PAYMENT_NOT_ALLOWED": "This appointment cannot be paid online. You can pay at the clinic.",
     "VIDEO_NOT_OPEN": "The video room is not open yet. It opens 15 minutes before the visit.",
     "ALREADY_WAITING": "You are already on the waiting list for this day.",
-    "PROVIDER_ERROR": "The payment or video provider could not be reached. Please try again shortly."
+    "PROVIDER_ERROR": "The payment or video provider could not be reached. Please try again shortly.",
+    "ACCOUNT_DELETE_REQUIRES_SUPPORT": "This account needs help from support before it can be deleted.",
+    "ACCOUNT_DELETE_RETRY": "Something changed while we were deleting your account. Please try again."
   },
   "ErrorPage": {
     "title": "Something went wrong",
@@ -618,6 +620,31 @@
     "whatsappHint": "Receive booking confirmations and visit reminders on WhatsApp as well.",
     "offers": "Offers and reminders to come back",
     "offersHint": "Receive offers and a friendly reminder when it is time for your next check-up.",
-    "saved": "Your preferences were saved."
+    "saved": "Your preferences were saved.",
+    "accountTitle": "Account",
+    "nameLabel": "Full name",
+    "nameHint": "So the clinic can recognise you at the door.",
+    "editName": "Edit name",
+    "nameRequired": "Please enter your name.",
+    "nameTooLong": "That name is too long. Keep it within 200 characters.",
+    "nameSaved": "Your name was saved.",
+    "save": "Save",
+    "phoneLabel": "Mobile number",
+    "phoneHint": "This is the number you sign in with.",
+    "dangerTitle": "Delete account",
+    "dangerHint": "An account cannot be brought back once it is deleted.",
+    "deleteAccount": "Delete my account",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "We will cancel your upcoming visits that are confirmed or awaiting confirmation, and sign you out everywhere. Visits you already had stay with the clinic without your name or phone number. Some accounts need help from support before they can be deleted.",
+    "deleteConfirm": "Yes, delete my account",
+    "deleteCancel": "Keep my account",
+    "deleting": "Deleting…",
+    "deletedTitle": "Your account was deleted.",
+    "deletedBody": "We cancelled the visits that were still confirmed or waiting for confirmation. Visits you already had stay with the clinic without your name or phone number.",
+    "backHome": "Back to home",
+    "supportTitle": "This account needs help from support",
+    "supportBody": "Call us on {phone} or send us a message from the contact page, and we will delete it for you.",
+    "callSupport": "Call support",
+    "contact": "Contact us"
   }
 }

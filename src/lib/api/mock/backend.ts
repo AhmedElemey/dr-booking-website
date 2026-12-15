@@ -882,6 +882,8 @@ export async function handleMockRequest(
         if (typeof patch.marketingOptIn === "boolean") s.profile.marketingOptIn = patch.marketingOptIn;
         return Response.json(userDto());
       }
+      // The real endpoint cancels what it can and answers 204; the demo copy has nothing to move.
+      if (method === "DELETE") return new Response(null, { status: 204 });
     }
 
     // Family accounts

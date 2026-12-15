@@ -1,18 +1,37 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useState, type FormEvent } from "react";
 
+import { Link } from "@/i18n/navigation";
 import { hasSettings } from "@/lib/account";
+import { ApiError } from "@/lib/api/errors";
+import type { User } from "@/lib/api/types";
+import { clinicConfig, dialablePhone } from "@/lib/clinic-config";
 import type { Features } from "@/lib/features";
+import { MAX_NAME_LENGTH, MIN_NAME_LENGTH } from "@/lib/name";
 import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
 
 import { AccountGate } from "./account-gate";
-import { alertError, alertSuccess, card } from "./ui";
+import {
+  alertError,
+  alertSuccess,
+  btnDanger,
+  btnGhost,
+  btnPrimary,
+  btnSecondary,
+  card,
+  inputClass,
+  labelClass,
+} from "./ui";
 import { useApiClient, useErrorMessage } from "./use-api";
 
 export function SettingsView({ features }: { features: Partial<Features> }) {
-  return <AccountGate>{(user) => <Settings user={user} features={features} />}</AccountGate>;
+  return (
+    <AccountGate>
+      {(user, helpers) => <Settings user={user} features={features} onSignedOut={helpers.signOut} />}
+    </AccountGate>
+  );
 }
 
 function Toggle({
@@ -59,16 +78,25 @@ function Toggle({
   );
 }
 
+/** Where the delete-account panel is: closed, asking, sending, or explaining why it stopped. */
+type DeleteStep = "idle" | "confirm" | "busy" | "refused" | "retry" | "done";
+
 function Settings({
-  user,
+  user: initialUser,
   features,
+  onSignedOut,
 }: {
-  user: import("@/lib/api/types").User;
+  user: User;
   features: Partial<Features>;
+  onSignedOut: () => void;
 }) {
   const t = useTranslations("Settings");
+  const common = useTranslations("Common");
   const api = useApiClient();
   const errorMessage = useErrorMessage();
+  const nameFieldId = useId();
+
+  const [user, setUser] = useState(initialUser);
   const [prefs, setPrefs] = useState({
     whatsAppOptIn: user.whatsAppOptIn ?? true,
     marketingOptIn: user.marketingOptIn ?? true,
@@ -76,6 +104,16 @@ function Settings({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+
+  // Name: the app edits it in a dialog; the site opens the field in place, the same way it asks
+  // for every other small change.
+  const [editingName, setEditingName] = useState(false);
+  const [name, setName] = useState(user.fullName ?? "");
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [nameBusy, setNameBusy] = useState(false);
+
+  const [deleteStep, setDeleteStep] = useState<DeleteStep>("idle");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   async function update(patch: Partial<typeof prefs>) {
     const previous = prefs;
@@ -99,16 +137,94 @@ function Settings({
     }
   }
 
+  function startNameEdit() {
+    setName(user.fullName ?? "");
+    setNameError(null);
+    setEditingName(true);
+  }
+
+  async function saveName(event: FormEvent) {
+    event.preventDefault();
+    const next = name.trim();
+    // The same two refusals the app makes, with the same two sentences.
+    if (next.length < MIN_NAME_LENGTH) {
+      setNameError(t("nameRequired"));
+      return;
+    }
+    if (next.length > MAX_NAME_LENGTH) {
+      setNameError(t("nameTooLong"));
+      return;
+    }
+    if (next === (user.fullName ?? "")) {
+      setEditingName(false);
+      return;
+    }
+    setNameBusy(true);
+    setNameError(null);
+    setFlash(null);
+    setError(null);
+    try {
+      const saved = await api.updateMe({ fullName: next });
+      setUser(saved);
+      setName(saved.fullName ?? next);
+      setEditingName(false);
+      setFlash(t("nameSaved"));
+    } catch (err) {
+      setNameError(errorMessage(err));
+    } finally {
+      setNameBusy(false);
+    }
+  }
+
+  async function removeAccount() {
+    setDeleteStep("busy");
+    setDeleteError(null);
+    try {
+      await api.deleteAccount();
+    } catch (err) {
+      // The session is already gone: show the sign-in panel instead of an error about it.
+      if (err instanceof ApiError && err.status === 401) {
+        onSignedOut();
+        return;
+      }
+      // Something the patient has to settle with a person (a medical record, a payment, a visit
+      // under way). The account is untouched.
+      if (err instanceof ApiError && err.code === "ACCOUNT_DELETE_REQUIRES_SUPPORT") {
+        setDeleteStep("refused");
+        return;
+      }
+      setDeleteError(errorMessage(err));
+      setDeleteStep("retry");
+      return;
+    }
+    // The account row is gone, so the API cannot revoke this session any more. The site's own
+    // logout clears the httpOnly cookies whatever the API answers.
+    try {
+      await api.logout();
+    } catch {
+      // The cookie-clearing response stands even when the call fails.
+    }
+    setDeleteStep("done");
+  }
+
   const showMarketing = hasSettings(features);
+
+  if (deleteStep === "done") {
+    return (
+      <div className="max-w-2xl space-y-5">
+        <section className={`${card} space-y-4`} aria-live="polite">
+          <h2 className="text-xl font-bold">{t("deletedTitle")}</h2>
+          <p className="text-muted">{t("deletedBody")}</p>
+          <Link href="/" className={btnPrimary}>
+            {t("backHome")}
+          </Link>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-2xl space-y-5">
-      <p className="text-muted">
-        {t("signedInAs", {
-          name: user.fullName ?? "",
-          phone: isolateLtr(formatEgyptPhone(user.phone)),
-        })}
-      </p>
       {flash ? (
         <p role="status" className={alertSuccess}>
           {flash}
@@ -119,6 +235,76 @@ function Settings({
           {error}
         </p>
       ) : null}
+
+      <section className={`${card} divide-y divide-border py-1`} aria-labelledby="settings-account">
+        <h2 id="settings-account" className="pt-3 text-lg font-bold">
+          {t("accountTitle")}
+        </h2>
+        <div className="py-4">
+          {editingName ? null : (
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-sm text-muted">{t("nameLabel")}</p>
+                <p className="font-semibold break-words">{user.fullName || "—"}</p>
+              </div>
+              <button type="button" className={btnGhost} onClick={startNameEdit}>
+                {t("editName")}
+              </button>
+            </div>
+          )}
+          {editingName ? (
+            <form onSubmit={saveName} className="mt-3 space-y-2">
+              <label htmlFor={nameFieldId} className={labelClass}>
+                {t("nameLabel")}
+              </label>
+              <input
+                id={nameFieldId}
+                value={name}
+                maxLength={MAX_NAME_LENGTH}
+                autoFocus
+                aria-describedby={`${nameFieldId}-hint`}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  if (nameError) setNameError(null);
+                }}
+                className={inputClass}
+              />
+              <p id={`${nameFieldId}-hint`} className="text-sm text-muted">
+                {t("nameHint")}
+              </p>
+              {nameError ? (
+                <p role="alert" className={alertError}>
+                  {nameError}
+                </p>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" className={btnPrimary} disabled={nameBusy}>
+                  {t("save")}
+                </button>
+                <button
+                  type="button"
+                  className={btnSecondary}
+                  disabled={nameBusy}
+                  onClick={() => {
+                    setEditingName(false);
+                    setNameError(null);
+                  }}
+                >
+                  {common("cancel")}
+                </button>
+              </div>
+            </form>
+          ) : null}
+        </div>
+        <div className="py-4">
+          <p className="text-sm text-muted">{t("phoneLabel")}</p>
+          <p className="font-semibold" dir="ltr">
+            {isolateLtr(formatEgyptPhone(user.phone))}
+          </p>
+          <p className="mt-1 text-sm text-muted">{t("phoneHint")}</p>
+        </div>
+      </section>
+
       <section className={`${card} divide-y divide-border py-1`} aria-labelledby="settings-messages">
         <h2 id="settings-messages" className="pt-3 text-lg font-bold">
           {t("messagesTitle")}
@@ -140,6 +326,76 @@ function Settings({
             busy={busy}
             onChange={(next) => void update({ marketingOptIn: next })}
           />
+        ) : null}
+      </section>
+
+      <section
+        className={`${card} space-y-3 border-danger/30`}
+        aria-labelledby="settings-danger"
+      >
+        <h2 id="settings-danger" className="text-lg font-bold">
+          {t("dangerTitle")}
+        </h2>
+        <p className="text-sm text-muted">{t("dangerHint")}</p>
+        {deleteStep === "idle" ? (
+          <button type="button" className={btnDanger} onClick={() => setDeleteStep("confirm")}>
+            {t("deleteAccount")}
+          </button>
+        ) : null}
+        {deleteStep === "confirm" || deleteStep === "busy" || deleteStep === "retry" ? (
+          <div className="space-y-3 rounded-xl bg-surface-muted p-4">
+            <h3 className="font-bold">{t("deleteTitle")}</h3>
+            <p className="text-sm text-muted">{t("deleteBody")}</p>
+            {deleteStep === "retry" && deleteError ? (
+              <p role="alert" className={alertError}>
+                {deleteError}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={btnDanger}
+                disabled={deleteStep === "busy"}
+                onClick={() => void removeAccount()}
+              >
+                {deleteStep === "busy"
+                  ? t("deleting")
+                  : deleteStep === "retry"
+                    ? common("retry")
+                    : t("deleteConfirm")}
+              </button>
+              <button
+                type="button"
+                className={btnSecondary}
+                disabled={deleteStep === "busy"}
+                onClick={() => {
+                  setDeleteStep("idle");
+                  setDeleteError(null);
+                }}
+              >
+                {t("deleteCancel")}
+              </button>
+            </div>
+          </div>
+        ) : null}
+        {deleteStep === "refused" ? (
+          <div className="space-y-3 rounded-xl bg-surface-muted p-4">
+            <h3 className="font-bold">{t("supportTitle")}</h3>
+            <p className="text-sm text-muted">
+              {t("supportBody", { phone: isolateLtr(formatEgyptPhone(clinicConfig.supportPhone)) })}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a href={`tel:${dialablePhone()}`} className={btnPrimary}>
+                {t("callSupport")}
+              </a>
+              <Link href="/contact" className={btnSecondary}>
+                {t("contact")}
+              </Link>
+              <button type="button" className={btnGhost} onClick={() => setDeleteStep("idle")}>
+                {common("close")}
+              </button>
+            </div>
+          </div>
         ) : null}
       </section>
     </div>
