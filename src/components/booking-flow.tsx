@@ -39,6 +39,9 @@ import {
 import { useApiClient, useErrorMessage } from "./use-api";
 
 type Step = "slot" | "login" | "confirm" | "done";
+/** Longest full name the API accepts (UpdateMeDto: 200). */
+const MAX_NAME_LENGTH = 200;
+
 const STEPS: Step[] = ["slot", "login", "confirm", "done"];
 const STEP_LABEL_KEY = {
   slot: "stepSlot",
@@ -191,6 +194,11 @@ export function BookingFlow({
     const name = fullName.trim();
     if (!name) {
       setError(t("fullNameRequired"));
+      return;
+    }
+    // The API keeps a name up to 200 characters; saying so here beats its generic "some data is invalid".
+    if (name.length > MAX_NAME_LENGTH) {
+      setError(t("fullNameTooLong"));
       return;
     }
     if (insuranceId && !memberNumber.trim()) {
@@ -359,6 +367,7 @@ export function BookingFlow({
               </label>
               <input
                 id="b-name"
+                maxLength={MAX_NAME_LENGTH}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 autoComplete="name"
