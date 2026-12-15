@@ -127,7 +127,7 @@ function WaitingEntries() {
                   <div className="flex flex-wrap gap-2">
                     {entry.doctor.slug ? (
                       <Link
-                        href={`/doctors/${entry.doctor.slug}/book`}
+                        href={`/doctors/${entry.doctor.slug}/book?date=${entry.date}`}
                         className={entry.status === "Notified" ? btnPrimary : btnSecondary}
                       >
                         {t("bookNow")}

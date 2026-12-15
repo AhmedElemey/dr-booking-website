@@ -47,10 +47,18 @@ export async function generateMetadata({
   });
 }
 
+/** A `?date=` link (the waiting list's Book button) opens the picker on that day; anything else is ignored. */
+function readDate(raw: string | string[] | undefined) {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+}
+
 export default async function BookPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/doctors/[slug]/book">) {
   const { locale, slug } = await params;
+  const date = readDate((await searchParams).date);
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Booking" });
   const doctors = await getTranslations({ locale, namespace: "Doctors" });
@@ -77,7 +85,7 @@ export default async function BookPage({
           </p>
         </div>
       </header>
-      <BookingFlow doctor={doctor} features={features} />
+      <BookingFlow doctor={doctor} features={features} initialDate={date} />
     </main>
   );
 }

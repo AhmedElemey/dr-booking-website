@@ -59,9 +59,12 @@ export function SlotPicker({
   refreshKey = 0,
   features = {},
   serviceId,
+  initialDate,
 }: {
   doctorSlug: string;
   timezone: string;
+  /** Day to open on when the page was opened from a dated link; ignored when it is not in the window. */
+  initialDate?: string;
   selectedSlotId?: string | null;
   onSelect: (picked: PickedSlot) => void;
   /** Change to force a reload (e.g. after `SLOT_TAKEN`). */
@@ -78,7 +81,7 @@ export function SlotPicker({
 
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
-  const [chosenDay, setChosenDay] = useState<string | null>(null);
+  const [chosenDay, setChosenDay] = useState<string | null>(initialDate ?? null);
 
   useEffect(() => {
     let cancelled = false;

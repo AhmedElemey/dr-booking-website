@@ -439,6 +439,27 @@ describe("slot picker with waiting list and holidays", () => {
     expect(screen.queryByText("Revolution Day")).toBeNull();
   });
 
+  it("opens on the day a dated link names, not on the first day with slots", async () => {
+    stubApi({
+      "GET /api/doctors/d/slots": () =>
+        Response.json({
+          doctorId: "d1",
+          timezone: "Africa/Cairo",
+          days: [
+            { date: iso(1), slots: [{ id: "s1", startsAt: "", endsAt: "", local: "09:00" }] },
+            { date: iso(4), slots: [{ id: "s2", startsAt: "", endsAt: "", local: "11:00" }] },
+          ],
+        }),
+    });
+    renderWithIntl(
+      <SlotPicker doctorSlug="d" timezone="Africa/Cairo" onSelect={vi.fn()} initialDate={iso(4)} />,
+    );
+    const options = await screen.findAllByRole("option");
+    const target = options.find((option) => option.getAttribute("aria-selected") === "true")!;
+    expect(within(target).getByText(String(Number(iso(4).slice(-2))))).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /11:00/ })).toBeTruthy();
+  });
+
   it("shows closed dates with their name, and no booking or waiting list on them", async () => {
     stubApi({
       "GET /api/doctors/d/slots": () =>
