@@ -12,6 +12,7 @@ import { clinicConfig, dialablePhone } from "@/lib/clinic-config";
 import { formatPlain } from "@/lib/datetime";
 import { getFeatures } from "@/lib/features";
 import { storeLinks } from "@/lib/store-links";
+import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
 import { orFallback } from "@/lib/safe";
 import { buildOrganizationJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 
@@ -46,6 +47,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const offersT = await getTranslations({ locale, namespace: "Offers" });
   const gate = await getTranslations({ locale, namespace: "Gate" });
   const phone = clinicConfig.supportPhone;
+  // Shown formatted and isolated; every tel: link keeps the raw number.
+  const shownPhone = isolateLtr(formatEgyptPhone(phone));
 
   const steps = [1, 2, 3] as const;
   const benefits = [1, 2, 3] as const;
@@ -108,9 +111,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </form>
             ) : (
             <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface p-4 text-foreground shadow-xl">
-              <p className="flex-1 text-lg font-semibold">{gate("text", { phone })}</p>
+              <p className="flex-1 text-lg font-semibold">{gate("text", { phone: shownPhone })}</p>
               <a href={`tel:${dialablePhone(phone)}`} dir="ltr" className={btnPrimary}>
-                {gate("call", { phone })}
+                {gate("call", { phone: shownPhone })}
               </a>
             </div>
             )}
