@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { clinicConfig } from "@/lib/clinic-config";
@@ -47,6 +47,44 @@ const STEP_LABEL_KEY = {
   done: "stepDone",
 } as const;
 
+/**
+ * The half-made booking survives a page reload or a language switch, both of which remount this
+ * component. A draft is only ever read back for the same doctor and only while it is fresh.
+ */
+const DRAFT_KEY = "dr-booking-draft";
+const DRAFT_TTL_MS = 30 * 60 * 1000;
+
+type Draft = {
+  slug: string;
+  picked: PickedSlot;
+  serviceId: string;
+  note: string;
+  fullName: string;
+  step: "login" | "confirm";
+  savedAt: number;
+};
+
+function readDraft(slug: string): Draft | null {
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const draft = JSON.parse(raw) as Draft;
+    if (draft.slug !== slug || Date.now() - draft.savedAt > DRAFT_TTL_MS) return null;
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(draft: Draft | null) {
+  try {
+    if (draft) window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    else window.sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // Storage can be full or blocked; the booking then simply starts over.
+  }
+}
+
 export function BookingFlow({
   doctor,
   features = {},
@@ -78,6 +116,41 @@ export function BookingFlow({
   const [insuranceId, setInsuranceId] = useState("");
   const [memberNumber, setMemberNumber] = useState("");
   const [coupon, setCoupon] = useState<CouponState>({ status: "empty" });
+
+  // Restore the draft after mount, so a reload or a language switch does not lose the picked slot.
+  useEffect(() => {
+    const draft = readDraft(doctor.slug);
+    if (!draft) return;
+    let cancelled = false;
+    void (async () => {
+      const me = draft.step === "confirm" ? await api.getMe().catch(() => null) : null;
+      if (cancelled) return;
+      setPicked(draft.picked);
+      setServiceId(draft.serviceId);
+      setNote(draft.note);
+      setFullName(draft.fullName || me?.fullName || "");
+      if (me && me.role === "Patient") {
+        setUser(me);
+        setStep("confirm");
+      } else {
+        setStep("login");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Runs once per doctor: a language switch remounts the component and reads the draft again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doctor.slug]);
+
+  // Keep the draft in step with what the patient has filled in.
+  useEffect(() => {
+    if (!picked || (step !== "login" && step !== "confirm")) {
+      writeDraft(null);
+      return;
+    }
+    writeDraft({ slug: doctor.slug, picked, serviceId, note, fullName, step, savedAt: Date.now() });
+  }, [picked, step, serviceId, note, fullName, doctor.slug]);
 
   const offersVideo = Boolean(features.videoConsultation && doctor.offersVideo);
   const insuranceOptions = features.insurance ? (doctor.insuranceProviders ?? []) : [];
@@ -148,6 +221,7 @@ export function BookingFlow({
       };
       const booked = await api.bookAppointment(input);
       setAppointment(booked);
+      writeDraft(null);
       setStep("done");
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
