@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { AppBlock } from "@/components/app-block";
 import { CityField } from "@/components/city-field";
 import { MoonMark } from "@/components/logo";
 import { OfferCard } from "@/components/offer-card";
@@ -10,6 +11,7 @@ import { getCities, getPromotions, getSpecialties } from "@/lib/api/server";
 import { clinicConfig, dialablePhone } from "@/lib/clinic-config";
 import { formatPlain } from "@/lib/datetime";
 import { getFeatures } from "@/lib/features";
+import { storeLinks } from "@/lib/store-links";
 import { orFallback } from "@/lib/safe";
 import { buildOrganizationJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 
@@ -33,7 +35,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Home" });
-  const footer = await getTranslations({ locale, namespace: "Footer" });
 
   const features = await getFeatures();
   const catalog = features.website && features.guestBrowsing;
@@ -207,25 +208,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-{features.mobileApp ? (
-      <section className={`${container} pb-4`}>
-        <div className="grid items-center gap-6 rounded-3xl bg-primary p-8 text-primary-foreground md:grid-cols-[1fr_auto] md:p-12">
-          <div className="space-y-2">
-            <h2 className="text-2xl font-bold">{t("appTitle")}</h2>
-            <p className="max-w-xl opacity-90">{t("appText")}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <span className="inline-flex min-h-11 items-center rounded-xl bg-night px-5 text-sm font-semibold text-night-foreground">
-              {footer("appStore")}
-            </span>
-            <span className="inline-flex min-h-11 items-center rounded-xl bg-night px-5 text-sm font-semibold text-night-foreground">
-              {footer("googlePlay")}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      ) : null}
+{features.mobileApp ? <AppBlock links={storeLinks()} /> : null}
 
 {features.website ? (
       <section className={`${container} py-14 text-center`}>
