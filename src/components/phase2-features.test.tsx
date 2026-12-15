@@ -72,22 +72,30 @@ describe("doctor cards", () => {
 // --- account navigation -----------------------------------------------------------------------
 
 describe("account navigation", () => {
-  it("is not rendered when no extra account feature is on", () => {
+  // Settings is not behind a feature any more: name, phone and account deletion live there, so
+  // every patient has that page even with every messaging feature switched off.
+  it("offers settings even when no feature is on", () => {
     renderWithIntl(<AccountNav features={allOff()} />);
-    expect(screen.queryByRole("navigation", { name: "Account" })).toBeNull();
+    const nav = screen.getByRole("navigation", { name: "Account" });
+    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual([
+      "My appointments",
+      "Settings",
+    ]);
+    expect(within(nav).getByRole("link", { name: "Settings" }).getAttribute("href")).toBe(
+      "/en/account/settings",
+    );
   });
 
-  it("lists only the pages of features that are on", () => {
+  it("lists only the pages of features that are on, plus settings", () => {
     renderWithIntl(<AccountNav features={{ ...allOff(), familyAccounts: true, patientRecords: true }} />);
     const nav = screen.getByRole("navigation", { name: "Account" });
-    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["My appointments", "Family", "My records"]);
+    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual([
+      "My appointments",
+      "Family",
+      "My records",
+      "Settings",
+    ]);
     expect(within(nav).queryByRole("link", { name: "Waiting list" })).toBeNull();
-    expect(within(nav).queryByRole("link", { name: "Settings" })).toBeNull();
-  });
-
-  it("shows settings for any messaging feature", () => {
-    renderWithIntl(<AccountNav features={{ ...allOff(), whatsappReminders: true }} />);
-    expect(screen.getByRole("link", { name: "Settings" }).getAttribute("href")).toBe("/en/account/settings");
   });
 });
 

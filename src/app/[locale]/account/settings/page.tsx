@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { AccountNav } from "@/components/account-nav";
 import { BookingUnavailable } from "@/components/booking-unavailable";
 import { SettingsView } from "@/components/settings-view";
 import { container } from "@/components/ui";
-import { hasSettings } from "@/lib/account";
 import { getFeatures } from "@/lib/features";
 import { bookingAccess } from "@/lib/gates";
 import { pageMetadata } from "@/lib/seo";
@@ -36,8 +34,9 @@ export default async function AccountSettingsViewPage({
   const t = await getTranslations({ locale, namespace: "Settings" });
 
   if ((await bookingAccess()) !== "open") return <BookingUnavailable />;
+  // Every patient has an account to see and, if they want, delete: the page no longer
+  // depends on a messaging feature being switched on.
   const features = await getFeatures();
-  if (!(hasSettings(features))) notFound();
 
   return (
     <main className={`${container} py-10`}>

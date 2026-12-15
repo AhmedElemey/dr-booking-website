@@ -1,0 +1,188 @@
+import { fireEvent, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { clinicConfig } from "@/lib/clinic-config";
+import { defaultFeatures } from "@/lib/features";
+import { problem, renderWithIntl, stubApi } from "@/test/render";
+
+import { SettingsView } from "./settings-view";
+
+const features = defaultFeatures();
+
+const patient = {
+  id: "u1",
+  phone: "+201012345678",
+  fullName: "Ahmed",
+  role: "Patient",
+  preferredLanguage: "en" as const,
+  whatsAppOptIn: true,
+  marketingOptIn: true,
+};
+
+const me = () => Response.json(patient);
+
+/** Opens the delete panel and presses the destructive button. */
+async function askToDelete() {
+  fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Yes, delete my account" }));
+}
+
+describe("SettingsView account block", () => {
+  it("shows the name, the phone and both new blocks", async () => {
+    stubApi({ "GET /api/me": me });
+    renderWithIntl(<SettingsView features={features} />);
+
+    expect(await screen.findByText("Ahmed")).toBeTruthy();
+    expect(screen.getByText(/\+20 101 234 5678/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Account" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Delete account" })).toBeTruthy();
+  });
+
+  it("saves an edited name and shows it straight away", async () => {
+    const calls = stubApi({
+      "GET /api/me": me,
+      "PUT /api/me": () => Response.json({ ...patient, fullName: "Ahmed Ali" }),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Edit name" }));
+    const field = screen.getByLabelText("Full name");
+    fireEvent.change(field, { target: { value: "  Ahmed Ali  " } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Your name was saved.")).toBeTruthy();
+    expect(screen.getByText("Ahmed Ali")).toBeTruthy();
+    const put = calls.find((c) => c.key === "PUT /api/me");
+    expect(JSON.parse(put!.init.body as string)).toEqual({ fullName: "Ahmed Ali" });
+  });
+
+  it("refuses a name shorter than two characters and one over 200, without calling the API", async () => {
+    const calls = stubApi({ "GET /api/me": me });
+    renderWithIntl(<SettingsView features={features} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Edit name" }));
+    const field = screen.getByLabelText("Full name");
+
+    fireEvent.change(field, { target: { value: " A " } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("alert").textContent).toContain("Please enter your name.");
+
+    fireEvent.change(field, { target: { value: "ا".repeat(250) } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("alert").textContent).toContain("too long");
+
+    expect(calls.some((c) => c.key === "PUT /api/me")).toBe(false);
+  });
+
+  it("closes the name field without saving when cancelled", async () => {
+    const calls = stubApi({ "GET /api/me": me });
+    renderWithIntl(<SettingsView features={features} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Edit name" }));
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Someone Else" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByLabelText("Full name")).toBeNull();
+    expect(screen.getByText("Ahmed")).toBeTruthy();
+    expect(calls.some((c) => c.key === "PUT /api/me")).toBe(false);
+  });
+});
+
+describe("SettingsView delete account", () => {
+  it("deletes the account, clears the site session and confirms what was kept", async () => {
+    const calls = stubApi({
+      "GET /api/me": me,
+      "DELETE /api/me": () => new Response(null, { status: 204 }),
+      "POST /api/auth/logout": () => Response.json({ ok: true }),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    await askToDelete();
+
+    expect(await screen.findByRole("heading", { name: "Your account was deleted." })).toBeTruthy();
+    expect(screen.getByText(/without your name or phone number/)).toBeTruthy();
+    expect(calls.some((c) => c.key === "DELETE /api/me")).toBe(true);
+    expect(calls.some((c) => c.key === "POST /api/auth/logout")).toBe(true);
+  });
+
+  it("keeps the account and names support with its number when the API refuses", async () => {
+    const calls = stubApi({
+      "GET /api/me": me,
+      "DELETE /api/me": () => problem("ACCOUNT_DELETE_REQUIRES_SUPPORT", 409),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    await askToDelete();
+
+    const title = await screen.findByRole("heading", {
+      name: "This account needs help from support",
+    });
+    // The number is on screen, not only in the call link.
+    expect(title.parentElement!.textContent).toContain(clinicConfig.supportPhone);
+    expect(screen.getByRole("link", { name: "Call support" }).getAttribute("href")).toBe(
+      `tel:${clinicConfig.supportPhone}`,
+    );
+    expect(screen.getByRole("link", { name: "Contact us" }).getAttribute("href")).toBe("/en/contact");
+    expect(calls.some((c) => c.key === "POST /api/auth/logout")).toBe(false);
+    // The account is still there to use.
+    expect(screen.getByText("Ahmed")).toBeTruthy();
+  });
+
+  it("offers another try when the data changed during deletion", async () => {
+    let attempts = 0;
+    stubApi({
+      "GET /api/me": me,
+      "DELETE /api/me": () => {
+        attempts += 1;
+        return attempts === 1
+          ? problem("ACCOUNT_DELETE_RETRY", 409)
+          : new Response(null, { status: 204 });
+      },
+      "POST /api/auth/logout": () => Response.json({ ok: true }),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    await askToDelete();
+
+    expect((await screen.findByRole("alert")).textContent).toContain("Something changed");
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByRole("heading", { name: "Your account was deleted." })).toBeTruthy();
+    expect(attempts).toBe(2);
+  });
+
+  it("sends the patient to the sign-in panel when the session is already gone", async () => {
+    stubApi({
+      "GET /api/me": me,
+      "DELETE /api/me": () => problem("UNAUTHORIZED", 401),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    await askToDelete();
+
+    expect(
+      await screen.findByRole("heading", { name: "Sign in to see your appointments" }),
+    ).toBeTruthy();
+  });
+
+  it("leaves the account alone when the patient keeps it", async () => {
+    const calls = stubApi({ "GET /api/me": me });
+    renderWithIntl(<SettingsView features={features} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep my account" }));
+
+    expect(screen.getByRole("button", { name: "Delete my account" })).toBeTruthy();
+    expect(calls.some((c) => c.key === "DELETE /api/me")).toBe(false);
+  });
+
+  it("carries the clinic's own wording about which visits are cancelled", async () => {
+    stubApi({ "GET /api/me": me });
+    renderWithIntl(<SettingsView features={features} />, "ar");
+
+    fireEvent.click(await screen.findByRole("button", { name: "حذف حسابي" }));
+
+    const panel = screen.getByRole("heading", { name: "هل تريد حذف حسابك؟" }).parentElement!;
+    expect(within(panel).getByText(/هنلغي مواعيدك القادمة المؤكدة أو اللي مستنية تأكيد/)).toBeTruthy();
+  });
+});

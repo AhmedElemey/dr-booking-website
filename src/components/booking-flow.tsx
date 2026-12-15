@@ -18,6 +18,7 @@ import {
   formatPlain,
 } from "@/lib/datetime";
 import { buildIcs } from "@/lib/ics";
+import { MAX_NAME_LENGTH } from "@/lib/name";
 import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
 
 import { CouponField, type CouponState } from "./coupon-field";
@@ -39,8 +40,6 @@ import {
 import { useApiClient, useErrorMessage } from "./use-api";
 
 type Step = "slot" | "login" | "confirm" | "done";
-/** Longest full name the API accepts (UpdateMeDto: 200). */
-const MAX_NAME_LENGTH = 200;
 
 const STEPS: Step[] = ["slot", "login", "confirm", "done"];
 const STEP_LABEL_KEY = {

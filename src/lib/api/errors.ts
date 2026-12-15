@@ -26,6 +26,8 @@ export const ERROR_CODES = [
   "VIDEO_NOT_OPEN",
   "ALREADY_WAITING",
   "PROVIDER_ERROR",
+  "ACCOUNT_DELETE_REQUIRES_SUPPORT",
+  "ACCOUNT_DELETE_RETRY",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

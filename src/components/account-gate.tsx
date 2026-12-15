@@ -17,8 +17,17 @@ type View =
   | { status: "error"; message: string }
   | { status: "ready"; user: User };
 
+export type AccountGateHelpers = {
+  /** Drops the loaded patient, so the gate shows the sign-in panel again (used when the API says the session is gone). */
+  signOut: () => void;
+};
+
 /** Loads the signed-in patient for an account page; shows sign-in, clinic-account and error states itself. */
-export function AccountGate({ children }: { children: (user: User) => ReactNode }) {
+export function AccountGate({
+  children,
+}: {
+  children: (user: User, helpers: AccountGateHelpers) => ReactNode;
+}) {
   const t = useTranslations("Account");
   const common = useTranslations("Common");
   const api = useApiClient();
@@ -86,5 +95,5 @@ export function AccountGate({ children }: { children: (user: User) => ReactNode 
       </div>
     );
   }
-  return <>{children(view.user)}</>;
+  return <>{children(view.user, { signOut: () => setView({ status: "guest" }) })}</>;
 }
