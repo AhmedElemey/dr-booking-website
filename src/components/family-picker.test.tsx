@@ -81,6 +81,21 @@ describe("FamilyView", () => {
     expect(JSON.parse(post.init.body as string)).toMatchObject({ fullName: "Laila Ahmed", relation: "Child" });
   });
 
+  it("refuses a family member whose name is only digits, without calling the API", async () => {
+    const calls = stubApi({
+      "GET /api/me": () => Response.json(me),
+      "GET /api/me/family": () => Response.json([]),
+    });
+    renderWithIntl(<FamilyView />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Add a family member" }));
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "١٢٣٤٥٦" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe("A name can't be only numbers.");
+    expect(calls.some((c) => c.key.startsWith("POST"))).toBe(false);
+  });
+
   it("asks before removing a member", async () => {
     let list = [...members];
     const calls = stubApi({

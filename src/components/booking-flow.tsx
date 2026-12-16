@@ -18,7 +18,7 @@ import {
   formatPlain,
 } from "@/lib/datetime";
 import { buildIcs } from "@/lib/ics";
-import { MAX_NAME_LENGTH } from "@/lib/name";
+import { MAX_NAME_LENGTH, nameIsOnlyDigits } from "@/lib/name";
 import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
 
 import { CouponField, type CouponState } from "./coupon-field";
@@ -198,6 +198,12 @@ export function BookingFlow({
     // The API keeps a name up to 200 characters; saying so here beats its generic "some data is invalid".
     if (name.length > MAX_NAME_LENGTH) {
       setError(t("fullNameTooLong"));
+      return;
+    }
+    // This screen writes the name back to the account (updateMe below), so the same refusal the
+    // settings page makes belongs here too: a name that is only digits is not a name.
+    if (nameIsOnlyDigits(name)) {
+      setError(t("fullNameDigitsOnly"));
       return;
     }
     if (insuranceId && !memberNumber.trim()) {

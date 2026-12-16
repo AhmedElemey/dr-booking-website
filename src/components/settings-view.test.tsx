@@ -98,6 +98,37 @@ describe("SettingsView account block", () => {
     expect(calls.some((c) => c.key === "PUT /api/me")).toBe(false);
   });
 
+  it.each([
+    ["123456"],
+    ["١٢٣٤٥٦"],
+    ["010-1234"],
+  ])("refuses a name that is only digits (%s) without calling the API", async (digits) => {
+    const calls = stubApi({ "GET /api/me": me });
+    renderWithIntl(<SettingsView features={features} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Edit name" }));
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: digits } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(screen.getByRole("alert").textContent).toContain("A name can't be only numbers.");
+    expect(calls.some((c) => c.key === "PUT /api/me")).toBe(false);
+  });
+
+  it("still accepts a name that merely contains digits", async () => {
+    const calls = stubApi({
+      "GET /api/me": me,
+      "PUT /api/me": (_url, init) => Response.json({ ...me, ...JSON.parse(init.body as string) }),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Edit name" }));
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Ahmed 2nd" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Your name was saved.")).toBeTruthy();
+    expect(calls.some((c) => c.key === "PUT /api/me")).toBe(true);
+  });
+
   it("closes the name field without saving when cancelled", async () => {
     const calls = stubApi({ "GET /api/me": me });
     renderWithIntl(<SettingsView features={features} />);
