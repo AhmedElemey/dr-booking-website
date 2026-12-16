@@ -271,6 +271,8 @@ export function AppointmentCard({
   const [mode, setMode] = useState<"idle" | "cancel" | "reschedule">("idle");
   const [reason, setReason] = useState("");
   const [picked, setPicked] = useState<PickedSlot | null>(null);
+  // Moving a visit is not a browse step: the pick is confirmed against the time the patient has now.
+  const [confirmMove, setConfirmMove] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -287,6 +289,7 @@ export function AppointmentCard({
       await action();
       setMode("idle");
       setPicked(null);
+      setConfirmMove(false);
       setReason("");
       setBusy(false);
       onChanged(success);
@@ -500,7 +503,10 @@ export function AppointmentCard({
             doctorSlug={appointment.doctor.slug}
             timezone={appointment.timezone}
             selectedSlotId={picked?.slot.id}
-            onSelect={setPicked}
+            onSelect={(next) => {
+              setPicked(next);
+              setConfirmMove(false);
+            }}
             refreshKey={refreshKey}
           />
           <div className="flex flex-wrap items-center gap-2">
@@ -508,17 +514,45 @@ export function AppointmentCard({
               type="button"
               disabled={busy || !picked}
               className={btnPrimary}
-              onClick={() =>
-                picked &&
-                void run(
-                  () => api.rescheduleAppointment(appointment.id, picked.slot.id),
-                  t("rescheduled"),
-                )
-              }
+              onClick={() => picked && setConfirmMove(true)}
             >
               {t("rescheduleConfirm")}
               {picked ? ` — ${formatDateKey(picked.date, locale, "short")} ${formatHHmm(picked.slot.local, locale)}` : ""}
             </button>
+          {confirmMove && picked ? (
+            <div className="space-y-3 rounded-xl border border-border bg-surface p-4">
+              <p className="text-sm font-bold">{t("rescheduleConfirmTitle")}</p>
+              <p className="text-sm">
+                {t("rescheduleConfirmBody", {
+                  from: `${formatAppointmentDate(appointment, locale)} — ${formatAppointmentTime(appointment, locale)}`,
+                  to: `${formatDateKey(picked.date, locale, "short")} ${formatHHmm(picked.slot.local, locale)}`,
+                })}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  className={btnPrimary}
+                  onClick={() =>
+                    void run(
+                      () => api.rescheduleAppointment(appointment.id, picked.slot.id),
+                      t("rescheduled"),
+                    )
+                  }
+                >
+                  {t("rescheduleConfirmYes")}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  className={btnSecondary}
+                  onClick={() => setConfirmMove(false)}
+                >
+                  {t("keep")}
+                </button>
+              </div>
+            </div>
+          ) : null}
             <button
               type="button"
               disabled={busy}

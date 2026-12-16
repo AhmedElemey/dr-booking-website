@@ -136,6 +136,11 @@ describe("appointment page: changing a booking", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^0?9:00\s?am$/i }));
     fireEvent.click(screen.getByRole("button", { name: /Move appointment here/ }));
 
+    // Nothing moves until the patient confirms the swap against the time they have now.
+    expect(screen.getByText("Move this appointment?")).toBeTruthy();
+    expect(calls.some((c) => c.key === "POST /api/appointments/a1/reschedule")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Yes, move it" }));
+
     const post = await waitFor(() => {
       const found = calls.find((c) => c.key === "POST /api/appointments/a1/reschedule");
       expect(found).toBeTruthy();
