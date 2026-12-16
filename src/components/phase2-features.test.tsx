@@ -381,7 +381,12 @@ describe("booking flow with features on", () => {
     renderWithIntl(<BookingFlow doctor={bookable} features={allOn()} />);
     await toConfirm();
 
-    fireEvent.change(await screen.findByLabelText("Booking for"), { target: { value: "m1" } });
+    // The picker fills its list after /api/me/family answers. Choosing before the member's option
+    // exists leaves the select on "Myself", so the booking goes out without a familyMemberId — the
+    // one race that made this test fail on CI. Wait for the option, not just for the select.
+    const forField = (await screen.findByLabelText("Booking for")) as HTMLSelectElement;
+    await screen.findByRole("option", { name: "Yassin Ahmed — Child" });
+    fireEvent.change(forField, { target: { value: "m1" } });
     fireEvent.click(screen.getByLabelText(/Video visit/));
     fireEvent.change(screen.getByLabelText("Insurance provider"), { target: { value: "p1" } });
     fireEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
