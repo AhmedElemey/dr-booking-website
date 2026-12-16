@@ -416,7 +416,7 @@
     "UNKNOWN": "Something went wrong. Please try again.",
     "FEATURE_DISABLED": "This service is not available online. Please call the clinic on {phone}.",
     "CLINIC_CLOSED": "The clinic is closed on that day. Please pick another date.",
-    "COUPON_INVALID": "This coupon code is not valid.",
+    "COUPON_INVALID": "This coupon code isn't valid at this clinic.",
     "ALREADY_REVIEWED": "You have already rated this visit.",
     "NOT_REVIEWABLE": "This visit cannot be rated yet.",
     "PAYMENT_NOT_ALLOWED": "This appointment cannot be paid online. You can pay at the clinic.",
@@ -451,7 +451,7 @@
     "checking": "Checking the code…",
     "applied": "Code {code} applied: you save {discount}.",
     "reason": {
-      "NotFound": "We could not find this code. Please check it and try again.",
+      "NotFound": "This coupon code isn't valid at this clinic.",
       "Expired": "This offer has expired.",
       "NotStarted": "This offer has not started yet.",
       "Exhausted": "This offer has reached its limit of uses.",
@@ -461,7 +461,7 @@
       "Unknown": "This coupon code is not valid."
     },
     "code": {
-      "COUPON_INVALID": "This coupon code is not valid.",
+      "COUPON_INVALID": "This coupon code isn't valid at this clinic.",
       "COUPON_EXPIRED": "This coupon code has expired.",
       "COUPON_NOT_STARTED": "This offer has not started yet.",
       "COUPON_EXHAUSTED": "This offer has reached its limit of uses.",
