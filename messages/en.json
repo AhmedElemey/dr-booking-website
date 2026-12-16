@@ -239,7 +239,7 @@
     "noUpcoming": "You have no upcoming appointments",
     "noUpcomingHint": "Find a doctor and book your next visit in a minute.",
     "noPast": "No past appointments yet",
-    "findDentist": "Find a doctor",
+    "findDoctor": "Find a doctor",
     "loginTitle": "Sign in to see your appointments",
     "loginText": "Enter your mobile number and we will send you a one-time code.",
     "loadError": "We could not load your appointments.",

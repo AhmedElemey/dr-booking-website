@@ -13,6 +13,16 @@ export const specialties: { id: string; name: Bilingual }[] = [
   { id: "a1000000-0000-4000-8000-000000000004", name: { ar: "علاج الجذور", en: "Endodontics" } },
   { id: "a1000000-0000-4000-8000-000000000005", name: { ar: "تجميل الأسنان", en: "Cosmetic Dentistry" } },
   { id: "a1000000-0000-4000-8000-000000000006", name: { ar: "جراحة الفم", en: "Oral Surgery" } },
+  { id: "a1000000-0000-4000-8000-000000000101", name: { ar: "الباطنة", en: "Internal Medicine" } },
+  { id: "a1000000-0000-4000-8000-000000000102", name: { ar: "طب الأطفال", en: "Pediatrics" } },
+  { id: "a1000000-0000-4000-8000-000000000103", name: { ar: "الجلدية", en: "Dermatology" } },
+  { id: "a1000000-0000-4000-8000-000000000104", name: { ar: "النساء والتوليد", en: "Obstetrics and Gynecology" } },
+  { id: "a1000000-0000-4000-8000-000000000105", name: { ar: "العظام", en: "Orthopedics" } },
+  { id: "a1000000-0000-4000-8000-000000000106", name: { ar: "الأنف والأذن والحنجرة", en: "Ear, Nose and Throat" } },
+  { id: "a1000000-0000-4000-8000-000000000107", name: { ar: "العيون", en: "Ophthalmology" } },
+  { id: "a1000000-0000-4000-8000-000000000108", name: { ar: "القلب", en: "Cardiology" } },
+  { id: "a1000000-0000-4000-8000-000000000109", name: { ar: "الطب النفسي", en: "Psychiatry" } },
+  { id: "a1000000-0000-4000-8000-000000000110", name: { ar: "المسالك البولية", en: "Urology" } },
 ];
 
 export type MockClinic = {
