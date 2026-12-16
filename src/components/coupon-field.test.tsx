@@ -38,7 +38,7 @@ describe("CouponField", () => {
   });
 
   it.each([
-    ["NotFound", "We could not find this code. Please check it and try again."],
+    ["NotFound", "This coupon code isn't valid at this clinic."],
     ["PerPatientLimit", "You have already used this code the maximum number of times."],
     ["NotApplicable", "This code does not apply to this doctor or service."],
     ["Exhausted", "This offer has reached its limit of uses."],
@@ -57,7 +57,7 @@ describe("CouponField", () => {
   });
 
   it.each([
-    ["COUPON_INVALID", "This coupon code is not valid."],
+    ["COUPON_INVALID", "This coupon code isn't valid at this clinic."],
     ["COUPON_NOT_STARTED", "This offer has not started yet."],
     ["COUPON_EXHAUSTED", "This offer has reached its limit of uses."],
     ["COUPON_ALREADY_USED", "You have already used this coupon code."],

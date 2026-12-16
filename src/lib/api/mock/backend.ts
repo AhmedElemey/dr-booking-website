@@ -340,7 +340,7 @@ const PROBLEM_TEXT: Record<string, { status: number; ar: string; en: string }> =
   FEATURE_DISABLED: { status: 403, ar: "هذه الخدمة غير متاحة عبر الإنترنت.", en: "This feature is not available." },
   INVALID_TRANSITION: { status: 409, ar: "لا يمكن تنفيذ هذا الإجراء.", en: "This action is not allowed." },
   CLINIC_CLOSED: { status: 409, ar: "المركز مغلق في هذا اليوم.", en: "The clinic is closed on this day." },
-  COUPON_INVALID: { status: 422, ar: "كود الخصم غير صالح.", en: "This coupon code is not valid." },
+  COUPON_INVALID: { status: 422, ar: "هذا الكود غير صالح في هذه العيادة.", en: "This coupon code isn't valid at this clinic." },
   ALREADY_REVIEWED: { status: 409, ar: "سبق أن قيّمت هذه الزيارة.", en: "You have already reviewed this visit." },
   NOT_REVIEWABLE: { status: 409, ar: "لا يمكن تقييم هذه الزيارة.", en: "This visit cannot be reviewed." },
   PAYMENT_NOT_ALLOWED: { status: 409, ar: "لا يمكن الدفع لهذا الموعد.", en: "This appointment cannot be paid online." },
