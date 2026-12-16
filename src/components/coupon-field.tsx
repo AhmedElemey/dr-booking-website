@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { couponCodeKey } from "@/lib/api/errors";
 import type { CouponCheck } from "@/lib/api/types";
 import { formatEgp } from "@/lib/datetime";
 
@@ -10,7 +11,16 @@ import { btnSecondary, inputClass, labelClass } from "./ui";
 import { useApiClient, useErrorMessage } from "./use-api";
 
 const MIN_CODE_LENGTH = 3;
+// The API stores a code of 3 to 20 characters (letters A-Z, digits and hyphens), so the box stops
+// at 20 and drops anything outside that alphabet instead of letting the server refuse a pasted code.
+const CODE_MAX_LENGTH = 20;
+const CODE_CHARACTERS = /[^A-Z0-9-]/g;
 const TYPING_DELAY_MS = 600;
+
+/** What the API will actually look at: upper case, the code alphabet only, and no more than 20. */
+function cleanCode(raw: string) {
+  return raw.toUpperCase().replace(CODE_CHARACTERS, "").slice(0, CODE_MAX_LENGTH);
+}
 
 export type CouponState =
   | { status: "empty" }
@@ -50,7 +60,9 @@ export function CouponField({
   }
 
   async function validate(raw: string) {
-    const value = raw.trim().toUpperCase();
+    // Send the code the API can match, not what was typed: a pasted "SMILE 100" must not reach the
+    // server with its space and come back as a refusal of a code the patient can plainly see.
+    const value = cleanCode(raw);
     const ticket = ++latest.current;
     if (!value) {
       publish({ status: "empty" });
@@ -63,7 +75,7 @@ export function CouponField({
       if (check.valid) {
         publish({ status: "valid", code: value, check });
       } else {
-        publish({ status: "invalid", message: t(`reason.${reasonKey(check.reason)}`) });
+        publish({ status: "invalid", message: refusalMessage(t, check.code, check.reason) });
       }
     } catch (err) {
       if (ticket !== latest.current) return;
@@ -88,7 +100,7 @@ export function CouponField({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   function onInput(value: string) {
-    setCode(value);
+    setCode(cleanCode(value));
     clearTimeout(timer.current);
     latest.current++;
     if (!value.trim()) {
@@ -121,7 +133,7 @@ export function CouponField({
           dir="ltr"
           autoCapitalize="characters"
           autoComplete="off"
-          maxLength={20}
+          maxLength={CODE_MAX_LENGTH}
           placeholder={t("placeholder")}
           aria-describedby="b-coupon-status"
           className={`${inputClass} uppercase`}
@@ -152,6 +164,24 @@ export function CouponField({
       </p>
     </div>
   );
+}
+
+/**
+ * What to say about a refused code. A COUPON_INVALID answer still explains itself in `reason`
+ * ("does not apply to this doctor", "no price to discount"), and that sentence is more use to the
+ * patient than the general "not valid", so the reason wins whenever the API gives one the site knows.
+ */
+function refusalMessage(
+  t: (key: string) => string,
+  code: string | null | undefined,
+  reason: string | null | undefined,
+) {
+  const named = couponCodeKey(code);
+  const why = reasonKey(reason);
+  if (why !== "Unknown" && (named === "Unknown" || named === "COUPON_INVALID")) {
+    return t(`reason.${why}`);
+  }
+  return named === "Unknown" ? t("reason.Unknown") : t(`code.${named}`);
 }
 
 function reasonKey(reason: string | null | undefined) {

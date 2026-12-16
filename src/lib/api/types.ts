@@ -222,6 +222,9 @@ export type CouponCheck = {
   discountEgp: number;
   /** Null while the clinic hides prices. */
   totalEgp: number | null;
+  /** Why the code was refused: COUPON_INVALID, COUPON_EXPIRED, COUPON_NOT_STARTED, COUPON_EXHAUSTED, COUPON_ALREADY_USED. */
+  code?: string | null;
+  /** The older, coarser reason; kept for a refusal that carries no code. */
   reason?: CouponReason | null;
 };
 

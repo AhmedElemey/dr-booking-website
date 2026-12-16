@@ -20,6 +20,10 @@ export const ERROR_CODES = [
   "FEATURE_DISABLED",
   "CLINIC_CLOSED",
   "COUPON_INVALID",
+  "COUPON_EXPIRED",
+  "COUPON_NOT_STARTED",
+  "COUPON_EXHAUSTED",
+  "COUPON_ALREADY_USED",
   "ALREADY_REVIEWED",
   "NOT_REVIEWABLE",
   "PAYMENT_NOT_ALLOWED",
@@ -139,6 +143,25 @@ export function unknownCodeDetail(error: unknown): string | null {
   if (error.code === "VALIDATION_FAILED" || error.status >= 500) return null;
   const detail = error.detail?.trim();
   return detail ? detail : null;
+}
+
+/**
+ * The coupon refusals the API names with a `code`. They are separate codes, not one, so the site can
+ * say what is actually wrong with the code the patient typed.
+ */
+export const COUPON_CODES = [
+  "COUPON_INVALID",
+  "COUPON_EXPIRED",
+  "COUPON_NOT_STARTED",
+  "COUPON_EXHAUSTED",
+  "COUPON_ALREADY_USED",
+] as const;
+
+export type CouponCode = (typeof COUPON_CODES)[number];
+
+/** Translation key (under `Coupon.code`) for a coupon refusal the API named with a code. */
+export function couponCodeKey(code: string | null | undefined): CouponCode | "Unknown" {
+  return (COUPON_CODES as readonly string[]).includes(code ?? "") ? (code as CouponCode) : "Unknown";
 }
 
 const COUPON_REASONS = [

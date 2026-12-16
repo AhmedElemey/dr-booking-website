@@ -49,13 +49,70 @@ describe("CouponField", () => {
     expect(await screen.findByText(message)).toBeTruthy();
   });
 
-  it("maps a 422 COUPON_INVALID problem through its reason, and server errors to a friendly message", async () => {
-    setup(() =>
-      Response.json({ code: "COUPON_INVALID", status: 422, reason: "NotStarted" }, { status: 422 }),
-    );
+  it("names the refusal with the code the API returns", async () => {
+    setup(() => Response.json({ valid: false, discountEgp: 0, totalEgp: 450, code: "COUPON_EXPIRED" }));
+    fireEvent.change(field(), { target: { value: "OLDDEAL" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("This coupon code has expired.")).toBeTruthy();
+  });
+
+  it.each([
+    ["COUPON_INVALID", "This coupon code is not valid."],
+    ["COUPON_NOT_STARTED", "This offer has not started yet."],
+    ["COUPON_EXHAUSTED", "This offer has reached its limit of uses."],
+    ["COUPON_ALREADY_USED", "You have already used this coupon code."],
+  ])("maps coupon code %s to its own sentence", async (code, message) => {
+    setup(() => Response.json({ valid: false, discountEgp: 0, totalEgp: 0, code }));
+    fireEvent.change(field(), { target: { value: "ABC" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText(message)).toBeTruthy();
+  });
+
+  it("falls back to the generic sentence for a code it does not know", async () => {
+    setup(() => Response.json({ valid: false, discountEgp: 0, totalEgp: 0, code: "COUPON_SOMETHING_NEW" }));
+    fireEvent.change(field(), { target: { value: "ABC" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("This coupon code is not valid.")).toBeTruthy();
+  });
+
+  it("answers a COUPON_EXPIRED error the API throws with the same sentence", async () => {
+    setup(() => Response.json({ code: "COUPON_EXPIRED", status: 422 }, { status: 422 }));
+    fireEvent.change(field(), { target: { value: "OLDDEAL" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("This coupon code has expired.")).toBeTruthy();
+  });
+
+  it.each([
+    ["NotApplicable", "This code does not apply to this doctor or service."],
+    ["NoPrice", "There is no price to discount for this visit."],
+    ["PerPatientLimit", "You have already used this code the maximum number of times."],
+  ])("keeps the finer reason %s on a COUPON_INVALID answer", async (reason, message) => {
+    setup(() => Response.json({ valid: false, discountEgp: 0, totalEgp: 450, code: "COUPON_INVALID", reason }));
+    fireEvent.change(field(), { target: { value: "SMILE100" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText(message)).toBeTruthy();
+  });
+
+  it("sends the API the cleaned code, not the raw text", async () => {
+    const { calls } = setup(() => Response.json({ valid: true, discountEgp: 90, totalEgp: 360 }));
+    fireEvent.change(field(), { target: { value: "smile 100" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await screen.findByText(/Code SMILE100 applied/);
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({ code: "SMILE100", doctorId: "d1", serviceId: "sv1" });
+  });
+
+  it("keeps the older reason wording when the response carries no code", async () => {
+    setup(() => Response.json({ valid: false, discountEgp: 0, totalEgp: 450, reason: "NotStarted" }));
     fireEvent.change(field(), { target: { value: "SOON" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByText("This offer has not started yet.")).toBeTruthy();
+  });
+
+  it("stops the box at the API's 20 characters and drops what a code cannot contain", () => {
+    setup(() => Response.json({ valid: true, discountEgp: 0, totalEgp: 0 }));
+    fireEvent.change(field(), { target: { value: "smile 100%!!abcdefghijklmnop" } });
+    expect(field().value).toBe("SMILE100ABCDEFGHIJKL");
+    expect(field().maxLength).toBe(20);
   });
 
   it("reports a network-level API error in plain words", async () => {

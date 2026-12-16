@@ -422,7 +422,11 @@
     "ALREADY_WAITING": "You are already on the waiting list for this day.",
     "PROVIDER_ERROR": "The payment or video provider could not be reached. Please try again shortly.",
     "ACCOUNT_DELETE_REQUIRES_SUPPORT": "This account needs help from support before it can be deleted.",
-    "ACCOUNT_DELETE_RETRY": "Something changed while we were deleting your account. Please try again."
+    "ACCOUNT_DELETE_RETRY": "Something changed while we were deleting your account. Please try again.",
+    "COUPON_EXPIRED": "This coupon code has expired.",
+    "COUPON_NOT_STARTED": "This offer has not started yet.",
+    "COUPON_EXHAUSTED": "This offer has reached its limit of uses.",
+    "COUPON_ALREADY_USED": "You have already used this coupon code."
   },
   "ErrorPage": {
     "title": "Something went wrong",
@@ -452,6 +456,14 @@
       "PerPatientLimit": "You have already used this code the maximum number of times.",
       "NotApplicable": "This code does not apply to this doctor or service.",
       "NoPrice": "There is no price to discount for this visit.",
+      "Unknown": "This coupon code is not valid."
+    },
+    "code": {
+      "COUPON_INVALID": "This coupon code is not valid.",
+      "COUPON_EXPIRED": "This coupon code has expired.",
+      "COUPON_NOT_STARTED": "This offer has not started yet.",
+      "COUPON_EXHAUSTED": "This offer has reached its limit of uses.",
+      "COUPON_ALREADY_USED": "You have already used this coupon code.",
       "Unknown": "This coupon code is not valid."
     }
   },
