@@ -209,7 +209,8 @@
     "closedWeekly": "The clinic is closed every week",
     "dayBooked": "This day is fully booked",
     "dayOver": "No times left",
-    "dayOverText": "No times left today"
+    "dayOverText": "No times left today",
+    "fullNameDigitsOnly": "A name can't be only numbers."
   },
   "Login": {
     "phoneLabel": "Mobile number",
@@ -504,7 +505,8 @@
     "removed": "Family member removed.",
     "empty": "No family members yet",
     "emptyHint": "Add a family member to book a visit for them.",
-    "limitReached": "You have reached the limit of {max} family members."
+    "limitReached": "You have reached the limit of {max} family members.",
+    "nameDigitsOnly": "A name can't be only numbers."
   },
   "Waiting": {
     "metaTitle": "My waiting list",
@@ -663,6 +665,7 @@
     "supportTitle": "This account cannot be deleted right now",
     "supportBody": "The site cannot delete this account because it has history with the clinic that support has to look at. Call us on {phone} or send us a message from the contact page, and we will delete it for you.",
     "callSupport": "Call support",
-    "contact": "Contact us"
+    "contact": "Contact us",
+    "nameDigitsOnly": "A name can't be only numbers."
   }
 }

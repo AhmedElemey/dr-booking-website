@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import type { FamilyMember, FamilyMemberInput, FamilyRelation } from "@/lib/api/types";
+import { nameIsOnlyDigits } from "@/lib/name";
 
 import { AccountGate } from "./account-gate";
 import { alertError, alertSuccess, btnDanger, btnGhost, btnPrimary, btnSecondary, card, inputClass, labelClass } from "./ui";
@@ -76,6 +77,10 @@ function FamilyList() {
     const fullName = draft.fullName.trim();
     if (!fullName) {
       setError(t("nameRequired"));
+      return;
+    }
+    if (nameIsOnlyDigits(fullName)) {
+      setError(t("nameDigitsOnly"));
       return;
     }
     const input: FamilyMemberInput = {

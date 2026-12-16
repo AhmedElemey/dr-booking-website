@@ -152,6 +152,23 @@ describe("BookingFlow", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("too long");
   });
 
+  it("refuses a name that is only digits before writing it to the account or booking", async () => {
+    const calls = stubApi({
+      "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
+      "GET /api/me": () => Response.json(patient),
+    });
+    renderWithIntl(<BookingFlow doctor={doctor} />);
+
+    await pickFirstSlot();
+    fireEvent.change(await screen.findByLabelText("Your full name"), { target: { value: "١٢٣٤٥٦" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe("A name can't be only numbers.");
+    // Nothing went out: the name is not written to the account and no booking is made.
+    expect(calls.some((c) => c.key === "PUT /api/me")).toBe(false);
+    expect(calls.some((c) => c.key === "POST /api/appointments")).toBe(false);
+  });
+
   it("tells the patient a Pending booking was received and awaits clinic confirmation", async () => {
     stubApi({
       "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),

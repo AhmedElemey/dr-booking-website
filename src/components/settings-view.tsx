@@ -9,7 +9,7 @@ import { ApiError } from "@/lib/api/errors";
 import type { User } from "@/lib/api/types";
 import { clinicConfig, dialablePhone } from "@/lib/clinic-config";
 import type { Features } from "@/lib/features";
-import { MAX_NAME_LENGTH, MIN_NAME_LENGTH } from "@/lib/name";
+import { MAX_NAME_LENGTH, MIN_NAME_LENGTH, nameIsOnlyDigits } from "@/lib/name";
 import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
 
 import { AccountGate } from "./account-gate";
@@ -153,6 +153,11 @@ function Settings({
     }
     if (next.length > MAX_NAME_LENGTH) {
       setNameError(t("nameTooLong"));
+      return;
+    }
+    // A name made only of digits is not a name, and the clinic reads this one at the door.
+    if (nameIsOnlyDigits(next)) {
+      setNameError(t("nameDigitsOnly"));
       return;
     }
     if (next === (user.fullName ?? "")) {
