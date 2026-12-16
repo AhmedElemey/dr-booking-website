@@ -22,6 +22,29 @@ const patient = {
 
 const me = () => Response.json(patient);
 
+/** A past visit, the shape the API returns for GET /appointments?scope=past. */
+const pastVisit = (extra: Record<string, unknown> = {}) => ({
+  items: [
+    {
+      id: "a0",
+      status: "Completed",
+      slotId: "s0",
+      startsAt: "2026-11-01T09:00:00Z",
+      endsAt: "2026-11-01T09:30:00Z",
+      startsAtLocal: "2026-11-01T11:00:00+02:00",
+      timezone: "Africa/Cairo",
+      doctor: { id: "d1", slug: "sara", name: "Dr. Sara" },
+      clinic: { id: "c1", name: "Clinic", address: "12 Road 9", phone: "+20225781234" },
+      ...extra,
+    },
+  ],
+  page: 1,
+  pageSize: 50,
+  totalCount: 1,
+});
+
+const noPast = () => Response.json({ items: [], page: 1, pageSize: 50, totalCount: 0 });
+
 /** Opens the delete panel and presses the destructive button. */
 async function askToDelete() {
   fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
@@ -93,6 +116,7 @@ describe("SettingsView delete account", () => {
   it("deletes the account, clears the site session and confirms what was kept", async () => {
     const calls = stubApi({
       "GET /api/me": me,
+      "GET /api/appointments": noPast,
       "DELETE /api/me": () => new Response(null, { status: 204 }),
       "POST /api/auth/logout": () => Response.json({ ok: true }),
     });
@@ -109,6 +133,7 @@ describe("SettingsView delete account", () => {
   it("keeps the account and names support with its number when the API refuses", async () => {
     const calls = stubApi({
       "GET /api/me": me,
+      "GET /api/appointments": noPast,
       "DELETE /api/me": () => problem("ACCOUNT_DELETE_REQUIRES_SUPPORT", 409),
     });
     renderWithIntl(<SettingsView features={features} />);
@@ -116,7 +141,7 @@ describe("SettingsView delete account", () => {
     await askToDelete();
 
     const title = await screen.findByRole("heading", {
-      name: "This account needs help from support",
+      name: "This account cannot be deleted right now",
     });
     // The number is on screen, formatted and isolated, not only in the call link.
     expect(title.parentElement!.textContent).toContain(
@@ -154,9 +179,59 @@ describe("SettingsView delete account", () => {
     expect(attempts).toBe(2);
   });
 
+  it("warns before the confirm step when a past visit carries a note", async () => {
+    const calls = stubApi({
+      "GET /api/me": me,
+      "GET /api/appointments": () => Response.json(pastVisit({ patientNote: "حساسية من البنج" })),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
+
+    const title = await screen.findByRole("heading", {
+      name: "This account cannot be deleted right now",
+    });
+    const panel = title.parentElement!;
+    expect(panel.textContent).toContain("past visit with a note or a cancellation reason");
+    expect(panel.textContent).toContain(formatEgyptPhone(clinicConfig.supportPhone));
+    expect(within(panel).getByRole("link", { name: "Call support" })).toBeTruthy();
+    expect(within(panel).getByRole("link", { name: "Contact us" }).getAttribute("href")).toBe(
+      "/en/contact",
+    );
+    // No button that can only end in a refusal, and nothing was sent.
+    expect(screen.queryByRole("button", { name: "Yes, delete my account" })).toBeNull();
+    expect(calls.some((c) => c.key === "DELETE /api/me")).toBe(false);
+  });
+
+  it("warns on a cancellation reason too, and closes back to the idle button", async () => {
+    stubApi({
+      "GET /api/me": me,
+      "GET /api/appointments": () => Response.json(pastVisit({ cancelReason: "كنت مسافر" })),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
+    await screen.findByRole("heading", { name: "This account cannot be deleted right now" });
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(screen.getByRole("button", { name: "Delete my account" })).toBeTruthy();
+  });
+
+  it("asks for the confirm step when the past visits carry nothing", async () => {
+    stubApi({
+      "GET /api/me": me,
+      "GET /api/appointments": () => Response.json(pastVisit({ patientNote: "   " })),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
+    expect(await screen.findByRole("button", { name: "Yes, delete my account" })).toBeTruthy();
+  });
+
   it("sends the patient to the sign-in panel when the session is already gone", async () => {
     stubApi({
       "GET /api/me": me,
+      "GET /api/appointments": noPast,
       "DELETE /api/me": () => problem("UNAUTHORIZED", 401),
     });
     renderWithIntl(<SettingsView features={features} />);
@@ -169,23 +244,25 @@ describe("SettingsView delete account", () => {
   });
 
   it("leaves the account alone when the patient keeps it", async () => {
-    const calls = stubApi({ "GET /api/me": me });
+    const calls = stubApi({ "GET /api/me": me, "GET /api/appointments": noPast });
     renderWithIntl(<SettingsView features={features} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
-    fireEvent.click(screen.getByRole("button", { name: "Keep my account" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Keep my account" }));
 
     expect(screen.getByRole("button", { name: "Delete my account" })).toBeTruthy();
     expect(calls.some((c) => c.key === "DELETE /api/me")).toBe(false);
   });
 
   it("carries the clinic's own wording about which visits are cancelled", async () => {
-    stubApi({ "GET /api/me": me });
+    stubApi({ "GET /api/me": me, "GET /api/appointments": noPast });
     renderWithIntl(<SettingsView features={features} />, "ar");
 
     fireEvent.click(await screen.findByRole("button", { name: "حذف حسابي" }));
 
-    const panel = screen.getByRole("heading", { name: "هل تريد حذف حسابك؟" }).parentElement!;
+    // The panel opens on a check first; the confirm button is the sign that it has settled.
+    const confirm = await screen.findByRole("button", { name: "نعم، احذف حسابي" });
+    const panel = confirm.parentElement!.parentElement!;
     expect(
       within(panel).getByText(/سنلغي مواعيدك القادمة المؤكدة أو التي بانتظار التأكيد/),
     ).toBeTruthy();
