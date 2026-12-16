@@ -539,7 +539,7 @@ export function AppointmentCard({
               <p className="text-sm">
                 {t("rescheduleConfirmBody", {
                   from: `${formatAppointmentDate(appointment, locale)} — ${formatAppointmentTime(appointment, locale)}`,
-                  to: `${formatDateKey(picked.date, locale, "short")} ${formatHHmm(picked.slot.local, locale)}`,
+                  to: `${formatDateKey(picked.date, locale)} — ${formatHHmm(picked.slot.local, locale)}`,
                 })}
               </p>
               <div className="flex flex-wrap gap-2">
