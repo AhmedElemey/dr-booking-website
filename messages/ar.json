@@ -111,7 +111,8 @@
     "photoAlt": "صورة {name}",
     "insuranceAccepted": "يقبل: {providers}",
     "insuranceLabel": "التأمين",
-    "allInsurers": "كل شركات التأمين"
+    "allInsurers": "كل شركات التأمين",
+    "loading": "جارٍ تحميل قائمة الأطباء…"
   },
   "Profile": {
     "metaTitle": "{name}، {specialty} في {city}",
