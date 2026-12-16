@@ -111,7 +111,8 @@
     "photoAlt": "Photo of {name}",
     "insuranceAccepted": "Accepts: {providers}",
     "insuranceLabel": "Insurance",
-    "allInsurers": "All insurers"
+    "allInsurers": "All insurers",
+    "loading": "Loading the doctors list…"
   },
   "Profile": {
     "metaTitle": "{name}, {specialty} in {city}",

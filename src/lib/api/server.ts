@@ -1,6 +1,7 @@
 import { catalogAuthHeaders } from "../gates";
 import { backendFetch } from "./backend";
 import { parseResponse } from "./errors";
+import { retryTransient } from "./retry";
 import type {
   ClinicPage,
   DoctorProfile,
@@ -19,17 +20,25 @@ import type {
 // directly or render server-side") and are cached briefly.
 
 const CATALOG_REVALIDATE_SECONDS = 60;
+// A free instance that has gone to sleep answers 502 for the first seconds and then works. Each
+// try gets its own timeout so a hanging socket cannot hold the page open forever: three tries at
+// 15 s plus the waits between them keep a waking server inside the page's budget.
+const CATALOG_ATTEMPT_TIMEOUT_MS = 15_000;
 
 async function getJson<T>(path: string, locale: string): Promise<T> {
-  const res = await backendFetch(path, {
-    headers: {
-      Accept: "application/json",
-      "Accept-Language": locale,
-      ...(await catalogAuthHeaders()),
-    },
-    next: { revalidate: CATALOG_REVALIDATE_SECONDS },
+  const headers = {
+    Accept: "application/json",
+    "Accept-Language": locale,
+    ...(await catalogAuthHeaders()),
+  };
+  return retryTransient(async () => {
+    const res = await backendFetch(path, {
+      headers,
+      next: { revalidate: CATALOG_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(CATALOG_ATTEMPT_TIMEOUT_MS),
+    });
+    return parseResponse<T>(res);
   });
-  return parseResponse<T>(res);
 }
 
 export function buildQuery(params: Record<string, string | number | undefined>) {
