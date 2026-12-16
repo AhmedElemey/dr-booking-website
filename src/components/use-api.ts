@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 
 import { createApiClient } from "@/lib/api/client";
-import { ApiError, couponReasonKey, errorKey } from "@/lib/api/errors";
+import { ApiError, couponCodeKey, couponReasonKey, errorKey } from "@/lib/api/errors";
 import { clinicConfig } from "@/lib/clinic-config";
 import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
 
@@ -19,9 +19,15 @@ export function useErrorMessage() {
   const coupon = useTranslations("Coupon");
   return useCallback(
     (error: unknown) =>
-      // A refused coupon explains itself through the API's `reason`.
-      error instanceof ApiError && error.code === "COUPON_INVALID"
-        ? coupon(`reason.${couponReasonKey(error)}`)
+      // A refused coupon names its own reason, which the Coupon namespace words. COUPON_INVALID
+      // still carries the finer `reason` ("does not apply to this doctor"), and that is what the
+      // patient needs to read.
+      error instanceof ApiError && couponCodeKey(error.code) !== "Unknown"
+        ? coupon(
+            couponCodeKey(error.code) === "COUPON_INVALID" && couponReasonKey(error) !== "Unknown"
+              ? `reason.${couponReasonKey(error)}`
+              : `code.${couponCodeKey(error.code)}`,
+          )
         : t(errorKey(error), {
           // Read by a patient, so the number is shown the way the rest of the site shows it.
           phone: isolateLtr(formatEgyptPhone(clinicConfig.supportPhone)),
