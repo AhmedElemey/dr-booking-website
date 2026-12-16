@@ -637,6 +637,9 @@
     "dangerHint": "An account cannot be brought back once it is deleted.",
     "deleteAccount": "Delete my account",
     "deleteTitle": "Delete your account?",
+    "checking": "Checking…",
+    "warnTitle": "This account cannot be deleted right now",
+    "warnBody": "You have a past visit with a note or a cancellation reason, and the site cannot delete an account in that case. Support does it for you: call us on {phone} or send us a message from the contact page.",
     "deleteBody": "We will cancel your upcoming visits that are confirmed or awaiting confirmation, and sign you out everywhere. Visits you already had stay with the clinic without your name or phone number. Some accounts need help from support before they can be deleted.",
     "deleteConfirm": "Yes, delete my account",
     "deleteCancel": "Keep my account",
@@ -644,8 +647,8 @@
     "deletedTitle": "Your account was deleted.",
     "deletedBody": "We cancelled the visits that were still confirmed or waiting for confirmation. Visits you already had stay with the clinic without your name or phone number.",
     "backHome": "Back to home",
-    "supportTitle": "This account needs help from support",
-    "supportBody": "Call us on {phone} or send us a message from the contact page, and we will delete it for you.",
+    "supportTitle": "This account cannot be deleted right now",
+    "supportBody": "The site cannot delete this account because it has history with the clinic that support has to look at. Call us on {phone} or send us a message from the contact page, and we will delete it for you.",
     "callSupport": "Call support",
     "contact": "Contact us"
   }

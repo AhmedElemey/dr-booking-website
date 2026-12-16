@@ -79,7 +79,7 @@ function Toggle({
 }
 
 /** Where the delete-account panel is: closed, asking, sending, or explaining why it stopped. */
-type DeleteStep = "idle" | "confirm" | "busy" | "refused" | "retry" | "done";
+type DeleteStep = "idle" | "checking" | "warned" | "confirm" | "busy" | "refused" | "retry" | "done";
 
 function Settings({
   user: initialUser,
@@ -173,6 +173,26 @@ function Settings({
       setNameError(errorMessage(err));
     } finally {
       setNameBusy(false);
+    }
+  }
+
+  /**
+   * The API refuses self-deletion when the account has anything clinical, or when a retained visit is not
+   * simple: a note or a cancellation reason on a past visit is one of those. The site can see those two
+   * fields, so it says so before the confirm step instead of letting the patient press a button that can
+   * only end in a refusal. A failed check does not block the attempt.
+   */
+  async function startDelete() {
+    setDeleteStep("checking");
+    setDeleteError(null);
+    try {
+      const past = await api.listAppointments("past", 1, 50);
+      const blocked = past.items.some(
+        (appointment) => Boolean(appointment.patientNote?.trim() || appointment.cancelReason?.trim()),
+      );
+      setDeleteStep(blocked ? "warned" : "confirm");
+    } catch {
+      setDeleteStep("confirm");
     }
   }
 
@@ -338,9 +358,36 @@ function Settings({
         </h2>
         <p className="text-sm text-muted">{t("dangerHint")}</p>
         {deleteStep === "idle" ? (
-          <button type="button" className={btnDanger} onClick={() => setDeleteStep("confirm")}>
+          <button type="button" className={btnDanger} onClick={() => void startDelete()}>
             {t("deleteAccount")}
           </button>
+        ) : null}
+        {deleteStep === "checking" ? (
+          <div className="space-y-3 rounded-xl bg-surface-muted p-4">
+            <h3 className="font-bold">{t("deleteTitle")}</h3>
+            <p role="status" className="text-sm text-muted">
+              {t("checking")}
+            </p>
+          </div>
+        ) : null}
+        {deleteStep === "warned" ? (
+          <div className="space-y-3 rounded-xl bg-surface-muted p-4">
+            <h3 className="font-bold">{t("warnTitle")}</h3>
+            <p className="text-sm text-muted">
+              {t("warnBody", { phone: isolateLtr(formatEgyptPhone(clinicConfig.supportPhone)) })}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a href={`tel:${dialablePhone()}`} className={btnPrimary}>
+                {t("callSupport")}
+              </a>
+              <Link href="/contact" className={btnSecondary}>
+                {t("contact")}
+              </Link>
+              <button type="button" className={btnGhost} onClick={() => setDeleteStep("idle")}>
+                {common("close")}
+              </button>
+            </div>
+          </div>
         ) : null}
         {deleteStep === "confirm" || deleteStep === "busy" || deleteStep === "retry" ? (
           <div className="space-y-3 rounded-xl bg-surface-muted p-4">
