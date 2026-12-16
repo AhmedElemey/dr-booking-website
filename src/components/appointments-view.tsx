@@ -519,6 +519,20 @@ export function AppointmentCard({
               {t("rescheduleConfirm")}
               {picked ? ` — ${formatDateKey(picked.date, locale, "short")} ${formatHHmm(picked.slot.local, locale)}` : ""}
             </button>
+            <button
+              type="button"
+              disabled={busy}
+              className={btnSecondary}
+              onClick={() => {
+                setMode("idle");
+                setPicked(null);
+                setError(null);
+              }}
+            >
+              {common("cancel")}
+            </button>
+          </div>
+
           {confirmMove && picked ? (
             <div className="space-y-3 rounded-xl border border-border bg-surface p-4">
               <p className="text-sm font-bold">{t("rescheduleConfirmTitle")}</p>
@@ -553,19 +567,6 @@ export function AppointmentCard({
               </div>
             </div>
           ) : null}
-            <button
-              type="button"
-              disabled={busy}
-              className={btnSecondary}
-              onClick={() => {
-                setMode("idle");
-                setPicked(null);
-                setError(null);
-              }}
-            >
-              {common("cancel")}
-            </button>
-          </div>
         </div>
       ) : null}
     </article>
