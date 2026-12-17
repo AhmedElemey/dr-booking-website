@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AppBlock } from "@/components/app-block";
 import { CityField } from "@/components/city-field";
 import { MoonMark } from "@/components/logo";
+import { SpecialtyIcon } from "@/components/specialty-icon";
 import { OfferCard } from "@/components/offer-card";
 import { btnPrimary, btnSecondary, card, container, inputClass, labelClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
@@ -152,7 +153,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                   aria-hidden="true"
                   className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"
                 >
-                  <MoonMark className="size-5" />
+                  <SpecialtyIcon id={specialty.id} />
                 </span>
                 {specialty.name}
               </Link>
