@@ -292,7 +292,8 @@
     "detailMissing": "We could not find this appointment.",
     "backToList": "Back to my appointments",
     "detailTitle": "Appointment details",
-    "detailMetaTitle": "Appointment details"
+    "detailMetaTitle": "Appointment details",
+    "priceAtClinic": "Price at the clinic"
   },
   "About": {
     "metaTitle": "About {brand}",
@@ -455,6 +456,7 @@
     "apply": "Apply",
     "checking": "Checking the code…",
     "applied": "Code {code} applied: you save {discount}.",
+    "appliedNoAmount": "Discount applied.",
     "reason": {
       "NotFound": "This code does not exist.",
       "Expired": "This offer has expired.",

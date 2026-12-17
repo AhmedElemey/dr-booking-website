@@ -219,7 +219,8 @@ export type CouponReason =
 
 export type CouponCheck = {
   valid: boolean;
-  discountEgp: number;
+  /** Null while the clinic hides prices: the code applies, but its amount stays hidden. */
+  discountEgp: number | null;
   /** Null while the clinic hides prices. */
   totalEgp: number | null;
   /** Why the code was refused: COUPON_INVALID, COUPON_EXPIRED, COUPON_NOT_STARTED, COUPON_EXHAUSTED, COUPON_ALREADY_USED. */

@@ -410,7 +410,13 @@ export function AppointmentCard({
       </dl>
 
       {pricesVisible(features) && appointment.status !== "Cancelled" ? (
-        <PaymentSummary appointment={appointment} showStatus={Boolean(features.onlinePayments)} />
+        appointment.priceEgp == null ? (
+          // The API leaves the amounts out for a doctor who hides his prices, whatever the visit's status, so the
+          // card says where the price is instead of leaving the line empty (item 15).
+          <p className="text-sm text-muted">{t("priceAtClinic")}</p>
+        ) : (
+          <PaymentSummary appointment={appointment} showStatus={Boolean(features.onlinePayments)} />
+        )
       ) : null}
 
       {appointment.review ? <YourRating review={appointment.review} /> : null}
