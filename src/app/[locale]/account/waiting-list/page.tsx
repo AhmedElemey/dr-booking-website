@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { AccountNav } from "@/components/account-nav";
@@ -36,7 +35,6 @@ export default async function AccountWaitingListViewPage({
 
   if ((await bookingAccess()) !== "open") return <BookingUnavailable />;
   const features = await getFeatures();
-  if (!(features.waitingList)) notFound();
 
   return (
     <main className={`${container} py-10`}>

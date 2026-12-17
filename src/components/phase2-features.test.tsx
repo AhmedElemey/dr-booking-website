@@ -74,7 +74,11 @@ describe("doctor cards", () => {
 describe("account navigation", () => {
   // Settings is not behind a feature any more: name, phone and account deletion live there, so
   // every patient has that page even with every messaging feature switched off.
-  it("offers settings even when no feature is on", () => {
+  it("offers settings even when no feature is on", async () => {
+    stubApi({
+      "GET /api/me/records": () => problem("FEATURE_DISABLED", 403),
+      "GET /api/waiting-list": () => problem("FEATURE_DISABLED", 403),
+    });
     renderWithIntl(<AccountNav features={allOff()} />);
     const nav = screen.getByRole("navigation", { name: "Account" });
     expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual([
@@ -86,16 +90,28 @@ describe("account navigation", () => {
     );
   });
 
-  it("lists only the pages of features that are on, plus settings", () => {
-    renderWithIntl(<AccountNav features={{ ...allOff(), familyAccounts: true, patientRecords: true }} />);
+  // The medical file and the waiting list belong to the clinic the patient goes to, and a clinic
+  // override is invisible in the deployment-wide switches. The links therefore follow the
+  // endpoint's own answer: off platform-wide but on for the patient's clinic still shows them.
+  it("shows the medical file and the waiting list when their endpoints answer, platform keys off", async () => {
+    stubApi({
+      "GET /api/me/records": () => Response.json({ entries: [], medicalInfo: null }),
+      "GET /api/waiting-list": () => Response.json([]),
+    });
+    renderWithIntl(<AccountNav features={allOff()} />);
+    expect(await screen.findByRole("link", { name: "My records" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Waiting list" })).toBeTruthy();
+  });
+
+  it("keeps the family entry behind its platform switch", async () => {
+    stubApi({
+      "GET /api/me/records": () => Response.json({ entries: [], medicalInfo: null }),
+      "GET /api/waiting-list": () => Response.json([]),
+    });
+    renderWithIntl(<AccountNav features={{ ...allOff(), familyAccounts: true }} />);
     const nav = screen.getByRole("navigation", { name: "Account" });
-    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual([
-      "My appointments",
-      "Family",
-      "My records",
-      "Settings",
-    ]);
-    expect(within(nav).queryByRole("link", { name: "Waiting list" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Family" })).toBeTruthy();
+    await waitFor(() => expect(within(nav).getByRole("link", { name: "My records" })).toBeTruthy());
   });
 });
 

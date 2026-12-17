@@ -12,7 +12,7 @@ import { formatNumber } from "@/lib/datetime";
 import { regionLabel } from "@/lib/regions";
 import { ApiError } from "@/lib/api/errors";
 import { getClinic, searchDoctors } from "@/lib/api/server";
-import { getFeatures } from "@/lib/features";
+import { getClinicFeatures } from "@/lib/features";
 import { pageMetadata } from "@/lib/seo";
 
 async function loadClinic(locale: string, slug: string) {
@@ -48,7 +48,7 @@ export default async function ClinicPage({
   const clinic = await loadClinic(locale, slug);
   const [doctors, features, t] = await Promise.all([
     searchDoctors(locale, { clinic: slug, pageSize: 24 }),
-    getFeatures(),
+    getClinicFeatures(clinic.id),
     getTranslations({ locale, namespace: "Clinics" }),
   ]);
   // The address usually ends with the city already, so the place line shows it once (QA P-12).
