@@ -239,6 +239,13 @@ export type Promotion = {
   serviceId?: string | null;
   /** The offer's banner on the home screen, set in the console. Null keeps the plain card. */
   imageUrl?: string | null;
+  /**
+   * True when the platform runs the coupon rather than a clinic: the card names the platform and the clinics it reaches
+   * instead of one clinic, and its action is the doctors search.
+   */
+  platformOffer?: boolean;
+  appliesToAllClinics?: boolean;
+  clinicCount?: number;
 };
 
 export type Review = {

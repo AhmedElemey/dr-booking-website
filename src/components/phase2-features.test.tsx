@@ -710,6 +710,55 @@ describe("OfferCard", () => {
     );
     expect(container.querySelector("img")).toBeNull();
   });
+
+  it("names a platform offer and the clinics it reaches, and sends the patient to the doctors", () => {
+    renderWithIntl(
+      <OfferCard
+        offer={{
+          code: "PLATFORM20",
+          title: "20% off your first visit",
+          discountType: "Percent",
+          value: 20,
+          validTo: "2027-01-15",
+          platformOffer: true,
+          appliesToAllClinics: false,
+          clinicCount: 3,
+        }}
+      />,
+    );
+    expect(screen.getByText("Platform offer")).toBeTruthy();
+    expect(screen.getByText("Selected clinics: 3")).toBeTruthy();
+    expect(screen.getByText("20% off your first visit")).toBeTruthy();
+    // A platform coupon is not a clinic's, so the card offers the doctors search.
+    expect(screen.getByRole("link", { name: "Book now" }).getAttribute("href")).toContain("/doctors");
+  });
+
+  it("says a platform offer is valid at every clinic", () => {
+    renderWithIntl(
+      <OfferCard
+        offer={{
+          code: "PLATFORM20",
+          title: "20% off your first visit",
+          discountType: "Percent",
+          value: 20,
+          validTo: "2027-01-15",
+          platformOffer: true,
+          appliesToAllClinics: true,
+          clinicCount: 4,
+        }}
+      />,
+    );
+    expect(screen.getByText("Valid at every clinic")).toBeTruthy();
+    expect(screen.queryByText(/Selected clinics/)).toBeNull();
+  });
+
+  it("keeps a clinic's own offer free of the platform badge", () => {
+    renderWithIntl(
+      <OfferCard offer={{ code: "SMILE100", title: "100 EGP off", discountType: "Fixed", value: 100, validTo: "2027-01-15" }} />,
+    );
+    expect(screen.queryByText("Platform offer")).toBeNull();
+    expect(screen.queryByText(/Valid at every clinic|Selected clinics/)).toBeNull();
+  });
 });
 
 describe("ReviewsList", () => {
