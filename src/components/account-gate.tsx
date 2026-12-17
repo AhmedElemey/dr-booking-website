@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ApiError } from "@/lib/api/errors";
 import type { User } from "@/lib/api/types";
 
+import { BrandLockup } from "./brand-lockup";
 import { LoginPanel } from "./login-panel";
 import { alertError, btnSecondary, card } from "./ui";
 import { useApiClient, useErrorMessage } from "./use-api";
@@ -64,6 +65,7 @@ export function AccountGate({
   if (view.status === "guest") {
     return (
       <section className={`${card} max-w-lg space-y-4`}>
+        <BrandLockup className="h-9 w-auto" />
         <h2 className="text-xl font-bold">{t("loginTitle")}</h2>
         <p className="text-muted">{t("loginText")}</p>
         <LoginPanel

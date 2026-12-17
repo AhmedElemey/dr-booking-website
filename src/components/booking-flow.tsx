@@ -24,6 +24,7 @@ import { formatEgyptPhone } from "@/lib/phone";
 import { ltrTag } from "./ltr-number";
 
 import { CouponField, type CouponState } from "./coupon-field";
+import { BrandLockup } from "./brand-lockup";
 import { FamilyPicker } from "./family-picker";
 import { LoginPanel } from "./login-panel";
 import { canPayOnline, PayButton } from "./pay-button";
@@ -369,6 +370,7 @@ export function BookingFlow({
 
       {step === "login" ? (
         <section className={`${card} max-w-lg space-y-4`}>
+          <BrandLockup className="h-9 w-auto" />
           <h2 className="text-xl font-bold">{t("loginTitle")}</h2>
           <p className="text-muted">{t("loginText")}</p>
           <LoginPanel

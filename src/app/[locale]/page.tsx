@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { AppBlock } from "@/components/app-block";
 import { CityField } from "@/components/city-field";
-import { MoonMark } from "@/components/logo";
+import { BrandLogo } from "@/components/logo";
 import { SpecialtyIcon } from "@/components/specialty-icon";
 import { ltrTag } from "@/components/ltr-number";
 import { OfferCard } from "@/components/offer-card";
@@ -73,7 +73,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <div className={`${container} relative grid gap-10 py-16 md:grid-cols-[1.2fr_0.8fr] md:py-24`}>
           <div className="space-y-6">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium">
-              <MoonMark className="size-5" />
+              <BrandLogo className="size-5" />
               {t("heroEyebrow")}
             </p>
             <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl">

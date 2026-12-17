@@ -1,25 +1,23 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
-import { brandTagline } from "@/lib/clinic-config";
+import { brandName, brandTagline } from "@/lib/clinic-config";
 import { formatPlain } from "@/lib/datetime";
 import type { Features } from "@/lib/features";
 
-import { BrandLogo } from "./logo";
+import { BrandLockup } from "./brand-lockup";
 
 export function SiteFooter({ features }: { features: Pick<Features, "website"> }) {
   const t = useTranslations("Footer");
   const locale = useLocale();
   const nav = useTranslations("Nav");
-  const brand = useTranslations("Common")("brand");
 
   return (
     <footer className="mt-16 bg-night text-night-foreground">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-lg font-bold">
-            <BrandLogo />
-            {brand}
+            <BrandLockup surface="dark" alt={brandName(locale)} className="h-8 w-auto" />
           </div>
           <p className="max-w-xs text-sm opacity-75">{brandTagline(locale)}</p>
           <p className="max-w-xs text-sm opacity-60">{t("forClinics")}</p>
