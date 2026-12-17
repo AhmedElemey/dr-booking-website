@@ -297,7 +297,8 @@ export function BookingFlow({
   const currentIndex = STEPS.indexOf(step);
   const service = doctor.services.find((s) => s.id === serviceId);
   const basePrice = service?.priceEgp ?? doctor.consultationFeeEgp ?? null;
-  const discount = coupon.status === "valid" ? coupon.check.discountEgp : 0;
+  // A hidden price keeps the discount amount hidden too, so a null counts as nothing to subtract.
+  const discount = coupon.status === "valid" ? (coupon.check.discountEgp ?? 0) : 0;
   const total = basePrice == null ? null : Math.max(0, basePrice - discount);
   // The clinic shows prices; a doctor who hides his own leaves basePrice null, and the summary says where the price is.
   const pricesOn = pricesVisible(features);

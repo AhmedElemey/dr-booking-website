@@ -29,6 +29,18 @@ describe("CouponField", () => {
     expect(last).toMatchObject({ status: "valid", code: "WELCOME20", check: { discountEgp: 90, totalEgp: 360 } });
   });
 
+  // A hidden price keeps the discount hidden too: the code applies, but no amount is printed.
+  it("says the discount applied without an amount when the clinic hides prices", async () => {
+    const { onChange } = setup(() => Response.json({ valid: true, discountEgp: null, totalEgp: null }));
+    fireEvent.change(field(), { target: { value: "SMILE100" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(await screen.findByText("Discount applied.")).toBeTruthy();
+    expect(screen.queryByText(/EGP/)).toBeNull();
+    const last = onChange.mock.calls.at(-1)![0];
+    expect(last).toMatchObject({ status: "valid", code: "SMILE100", check: { discountEgp: null, totalEgp: null } });
+  });
+
   it("explains a refused code with the API reason", async () => {
     const { onChange } = setup(() => Response.json({ valid: false, discountEgp: 0, totalEgp: 450, reason: "Expired" }));
     fireEvent.change(field(), { target: { value: "OLDDEAL" } });

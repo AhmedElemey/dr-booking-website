@@ -154,10 +154,13 @@ export function CouponField({
         {state.status === "checking" ? <span className="text-muted">{t("checking")}</span> : null}
         {state.status === "valid" ? (
           <span className="font-medium text-success">
-            {t("applied", {
-              code: state.code,
-              discount: formatEgp(state.check.discountEgp, locale),
-            })}
+            {state.check.discountEgp == null
+              ? // A hidden price keeps its discount hidden too: the code applied, the amount does not show.
+                t("appliedNoAmount")
+              : t("applied", {
+                  code: state.code,
+                  discount: formatEgp(state.check.discountEgp, locale),
+                })}
           </span>
         ) : null}
         {state.status === "invalid" ? <span className="text-danger">{state.message}</span> : null}
