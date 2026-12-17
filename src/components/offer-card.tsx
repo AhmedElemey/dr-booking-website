@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import type { Promotion } from "@/lib/api/types";
 import { formatEgp, formatNumber } from "@/lib/datetime";
 
-import { btnSecondary, card } from "./ui";
+import { btnSecondary } from "./ui";
 
 function formatValidTo(date: string, locale: string) {
   return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ar-EG", {
@@ -38,27 +38,42 @@ export function OfferCard({ offer }: { offer: Promotion }) {
       ? t("percentOff", { value: formatNumber(offer.value, locale) })
       : t("fixedOff", { value: formatEgp(offer.value, locale) });
 
+  // The console's banner, when the offer has one, across the top of the card at the 16:9 shape the console asks for.
+  // Without one the card is exactly the plain card it has always been.
   return (
-    <article className={`${card} flex h-full flex-col gap-3`}>
-      <span className="self-start rounded-full bg-success-soft px-3 py-1 text-sm font-bold text-success">
-        {discount}
-      </span>
-      <h3 className="text-lg font-bold">{offer.title}</h3>
-      {offer.description ? <p className="text-sm text-muted">{offer.description}</p> : null}
-      <p className="text-xs text-muted">{t("validUntil", { date: formatValidTo(offer.validTo, locale) })}</p>
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-        <code
-          dir="ltr"
-          className="rounded-lg border border-dashed border-primary px-3 py-2 text-sm font-bold tracking-wider"
-        >
-          {offer.code}
-        </code>
-        <button type="button" className={btnSecondary} onClick={() => void copy()}>
-          {copied ? t("copied") : t("copy")}
-        </button>
-        <Link href="/doctors" className="text-sm font-semibold text-primary hover:underline">
-          {t("bookNow")}
-        </Link>
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+      {offer.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- banner hosts are configured per environment by the API
+        <img
+          src={offer.imageUrl}
+          alt=""
+          width={640}
+          height={360}
+          loading="lazy"
+          className="aspect-video w-full object-cover"
+        />
+      ) : null}
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <span className="self-start rounded-full bg-success-soft px-3 py-1 text-sm font-bold text-success">
+          {discount}
+        </span>
+        <h3 className="text-lg font-bold">{offer.title}</h3>
+        {offer.description ? <p className="text-sm text-muted">{offer.description}</p> : null}
+        <p className="text-xs text-muted">{t("validUntil", { date: formatValidTo(offer.validTo, locale) })}</p>
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+          <code
+            dir="ltr"
+            className="rounded-lg border border-dashed border-primary px-3 py-2 text-sm font-bold tracking-wider"
+          >
+            {offer.code}
+          </code>
+          <button type="button" className={btnSecondary} onClick={() => void copy()}>
+            {copied ? t("copied") : t("copy")}
+          </button>
+          <Link href="/doctors" className="text-sm font-semibold text-primary hover:underline">
+            {t("bookNow")}
+          </Link>
+        </div>
       </div>
     </article>
   );

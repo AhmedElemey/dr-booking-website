@@ -237,6 +237,8 @@ export type Promotion = {
   validTo: string;
   doctorId?: string | null;
   serviceId?: string | null;
+  /** The offer's banner on the home screen, set in the console. Null keeps the plain card. */
+  imageUrl?: string | null;
 };
 
 export type Review = {
