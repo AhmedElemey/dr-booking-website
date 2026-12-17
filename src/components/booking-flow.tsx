@@ -302,6 +302,10 @@ export function BookingFlow({
   // The clinic shows prices; a doctor who hides his own leaves basePrice null, and the summary says where the price is.
   const pricesOn = pricesVisible(features);
   const showPrice = basePrice != null && pricesOn;
+  // The appointment the API returns still carries its amounts, so the confirmation reads the doctor's own answer
+  // instead: a doctor who hides his prices gets the same line the earlier steps show, never the price or the total
+  // (item 15, success screen).
+  const pricesHidden = pricesOn && basePrice == null;
 
   return (
     <div className="space-y-8" ref={stepArea}>
@@ -630,7 +634,9 @@ export function BookingFlow({
               <VideoBadge /> <span className="text-muted">{t("videoNote")}</span>
             </p>
           ) : null}
-          {pricesVisible(features) ? (
+          {pricesHidden ? (
+            <p className="text-sm text-muted">{t("priceAtClinic")}</p>
+          ) : pricesOn && appointment.priceEgp != null ? (
             <PaymentSummary appointment={appointment} showStatus={Boolean(features.onlinePayments)} />
           ) : null}
           <p className="text-sm text-muted">
