@@ -112,7 +112,8 @@
     "insuranceAccepted": "يقبل: {providers}",
     "insuranceLabel": "التأمين",
     "allInsurers": "كل شركات التأمين",
-    "loading": "جارٍ تحميل قائمة الأطباء…"
+    "loading": "جارٍ تحميل قائمة الأطباء…",
+    "priceAtClinic": "السعر عند العيادة"
   },
   "Profile": {
     "metaTitle": "{name}، {specialty} في {city}",
@@ -210,7 +211,8 @@
     "dayBooked": "هذا اليوم مكتمل",
     "dayOver": "انتهت المواعيد",
     "dayOverText": "انتهت مواعيد اليوم",
-    "fullNameDigitsOnly": "لا يمكن أن يكون الاسم أرقامًا فقط."
+    "fullNameDigitsOnly": "لا يمكن أن يكون الاسم أرقامًا فقط.",
+    "priceAtClinic": "السعر عند العيادة"
   },
   "Login": {
     "phoneLabel": "رقم الموبايل",

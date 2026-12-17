@@ -12,6 +12,7 @@ import { formatNumber } from "@/lib/datetime";
 import { regionLabel } from "@/lib/regions";
 import { ApiError } from "@/lib/api/errors";
 import { getClinic, searchDoctors } from "@/lib/api/server";
+import { getClinicFeatures, pricesVisible } from "@/lib/features";
 import { pageMetadata } from "@/lib/seo";
 
 async function loadClinic(locale: string, slug: string) {
@@ -45,10 +46,13 @@ export default async function ClinicPage({
   setRequestLocale(locale);
 
   const clinic = await loadClinic(locale, slug);
-  const [doctors, t] = await Promise.all([
+  const [doctors, t, features] = await Promise.all([
     searchDoctors(locale, { clinic: slug, pageSize: 24 }),
     getTranslations({ locale, namespace: "Clinics" }),
+    getClinicFeatures(clinic.id),
   ]);
+  // A doctor who hides his own prices reads «السعر عند العيادة» while the clinic still shows prices (item 15).
+  const showPriceAtClinic = pricesVisible(features);
   // The address usually ends with the city already, so the place line shows it once (QA P-12).
   const place = placeLine(
     clinic.address,
@@ -102,7 +106,7 @@ export default async function ClinicPage({
         ) : (
           <div className="grid gap-4">
             {doctors.items.map((doctor) => (
-              <DoctorCard key={doctor.id} doctor={doctor} />
+              <DoctorCard key={doctor.id} doctor={doctor} showPriceAtClinic={showPriceAtClinic} />
             ))}
           </div>
         )}

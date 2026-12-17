@@ -49,7 +49,14 @@ export function DoctorAvatar({
   );
 }
 
-export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
+export function DoctorCard({
+  doctor,
+  showPriceAtClinic = false,
+}: {
+  doctor: DoctorSummary;
+  /** The clinic shows prices, so a doctor with no fee shown hides it himself: say where the price is. */
+  showPriceAtClinic?: boolean;
+}) {
   const t = useTranslations("Doctors");
   const locale = useLocale();
 
@@ -83,6 +90,8 @@ export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
           ) : null}
           {doctor.consultationFeeEgp != null ? (
             <span>{t("fee", { fee: formatEgp(doctor.consultationFeeEgp, locale) })}</span>
+          ) : showPriceAtClinic ? (
+            <span>{t("priceAtClinic")}</span>
           ) : null}
         </p>
         {doctor.offersVideo || (doctor.insuranceProviders?.length ?? 0) > 0 ? (

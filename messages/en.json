@@ -112,7 +112,8 @@
     "insuranceAccepted": "Accepts: {providers}",
     "insuranceLabel": "Insurance",
     "allInsurers": "All insurers",
-    "loading": "Loading the doctors list…"
+    "loading": "Loading the doctors list…",
+    "priceAtClinic": "Price at the clinic"
   },
   "Profile": {
     "metaTitle": "{name}, {specialty} in {city}",
@@ -210,7 +211,8 @@
     "dayBooked": "This day is fully booked",
     "dayOver": "No times left",
     "dayOverText": "No times left today",
-    "fullNameDigitsOnly": "A name can't be only numbers."
+    "fullNameDigitsOnly": "A name can't be only numbers.",
+    "priceAtClinic": "Price at the clinic"
   },
   "Login": {
     "phoneLabel": "Mobile number",

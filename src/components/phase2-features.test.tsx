@@ -650,6 +650,33 @@ describe("account settings", () => {
 
 // --- offers and reviews list -------------------------------------------------------------------
 
+describe("DoctorCard prices", () => {
+  const doctor = {
+    id: "d1",
+    slug: "amr",
+    name: "Dr. Amr Hassan",
+    specialty: { id: "s1", name: "General Dentistry" },
+    clinic: { id: "c1", slug: "smile", name: "Smile Care", city: "Cairo" },
+    yearsExperience: 8,
+    consultationFeeEgp: null as number | null,
+  };
+
+  it("says where the price is when the doctor hides his own", () => {
+    renderWithIntl(<DoctorCard doctor={doctor} showPriceAtClinic />);
+    expect(screen.getByText("Price at the clinic")).toBeTruthy();
+  });
+
+  it("shows nothing when the clinic hides prices altogether", () => {
+    renderWithIntl(<DoctorCard doctor={doctor} />);
+    expect(screen.queryByText("Price at the clinic")).toBeNull();
+  });
+
+  it("shows the fee when the doctor publishes it", () => {
+    renderWithIntl(<DoctorCard doctor={{ ...doctor, consultationFeeEgp: 300 }} showPriceAtClinic />);
+    expect(screen.queryByText("Price at the clinic")).toBeNull();
+  });
+});
+
 describe("OfferCard", () => {
   it("shows the discount, validity and a copyable code", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);

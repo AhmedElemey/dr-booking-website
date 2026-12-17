@@ -15,7 +15,7 @@ import {
   getSpecialties,
   searchDoctors,
 } from "@/lib/api/server";
-import { getFeatures } from "@/lib/features";
+import { getFeatures, pricesVisible } from "@/lib/features";
 import { catalogAccess, redirectToLogin } from "@/lib/gates";
 import { formatNumber } from "@/lib/datetime";
 import { regionLabel } from "@/lib/regions";
@@ -121,6 +121,8 @@ export default async function DoctorsPage({
 
   const features = await getFeatures();
   const { multiBranch } = features;
+  // Prices the clinic shows at all; a doctor who hides his own reads «السعر عند العيادة» (item 15).
+  const showPriceAtClinic = pricesVisible(features);
   // Insurance filter and the doctor extras exist only while their feature is on.
   const insuranceProviderId = features.insurance ? filters.insuranceProviderId : undefined;
   // A ?clinic= link scopes the list to one clinic. An unknown slug is dropped, like a stale ?city= link.
@@ -290,7 +292,7 @@ export default async function DoctorsPage({
             </div>
           ) : (
             results.items.map((doctor) => (
-              <DoctorCard key={doctor.id} doctor={doctor} />
+              <DoctorCard key={doctor.id} doctor={doctor} showPriceAtClinic={showPriceAtClinic} />
             ))
           )}
 
