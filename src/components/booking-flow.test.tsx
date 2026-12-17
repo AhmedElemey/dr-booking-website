@@ -195,6 +195,32 @@ describe("BookingFlow", () => {
     expect(calls.some((c) => c.key === "POST /api/appointments")).toBe(false);
   });
 
+  it("says where the price is on the confirmation when the doctor hides his prices", async () => {
+    // A doctor who hides his own prices: the API leaves the fee and the service prices out.
+    const hiddenPrices: DoctorProfile = {
+      ...doctor,
+      services: [{ id: "sv1", name: "Check-up", durationMinutes: 30, priceEgp: null }],
+    };
+    stubApi({
+      "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
+      "GET /api/me": () => Response.json(patient),
+      // The appointment the API returns still carries the amount, which is what leaked on the success screen.
+      "POST /api/appointments": () =>
+        Response.json({ ...appointment, priceEgp: 300, discountEgp: 0, totalEgp: 300 }, { status: 201 }),
+    });
+    renderWithIntl(<BookingFlow doctor={hiddenPrices} features={{ publicPrices: true }} />);
+
+    await pickFirstSlot();
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm booking" }));
+
+    expect(await screen.findByText("Your appointment is confirmed")).toBeTruthy();
+    expect(screen.getByText("Price at the clinic")).toBeTruthy();
+    // Neither the price nor the total is on the screen.
+    expect(screen.queryByText("Price", { selector: "span" })).toBeNull();
+    expect(screen.queryByText("Total")).toBeNull();
+    expect(screen.queryByText(/300/)).toBeNull();
+  });
+
   it("tells the patient a Pending booking was received and awaits clinic confirmation", async () => {
     stubApi({
       "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
