@@ -19,6 +19,7 @@ import { DoctorCard } from "./doctor-card";
 import { OfferCard } from "./offer-card";
 import { ReviewsList } from "./reviews-list";
 import { RecordsView } from "./records-view";
+import { WaitingListView } from "./waiting-list-view";
 import { SettingsView } from "./settings-view";
 import { SlotPicker } from "./slot-picker";
 import { VideoJoin } from "./video-join";
@@ -739,5 +740,26 @@ describe("my records", () => {
     const links = screen.getAllByRole("link", { name: /attachment/i });
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute("href")).toBe("/api/me/records/e1/attachment");
+  });
+
+  // A clinic with the medical file switched off is not a failure: the page says so quietly.
+  it("says the waiting list is not available instead of showing an error", async () => {
+    stubApi({
+      "GET /api/me": () => Response.json(patient),
+      "GET /api/waiting-list": () => problem("FEATURE_DISABLED", 403),
+    });
+    renderWithIntl(<WaitingListView />);
+    expect(await screen.findByText("This service isn't available right now.")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("says the medical file is not available instead of showing an error", async () => {
+    stubApi({
+      "GET /api/me": () => Response.json(patient),
+      "GET /api/me/records": () => problem("FEATURE_DISABLED", 403),
+    });
+    renderWithIntl(<RecordsView familyAccounts={false} />);
+    expect(await screen.findByText("This service isn't available right now.")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

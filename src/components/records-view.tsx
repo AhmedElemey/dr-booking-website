@@ -9,6 +9,7 @@ import { attachmentHref } from "@/lib/safe-url";
 import { AccountGate } from "./account-gate";
 import { FamilyPicker } from "./family-picker";
 import { alertError, card } from "./ui";
+import { isFeatureDisabled } from "@/lib/features";
 import { useApiClient, useErrorMessage } from "./use-api";
 
 export function RecordsView({ familyAccounts }: { familyAccounts: boolean }) {
@@ -31,6 +32,9 @@ function Records({ familyAccounts }: { familyAccounts: boolean }) {
   const [memberId, setMemberId] = useState("");
   const [data, setData] = useState<{ key: string; records: MyRecords } | null>(null);
   const [error, setError] = useState<{ key: string; message: string } | null>(null);
+  // A clinic that has the medical file switched off answers FEATURE_DISABLED: that is not a failure,
+  // so the page says so quietly instead of painting an error.
+  const [disabled, setDisabled] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -39,11 +43,15 @@ function Records({ familyAccounts }: { familyAccounts: boolean }) {
       .then((records) => {
         if (!cancelled) {
           setError(null);
+          setDisabled(false);
           setData({ key: memberId, records });
         }
       })
       .catch((err) => {
-        if (!cancelled) setError({ key: memberId, message: errorMessage(err) });
+        if (!cancelled) {
+          setDisabled(isFeatureDisabled(err));
+          setError({ key: memberId, message: errorMessage(err) });
+        }
       });
     return () => {
       cancelled = true;
@@ -85,9 +93,15 @@ function Records({ familyAccounts }: { familyAccounts: boolean }) {
         </p>
       ) : null}
       {error?.key === memberId ? (
-        <p role="alert" className={alertError}>
-          {error.message}
-        </p>
+        disabled ? (
+          <p role="status" className="text-muted">
+            {t("unavailable")}
+          </p>
+        ) : (
+          <p role="alert" className={alertError}>
+            {error.message}
+          </p>
+        )
       ) : null}
 
       {records ? (

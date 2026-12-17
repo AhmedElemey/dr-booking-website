@@ -10,6 +10,7 @@ import { formatDateKey } from "@/lib/datetime";
 import { AccountGate } from "./account-gate";
 import { DoctorAvatar } from "./doctor-card";
 import { alertError, alertSuccess, btnGhost, btnPrimary, btnSecondary, card } from "./ui";
+import { isFeatureDisabled } from "@/lib/features";
 import { useApiClient, useErrorMessage } from "./use-api";
 
 const STATUS_STYLE: Record<WaitingStatus, string> = {
@@ -32,6 +33,9 @@ function WaitingEntries() {
   const errorMessage = useErrorMessage();
   const [entries, setEntries] = useState<WaitingEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A clinic that has the waiting list switched off answers FEATURE_DISABLED: that is not a failure,
+  // so the page says so quietly instead of painting an error.
+  const [disabled, setDisabled] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -46,10 +50,16 @@ function WaitingEntries() {
     api
       .listWaitingList()
       .then((list) => {
-        if (!cancelled) setEntries(list);
+        if (!cancelled) {
+          setDisabled(false);
+          setEntries(list);
+        }
       })
       .catch((err) => {
-        if (!cancelled) setError(errorMessage(err));
+        if (!cancelled) {
+          setDisabled(isFeatureDisabled(err));
+          setError(errorMessage(err));
+        }
       });
     return () => {
       cancelled = true;
@@ -87,9 +97,15 @@ function WaitingEntries() {
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className={alertError}>
-          {error}
-        </p>
+        disabled ? (
+          <p role="status" className="text-muted">
+            {t("unavailable")}
+          </p>
+        ) : (
+          <p role="alert" className={alertError}>
+            {error}
+          </p>
+        )
       ) : null}
       {entries && entries.length === 0 ? (
         <div className={`${card} space-y-3 text-center`}>

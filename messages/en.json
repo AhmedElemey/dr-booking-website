@@ -536,7 +536,8 @@
     "joined": "You are on the waiting list for {date}.",
     "joinedHint": "We will notify you as soon as a slot opens.",
     "viewList": "View my waiting list",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "unavailable": "This service isn't available right now."
   },
   "Payment": {
     "payOnline": "Pay online",
@@ -629,7 +630,8 @@
       "Prescription": "Prescription",
       "Attachment": "Attachment"
     },
-    "openAttachment": "Open attachment"
+    "openAttachment": "Open attachment",
+    "unavailable": "This service isn't available right now."
   },
   "Settings": {
     "metaTitle": "Account settings",
