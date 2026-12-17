@@ -752,7 +752,8 @@ export async function handleMockRequest(
     if (!features.insurance) return off("insurance");
     return Response.json(insuranceProviders.map((p) => insuranceDto(p.id, lang)));
   }
-  if (method === "GET" && root === "promotions") {
+  // The home screen reads the approved list; the mock has no approval state, so both answer the same offers.
+  if (method === "GET" && root === "promotions" && (second === undefined || second === "home")) {
     if (!features.promotions) return off("promotions");
     return Response.json(
       coupons

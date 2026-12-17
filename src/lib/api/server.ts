@@ -91,9 +91,17 @@ export function getDoctorSlots(
   );
 }
 
-/** Public offers for the landing page (promotions feature). */
+/** A clinic's own offers, for its page (promotions feature). The landing page uses the approved list below. */
 export function getPromotions(locale: string) {
   return getJson<Promotion[]>("/promotions", locale);
+}
+
+/**
+ * The offers the console approved for the home screen, in the console's order. A clinic's coupon that is waiting for
+ * approval is not here, which is the only difference from the list above.
+ */
+export function getHomePromotions(locale: string) {
+  return getJson<Promotion[]>("/promotions/home", locale);
 }
 
 /** Active insurance providers for the doctor filter (insurance feature). */
