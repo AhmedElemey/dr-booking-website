@@ -19,6 +19,7 @@ import {
 } from "@/lib/datetime";
 
 import { DoctorAvatar } from "./doctor-card";
+import { BrandLockup } from "./brand-lockup";
 import { LoginPanel } from "./login-panel";
 import { canPayOnline, PayButton } from "./pay-button";
 import { PaymentStatusBadge, PaymentSummary } from "./payment-summary";
@@ -119,6 +120,7 @@ export function AppointmentsView({
   if (view.status === "guest") {
     return (
       <section className={`${card} max-w-lg space-y-4`}>
+        <BrandLockup className="h-9 w-auto" />
         <h2 className="text-xl font-bold">{t("loginTitle")}</h2>
         <p className="text-muted">{t("loginText")}</p>
         <LoginPanel

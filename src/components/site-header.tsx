@@ -5,11 +5,10 @@ import { Link } from "@/i18n/navigation";
 import type { Features } from "@/lib/features";
 
 import { LanguageSwitcher } from "./language-switcher";
-import { BrandLogo } from "./logo";
+import { BrandLockup } from "./brand-lockup";
 
 export function SiteHeader({ features }: { features: Pick<Features, "website" | "englishLanguage"> }) {
   const t = useTranslations("Nav");
-  const brand = useTranslations("Common")("brand");
 
   const links = [
     ...(features.website ? [{ href: "/doctors", label: t("doctors") }] : []),
@@ -25,8 +24,7 @@ export function SiteHeader({ features }: { features: Pick<Features, "website" | 
           aria-label={t("home")}
           className="flex items-center gap-2 text-lg font-bold"
         >
-          <BrandLogo />
-          <span>{brand}</span>
+          <BrandLockup className="h-7 w-auto sm:h-8" alt="" />
         </Link>
 
         <nav

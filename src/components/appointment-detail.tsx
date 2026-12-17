@@ -10,6 +10,7 @@ import type { Features } from "@/lib/features";
 import type { PaymentReturn as ReturnInfo } from "@/lib/payments";
 
 import { AppointmentCard } from "./appointments-view";
+import { BrandLockup } from "./brand-lockup";
 import { LoginPanel } from "./login-panel";
 import { PaymentReturn } from "./payment-return";
 import { alertError, alertSuccess, btnPrimary, btnSecondary, card } from "./ui";
@@ -74,6 +75,7 @@ export function AppointmentDetail({
   if (view.status === "guest") {
     return (
       <section className={`${card} max-w-lg space-y-4`}>
+        <BrandLockup className="h-9 w-auto" />
         <h2 className="text-xl font-bold">{t("loginTitle")}</h2>
         <p className="text-muted">{t("loginText")}</p>
         <LoginPanel
