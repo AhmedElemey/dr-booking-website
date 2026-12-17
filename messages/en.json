@@ -212,7 +212,8 @@
     "dayOver": "No times left",
     "dayOverText": "No times left today",
     "fullNameDigitsOnly": "A name can't be only numbers.",
-    "priceAtClinic": "Price at the clinic"
+    "priceAtClinic": "Price at the clinic",
+    "nameRequiredByServer": "Enter your name before confirming the booking."
   },
   "Login": {
     "phoneLabel": "Mobile number",

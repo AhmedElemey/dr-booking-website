@@ -254,6 +254,12 @@ export function BookingFlow({
         setPicked(null);
         setRefreshKey((n) => n + 1);
         setStep("slot");
+      } else if (err instanceof ApiError && err.code === "PATIENT_NAME_REQUIRED") {
+        // The account on the server has no name, so no retry can help: say it and put the patient on the
+        // field that fixes it, without leaving the step.
+        setError(t("nameRequiredByServer"));
+        document.getElementById("b-name")?.focus();
+        return;
       }
       setError(errorMessage(err));
     } finally {
