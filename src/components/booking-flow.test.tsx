@@ -221,6 +221,25 @@ describe("BookingFlow", () => {
     expect(screen.queryByText(/300/)).toBeNull();
   });
 
+  it("explains a refusal for a missing name and keeps the step", async () => {
+    stubApi({
+      "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
+      "GET /api/me": () => Response.json(patient),
+      // The server has no name for the account even though the form does.
+      "POST /api/appointments": () => problem("PATIENT_NAME_REQUIRED", 400),
+    });
+    renderWithIntl(<BookingFlow doctor={doctor} />);
+
+    await pickFirstSlot();
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm booking" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Enter your name before confirming the booking.",
+    );
+    // The patient stays on the step whose name field fixes it.
+    expect(screen.getByRole("button", { name: "Confirm booking" })).toBeTruthy();
+  });
+
   it("tells the patient a Pending booking was received and awaits clinic confirmation", async () => {
     stubApi({
       "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),

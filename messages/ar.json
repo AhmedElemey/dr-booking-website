@@ -212,7 +212,8 @@
     "dayOver": "انتهت المواعيد",
     "dayOverText": "انتهت مواعيد اليوم",
     "fullNameDigitsOnly": "لا يمكن أن يكون الاسم أرقامًا فقط.",
-    "priceAtClinic": "السعر عند العيادة"
+    "priceAtClinic": "السعر عند العيادة",
+    "nameRequiredByServer": "أدخل اسمك قبل تأكيد الحجز."
   },
   "Login": {
     "phoneLabel": "رقم الموبايل",
