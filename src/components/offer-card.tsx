@@ -54,10 +54,22 @@ export function OfferCard({ offer }: { offer: Promotion }) {
         />
       ) : null}
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <span className="self-start rounded-full bg-success-soft px-3 py-1 text-sm font-bold text-success">
-          {discount}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-success-soft px-3 py-1 text-sm font-bold text-success">{discount}</span>
+          {offer.platformOffer ? (
+            <span className="rounded-full border border-primary px-3 py-1 text-sm font-bold text-primary">
+              {t("platformOffer")}
+            </span>
+          ) : null}
+        </div>
         <h3 className="text-lg font-bold">{offer.title}</h3>
+        {offer.platformOffer ? (
+          <p className="text-xs font-semibold text-muted">
+            {offer.appliesToAllClinics
+              ? t("allClinics")
+              : t("selectedClinics", { count: formatNumber(offer.clinicCount ?? 0, locale) })}
+          </p>
+        ) : null}
         {offer.description ? <p className="text-sm text-muted">{offer.description}</p> : null}
         <p className="text-xs text-muted">{t("validUntil", { date: formatValidTo(offer.validTo, locale) })}</p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">

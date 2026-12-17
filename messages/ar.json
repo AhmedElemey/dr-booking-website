@@ -600,7 +600,10 @@
     "validUntil": "ساري حتى {date}",
     "copy": "نسخ الكود",
     "copied": "تم النسخ",
-    "bookNow": "احجز الآن"
+    "bookNow": "احجز الآن",
+    "platformOffer": "عرض المنصة",
+    "allClinics": "صالح في كل العيادات",
+    "selectedClinics": "عيادات مختارة: {count}"
   },
   "AccountNav": {
     "label": "الحساب",
