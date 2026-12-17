@@ -148,7 +148,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <li key={specialty.id}>
               <Link
                 href={`/doctors?specialtyId=${specialty.id}`}
-                className={`${card} flex h-full items-center gap-3 font-semibold transition-colors hover:border-primary`}
+                className={`${card} flex h-full min-w-0 items-center gap-3 font-semibold transition-colors hover:border-primary`}
               >
                 <span
                   aria-hidden="true"
@@ -156,7 +156,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                 >
                   <SpecialtyIcon id={specialty.id} />
                 </span>
-                {specialty.name}
+                <span className="min-w-0 [overflow-wrap:anywhere]">{specialty.name}</span>
               </Link>
             </li>
           ))}
