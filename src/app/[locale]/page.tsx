@@ -7,7 +7,7 @@ import { MoonMark } from "@/components/logo";
 import { OfferCard } from "@/components/offer-card";
 import { btnPrimary, btnSecondary, card, container, inputClass, labelClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
-import { getCities, getPromotions, getSpecialties } from "@/lib/api/server";
+import { getCities, getHomePromotions, getSpecialties } from "@/lib/api/server";
 import { clinicConfig, dialablePhone } from "@/lib/clinic-config";
 import { formatPlain } from "@/lib/datetime";
 import { getFeatures } from "@/lib/features";
@@ -42,7 +42,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const [specialties, cities, offers] = await Promise.all([
     catalog ? orFallback(getSpecialties(locale), []) : Promise.resolve([]),
     catalog && features.multiBranch ? orFallback(getCities(locale), []) : Promise.resolve([]),
-    catalog && features.promotions ? orFallback(getPromotions(locale), []) : Promise.resolve([]),
+    catalog && features.promotions ? orFallback(getHomePromotions(locale), []) : Promise.resolve([]),
   ]);
   const offersT = await getTranslations({ locale, namespace: "Offers" });
   const gate = await getTranslations({ locale, namespace: "Gate" });
