@@ -22,7 +22,7 @@ export function mix(from: string, to: string, amount: number): string {
 
 const BLACK = "#000000";
 const WHITE = "#ffffff";
-const NIGHT = "#0d0f24";
+const NIGHT = "#0b1220";
 
 function luminance(hex: string): number {
   const [r, g, b] = parseHex(hex).map((c) => {
@@ -30,6 +30,13 @@ function luminance(hex: string): number {
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio between two colours (1 to 21). 4.5 is AA for body text, 3 for large text and UI edges. */
+export function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
 /** White or near-black, whichever reads better on `background`. */
