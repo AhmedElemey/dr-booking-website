@@ -115,6 +115,9 @@ export function BookingFlow({
   const [serviceId, setServiceId] = useState("");
   const [note, setNote] = useState("");
   const [fullName, setFullName] = useState("");
+  // The server refused a booking because the account has no name, even though this screen had one: the
+  // next attempt must write the name to the account even when it matches what the screen already shows.
+  const [nameRefused, setNameRefused] = useState(false);
   const [appointment, setAppointment] = useState<Appointment | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -223,8 +226,9 @@ export function BookingFlow({
     setBusy(true);
     setError(null);
     try {
-      if (name !== (user.fullName ?? "")) {
+      if (name !== (user.fullName ?? "") || nameRefused) {
         setUser(await api.updateMe({ fullName: name }));
+        setNameRefused(false);
       }
       // Feature-only fields are sent only while their feature is on.
       const input: BookingInput = {
@@ -258,6 +262,7 @@ export function BookingFlow({
         // The account on the server has no name, so no retry can help: say it and put the patient on the
         // field that fixes it, without leaving the step.
         setError(t("nameRequiredByServer"));
+        setNameRefused(true);
         document.getElementById("b-name")?.focus();
         return;
       }

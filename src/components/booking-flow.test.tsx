@@ -221,12 +221,19 @@ describe("BookingFlow", () => {
     expect(screen.queryByText(/300/)).toBeNull();
   });
 
-  it("explains a refusal for a missing name and keeps the step", async () => {
-    stubApi({
+  it("explains a refusal for a missing name and writes the name to the account on the retry", async () => {
+    let bookings = 0;
+    const calls = stubApi({
       "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
       "GET /api/me": () => Response.json(patient),
-      // The server has no name for the account even though the form does.
-      "POST /api/appointments": () => problem("PATIENT_NAME_REQUIRED", 400),
+      "PUT /api/me": () => Response.json(patient),
+      // The server has no name for the account even though the form does, so the first attempt is refused.
+      "POST /api/appointments": () => {
+        bookings++;
+        return bookings === 1
+          ? problem("PATIENT_NAME_REQUIRED", 400)
+          : Response.json(appointment, { status: 201 });
+      },
     });
     renderWithIntl(<BookingFlow doctor={doctor} />);
 
@@ -238,6 +245,14 @@ describe("BookingFlow", () => {
     );
     // The patient stays on the step whose name field fixes it.
     expect(screen.getByRole("button", { name: "Confirm booking" })).toBeTruthy();
+
+    // The name is unchanged, so without the refusal's flag no write would go out and the retry would fail again.
+    fireEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
+
+    expect(await screen.findByText("Your appointment is confirmed")).toBeTruthy();
+    const keys = calls.map((c) => c.key);
+    expect(keys.filter((k) => k === "PUT /api/me")).toHaveLength(1);
+    expect(keys.lastIndexOf("PUT /api/me")).toBeLessThan(keys.lastIndexOf("POST /api/appointments"));
   });
 
   it("tells the patient a Pending booking was received and awaits clinic confirmation", async () => {
