@@ -3,36 +3,36 @@
 :root {
   /* --primary, --primary-hover, --primary-foreground, --accent and --accent-soft come from
      clinic.config.json (see src/lib/colors.ts), injected by the locale layout. */
-  --background: #f8f8fc;
-  --foreground: #161a33;
+  --background: #f8fafc;
+  --foreground: #111827;
   --surface: #ffffff;
-  --surface-muted: #eef0f8;
-  --muted: #5b6080;
-  --border: #dfe2f0;
+  --surface-muted: #f1f5f9;
+  --muted: #64748b;
+  --border: #e2e8f0;
   --danger: #b4233a;
   --danger-soft: #fde8ec;
   --success: #17794b;
   --success-soft: #def5e8;
   --star: #d99a00;
-  --night: #121437;
-  --night-foreground: #f3f2ff;
+  --night: #0f172a;
+  --night-foreground: #f1f5f9;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0d0f24;
-    --foreground: #eceefb;
-    --surface: #161936;
-    --surface-muted: #1e2243;
-    --muted: #a0a6cc;
-    --border: #2b3060;
+    --background: #0b1220;
+    --foreground: #e2e8f0;
+    --surface: #131c2b;
+    --surface-muted: #1b2436;
+    --muted: #94a3b8;
+    --border: #243049;
     --danger: #ff8da1;
     --danger-soft: #3a1626;
     --success: #6fe0a5;
     --success-soft: #11382a;
     --star: #ffcf4d;
-    --night: #080a1f;
-    --night-foreground: #f3f2ff;
+    --night: #020617;
+    --night-foreground: #f1f5f9;
   }
 }
 
