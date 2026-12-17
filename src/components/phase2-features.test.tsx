@@ -49,22 +49,26 @@ const doctor: DoctorSummary = {
 };
 
 describe("doctor cards", () => {
-  it("hide stars, the video badge and insurers while their features are off", () => {
-    renderWithIntl(<DoctorCard doctor={doctor} features={allOff()} />);
-    expect(screen.queryByLabelText(/Rated/)).toBeNull();
-    expect(screen.queryByText("Video visit")).toBeNull();
-    expect(screen.queryByText(/Accepts/)).toBeNull();
-  });
-
-  it("show them when on", () => {
-    renderWithIntl(<DoctorCard doctor={doctor} features={allOn()} />);
+  // The list mixes doctors from different clinics, so the card reads the doctor's own answer: the API
+  // leaves these fields out when the clinic has the switch off, which is what the card follows.
+  it("shows the stars, the video badge and the insurers the API returned", () => {
+    renderWithIntl(<DoctorCard doctor={doctor} />);
     expect(screen.getByLabelText("Rated 4.5 out of 5 by 12 patients")).toBeTruthy();
     expect(screen.getByText("Video visit")).toBeTruthy();
     expect(screen.getByText("Accepts: Nile Medical Insurance")).toBeTruthy();
   });
 
-  it("shows nothing for a doctor without reviews even when the feature is on", () => {
-    renderWithIntl(<DoctorCard doctor={{ ...doctor, rating: null }} features={allOn()} />);
+  it("shows nothing the API left out for a clinic with the switches off", () => {
+    renderWithIntl(
+      <DoctorCard doctor={{ ...doctor, rating: null, offersVideo: false, insuranceProviders: [] }} />,
+    );
+    expect(screen.queryByLabelText(/Rated/)).toBeNull();
+    expect(screen.queryByText("Video visit")).toBeNull();
+    expect(screen.queryByText(/Accepts/)).toBeNull();
+  });
+
+  it("shows nothing for a doctor without reviews", () => {
+    renderWithIntl(<DoctorCard doctor={{ ...doctor, rating: null }} />);
     expect(screen.queryByLabelText(/Rated/)).toBeNull();
   });
 });
@@ -152,14 +156,33 @@ const listRoutes = () => ({
 });
 
 describe("my appointments with phase-2 features", () => {
-  it("shows none of the extras while every feature is off", async () => {
-    stubApi(listRoutes());
+  // Every appointment belongs to a clinic, so the extras follow the appointment's own answer: the API
+  // leaves mode, insurance, review and canReview out when that clinic has the switch off.
+  it("shows none of the extras the API did not return", async () => {
+    stubApi({
+      ...listRoutes(),
+      "GET /api/appointments": (url: string) =>
+        Response.json(
+          page(
+            url.includes("scope=upcoming")
+              ? [{ ...appointment, mode: "InPerson", insurance: null }]
+              : [{ ...completed, canReview: false, review: null }],
+          ),
+        ),
+    });
     renderWithIntl(<AppointmentsView features={allOff()} />);
     await screen.findByRole("button", { name: "Reschedule" });
     for (const text of [/Pay online/, /Join video/, /Video visit/, /For Yassin/, /Nile Medical/]) {
       expect(screen.queryByText(text)).toBeNull();
     }
     expect(screen.queryByRole("button", { name: /Pay online|Join video/ })).toBeNull();
+  });
+
+  it("shows the video visit and the insurance the clinic returned, with the platform switches off", async () => {
+    stubApi(listRoutes());
+    renderWithIntl(<AppointmentsView features={allOff()} />);
+    expect(await screen.findByText("Video visit")).toBeTruthy();
+    expect(screen.getByText("Nile Medical Insurance: approved")).toBeTruthy();
   });
 
   it("shows price, discount, total, payment status, family member, video and insurance when on", async () => {
@@ -222,9 +245,24 @@ describe("my appointments with phase-2 features", () => {
     expect(JSON.parse(post.init.body as string)).toEqual({ rating: 4, comment: "Gentle and quick" });
   });
 
-  it("hides 'Rate your visit' when the reviews feature is off, and shows the patient's own rating", async () => {
+  it("offers 'Rate your visit' on what the clinic allows, not on the platform switch", async () => {
     stubApi(listRoutes());
-    renderWithIntl(<AppointmentsView features={{ ...allOn(), reviews: false }} />);
+    // The platform has reviews off, but this appointment came back with canReview: the clinic allows it.
+    renderWithIntl(<AppointmentsView features={allOff()} />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Past" }));
+    await screen.findByText("Completed");
+    expect(screen.getByRole("button", { name: "Rate your visit" })).toBeTruthy();
+  });
+
+  it("hides 'Rate your visit' when the API says it cannot be reviewed", async () => {
+    stubApi({
+      ...listRoutes(),
+      "GET /api/appointments": (url: string) =>
+        Response.json(
+          page(url.includes("scope=upcoming") ? [appointment] : [{ ...completed, canReview: false }]),
+        ),
+    });
+    renderWithIntl(<AppointmentsView features={allOn()} />);
     fireEvent.click(await screen.findByRole("tab", { name: "Past" }));
     await screen.findByText("Completed");
     expect(screen.queryByRole("button", { name: "Rate your visit" })).toBeNull();

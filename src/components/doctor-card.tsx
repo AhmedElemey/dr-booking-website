@@ -4,7 +4,6 @@ import { Link } from "@/i18n/navigation";
 import { cityLabel } from "@/lib/cities";
 import { formatEgp, formatPlain } from "@/lib/datetime";
 import type { DoctorSummary } from "@/lib/api/types";
-import type { Features } from "@/lib/features";
 
 import { RatingBadge } from "./stars";
 import { btnPrimary, btnSecondary, card } from "./ui";
@@ -50,14 +49,7 @@ export function DoctorAvatar({
   );
 }
 
-export function DoctorCard({
-  doctor,
-  features = {},
-}: {
-  doctor: DoctorSummary;
-  /** Ratings, the video badge and accepted insurers show only while their switch is on. */
-  features?: Partial<Features>;
-}) {
+export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
   const t = useTranslations("Doctors");
   const locale = useLocale();
 
@@ -75,7 +67,7 @@ export function DoctorCard({
           </Link>
         </h3>
         <p className="text-sm font-medium text-accent">{doctor.specialty.name}</p>
-        {features.reviews && doctor.rating ? <RatingBadge rating={doctor.rating} /> : null}
+        {doctor.rating ? <RatingBadge rating={doctor.rating} /> : null}
         <p className="text-sm text-muted">
           <Link href={`/clinics/${doctor.clinic.slug}`} className="font-medium hover:underline">
             {doctor.clinic.name}
@@ -93,11 +85,10 @@ export function DoctorCard({
             <span>{t("fee", { fee: formatEgp(doctor.consultationFeeEgp, locale) })}</span>
           ) : null}
         </p>
-        {(features.videoConsultation && doctor.offersVideo) ||
-        (features.insurance && (doctor.insuranceProviders?.length ?? 0) > 0) ? (
+        {doctor.offersVideo || (doctor.insuranceProviders?.length ?? 0) > 0 ? (
           <p className="flex flex-wrap items-center gap-2 pt-1">
-            {features.videoConsultation && doctor.offersVideo ? <VideoBadge /> : null}
-            {features.insurance && doctor.insuranceProviders?.length ? (
+            {doctor.offersVideo ? <VideoBadge /> : null}
+            {doctor.insuranceProviders?.length ? (
               <span className="text-xs text-muted">
                 {t("insuranceAccepted", { providers: doctor.insuranceProviders.map((p) => p.name).join("، ") })}
               </span>

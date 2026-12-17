@@ -332,7 +332,7 @@ export function AppointmentCard({
             {appointment.clinic.name} — {appointment.clinic.address}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            {features.videoConsultation && appointment.mode === "Video" ? <VideoBadge /> : null}
+            {appointment.mode === "Video" ? <VideoBadge /> : null}
             {features.familyAccounts && appointment.familyMember ? (
               <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-bold">
                 {t("forMember", {
@@ -341,7 +341,7 @@ export function AppointmentCard({
                 })}
               </span>
             ) : null}
-            {features.insurance && appointment.insurance ? (
+            {appointment.insurance ? (
               <span
                 className={`rounded-full px-3 py-1 text-xs font-bold ${INSURANCE_STYLE[appointment.insurance.status]}`}
               >
@@ -374,7 +374,7 @@ export function AppointmentCard({
             <dd className="font-medium">{appointment.service.name}</dd>
           </div>
         ) : null}
-        {features.insurance && appointment.insurance ? (
+        {appointment.insurance ? (
           <div>
             <dt className="text-muted">{t("insurance")}</dt>
             <dd className="font-medium">
@@ -408,7 +408,7 @@ export function AppointmentCard({
         <PaymentSummary appointment={appointment} showStatus={Boolean(features.onlinePayments)} />
       ) : null}
 
-      {features.reviews && appointment.review ? <YourRating review={appointment.review} /> : null}
+      {appointment.review ? <YourRating review={appointment.review} /> : null}
 
       {error ? (
         <p role="alert" className={alertError}>
@@ -421,8 +421,8 @@ export function AppointmentCard({
           {features.onlinePayments && canPayOnline(appointment) ? (
             <PayButton appointmentId={appointment.id} pending={appointment.paymentStatus === "Pending"} />
           ) : null}
-          {features.videoConsultation ? <VideoJoin appointment={appointment} /> : null}
-          {features.reviews && appointment.canReview ? (
+          {appointment.mode === "Video" ? <VideoJoin appointment={appointment} /> : null}
+          {appointment.canReview ? (
             <ReviewForm appointmentId={appointment.id} onDone={onChanged} />
           ) : null}
           <Link href={`/appointments/${appointment.id}`} className={btnSecondary}>
