@@ -21,7 +21,7 @@ import {
   todayInZone,
 } from "@/lib/datetime";
 import { catalogAccess, redirectToLogin } from "@/lib/gates";
-import { getClinicFeatures } from "@/lib/features";
+import { getClinicFeatures, pricesVisible } from "@/lib/features";
 import { formatEgyptPhone } from "@/lib/phone";
 
 import { LtrNumber } from "@/components/ltr-number";
@@ -89,6 +89,9 @@ export default async function DoctorProfilePage({
   // The doctor page answers for its own clinic: a clinic override is not visible in the deployment-wide switches.
   const features = await getClinicFeatures(doctorData.clinic.id);
   const { multiBranch } = features;
+  // Prices the clinic shows at all. A price the API leaves out while this is true belongs to a doctor who hides his
+  // own prices, and the page says «السعر عند العيادة» instead of leaving the line empty (item 15).
+  const showPriceAtClinic = pricesVisible(features);
   // The API already omits phase-2 fields for a switched-off feature; this keeps the page honest if it does not.
   const doctor = {
     ...doctorData,
@@ -180,7 +183,9 @@ export default async function DoctorProfilePage({
                       {common("minutes", { count: formatPlain(service.durationMinutes, locale) })}
                       {service.priceEgp != null
                         ? ` — ${formatEgp(service.priceEgp, locale)}`
-                        : ""}
+                        : showPriceAtClinic
+                          ? ` — ${doctors("priceAtClinic")}`
+                          : ""}
                     </span>
                   </li>
                 ))}
@@ -267,6 +272,11 @@ export default async function DoctorProfilePage({
                 <div>
                   <p className="text-muted">{t("fee")}</p>
                   <p className="font-bold">{formatEgp(doctor.consultationFeeEgp, locale)}</p>
+                </div>
+              ) : showPriceAtClinic ? (
+                <div>
+                  <p className="text-muted">{t("fee")}</p>
+                  <p className="font-bold">{doctors("priceAtClinic")}</p>
                 </div>
               ) : null}
             </div>

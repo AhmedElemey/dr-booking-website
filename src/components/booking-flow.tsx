@@ -298,7 +298,9 @@ export function BookingFlow({
   const basePrice = service?.priceEgp ?? doctor.consultationFeeEgp ?? null;
   const discount = coupon.status === "valid" ? coupon.check.discountEgp : 0;
   const total = basePrice == null ? null : Math.max(0, basePrice - discount);
-  const showPrice = basePrice != null && pricesVisible(features);
+  // The clinic shows prices; a doctor who hides his own leaves basePrice null, and the summary says where the price is.
+  const pricesOn = pricesVisible(features);
+  const showPrice = basePrice != null && pricesOn;
 
   return (
     <div className="space-y-8" ref={stepArea}>
@@ -557,6 +559,9 @@ export function BookingFlow({
                 appointment={{ priceEgp: basePrice, discountEgp: discount, totalEgp: total }}
                 showStatus={false}
               />
+            ) : null}
+            {pricesOn && basePrice == null ? (
+              <p className="text-sm text-muted">{t("priceAtClinic")}</p>
             ) : null}
             <p className="rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent">
               {features.onlinePayments ? t("payAtClinicOrOnline") : t("payAtClinic")}
