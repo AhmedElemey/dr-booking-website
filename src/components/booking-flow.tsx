@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { clinicConfig } from "@/lib/clinic-config";
@@ -106,6 +106,9 @@ export function BookingFlow({
   const errorMessage = useErrorMessage();
 
   const [step, setStep] = useState<Step>("slot");
+  // The step's own block, so a step change can put the patient at its first field instead of leaving them at the
+  // bottom of the previous one (QA item 12).
+  const stepArea = useRef<HTMLDivElement | null>(null);
   const [picked, setPicked] = useState<PickedSlot | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [serviceId, setServiceId] = useState("");
@@ -274,6 +277,22 @@ export function BookingFlow({
     URL.revokeObjectURL(url);
   }
 
+  // A new step starts at its first field. The header is sticky, so the field is centred rather than pinned to the
+  // top edge, and a patient who prefers less motion gets an instant jump.
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    const area = stepArea.current;
+    if (!area) return;
+    const field = area.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea");
+    const target = field ?? area;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    target.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: field ? "center" : "start" });
+  }, [step]);
+
   const currentIndex = STEPS.indexOf(step);
   const service = doctor.services.find((s) => s.id === serviceId);
   const basePrice = service?.priceEgp ?? doctor.consultationFeeEgp ?? null;
@@ -282,7 +301,7 @@ export function BookingFlow({
   const showPrice = basePrice != null && pricesVisible(features);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8" ref={stepArea}>
       <ol aria-label={t("progress")} className="flex flex-wrap gap-2">
         {STEPS.map((s, index) => (
           <li
