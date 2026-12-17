@@ -292,7 +292,8 @@
     "detailMissing": "لم نجد هذا الموعد.",
     "backToList": "العودة إلى مواعيدي",
     "detailTitle": "تفاصيل الموعد",
-    "detailMetaTitle": "تفاصيل الموعد"
+    "detailMetaTitle": "تفاصيل الموعد",
+    "priceAtClinic": "السعر عند العيادة"
   },
   "About": {
     "metaTitle": "من نحن",
