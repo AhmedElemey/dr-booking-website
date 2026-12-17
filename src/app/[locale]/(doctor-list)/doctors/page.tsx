@@ -290,7 +290,7 @@ export default async function DoctorsPage({
             </div>
           ) : (
             results.items.map((doctor) => (
-              <DoctorCard key={doctor.id} doctor={doctor} features={features} />
+              <DoctorCard key={doctor.id} doctor={doctor} />
             ))
           )}
 

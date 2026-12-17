@@ -536,7 +536,8 @@
     "joined": "أنت الآن في قائمة الانتظار ليوم {date}.",
     "joinedHint": "سنخبرك فور توفر موعد.",
     "viewList": "عرض قائمة انتظاري",
-    "signIn": "تسجيل الدخول"
+    "signIn": "تسجيل الدخول",
+    "unavailable": "هذه الخدمة غير متاحة حاليًا."
   },
   "Payment": {
     "payOnline": "ادفع إلكترونيًا",
@@ -629,7 +630,8 @@
       "Prescription": "وصفة طبية",
       "Attachment": "مرفق"
     },
-    "openAttachment": "فتح المرفق"
+    "openAttachment": "فتح المرفق",
+    "unavailable": "هذه الخدمة غير متاحة حاليًا."
   },
   "Settings": {
     "metaTitle": "إعدادات الحساب",

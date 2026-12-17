@@ -21,7 +21,7 @@ import {
   todayInZone,
 } from "@/lib/datetime";
 import { catalogAccess, redirectToLogin } from "@/lib/gates";
-import { getFeatures } from "@/lib/features";
+import { getClinicFeatures } from "@/lib/features";
 import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
 import { orFallback } from "@/lib/safe";
 import { buildDoctorJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
@@ -83,10 +83,10 @@ export default async function DoctorProfilePage({
   const access = await catalogAccess();
   if (access === "unavailable") return <BookingUnavailable />;
   if (access === "login") redirectToLogin(locale);
-  const features = await getFeatures();
-  const { multiBranch } = features;
-
   const doctorData = await loadDoctor(locale, slug);
+  // The doctor page answers for its own clinic: a clinic override is not visible in the deployment-wide switches.
+  const features = await getClinicFeatures(doctorData.clinic.id);
+  const { multiBranch } = features;
   // The API already omits phase-2 fields for a switched-off feature; this keeps the page honest if it does not.
   const doctor = {
     ...doctorData,

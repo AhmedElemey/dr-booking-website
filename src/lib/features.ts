@@ -77,3 +77,42 @@ export function activeLocales(features: Pick<Features, "englishLanguage">) {
 export function isFeatureDisabled(error: unknown): boolean {
   return error instanceof ApiError && error.code === "FEATURE_DISABLED";
 }
+
+/**
+ * The switches in force for one clinic, from `GET /api/v1/features?clinicId=…`
+ * (cached 60 s per clinic). A clinic-tied screen — a doctor page, a booking, a
+ * clinic page — asks for the clinic it is showing, because a clinic override
+ * cannot be read from the deployment-wide answer. Never throws: a failure falls
+ * back to the last good copy for that clinic, then to the deployment-wide one.
+ */
+const clinicCache = new Map<string, { at: number; value: Features }>();
+
+/** Test hook: forget the per-clinic copies. */
+export function resetClinicFeaturesCache() {
+  clinicCache.clear();
+}
+
+export async function getClinicFeatures(
+  clinicId: string | undefined,
+  now: number = Date.now(),
+): Promise<Features> {
+  if (!clinicId) return getFeatures(now);
+  const hit = clinicCache.get(clinicId);
+  if (hit && now - hit.at < FEATURES_REVALIDATE_SECONDS * 1000) return hit.value;
+  const fallback = hit?.value ?? (await getFeatures(now));
+  try {
+    const res = await backendFetch(`/features?clinicId=${encodeURIComponent(clinicId)}`, {
+      headers: { Accept: "application/json" },
+      next: { revalidate: FEATURES_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`features: ${res.status}`);
+    const value = normalizeFeatures(await res.json(), fallback);
+    clinicCache.set(clinicId, { at: now, value });
+    return value;
+  } catch {
+    const value = fallback;
+    clinicCache.set(clinicId, { at: now - (FEATURES_REVALIDATE_SECONDS - RETRY_AFTER_FAILURE_SECONDS) * 1000, value });
+    return value;
+  }
+}
