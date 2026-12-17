@@ -603,7 +603,8 @@
     "bookNow": "احجز الآن",
     "platformOffer": "عرض المنصة",
     "allClinics": "صالح في كل العيادات",
-    "selectedClinics": "عيادات مختارة: {count}"
+    "selectedClinics": "عيادات مختارة: {count}",
+    "atClinic": "في {clinic} فقط"
   },
   "AccountNav": {
     "label": "الحساب",

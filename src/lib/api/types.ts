@@ -237,6 +237,13 @@ export type Promotion = {
   validTo: string;
   doctorId?: string | null;
   serviceId?: string | null;
+  /**
+   * The clinic the code was made for. A clinic's own offer is only valid there, so the card names that clinic and
+   * takes the patient to it; a platform campaign has none and names the platform instead.
+   */
+  clinicId?: string | null;
+  clinicName?: string | null;
+  clinicSlug?: string | null;
   /** The offer's banner on the home screen, set in the console. Null keeps the plain card. */
   imageUrl?: string | null;
   /**

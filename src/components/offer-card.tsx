@@ -38,6 +38,12 @@ export function OfferCard({ offer }: { offer: Promotion }) {
       ? t("percentOff", { value: formatNumber(offer.value, locale) })
       : t("fixedOff", { value: formatEgp(offer.value, locale) });
 
+  // A code belongs to one clinic, so a clinic's own offer names that clinic and its button opens that clinic's
+  // doctors. A platform campaign reaches several clinics and keeps the doctors search (the app does the same).
+  const clinicName = !offer.platformOffer ? offer.clinicName?.trim() : undefined;
+  const clinicSlug = !offer.platformOffer ? offer.clinicSlug?.trim() : undefined;
+  const bookHref = clinicSlug ? `/clinics/${clinicSlug}` : "/doctors";
+
   // The console's banner, when the offer has one, across the top of the card at the 16:9 shape the console asks for.
   // Without one the card is exactly the plain card it has always been.
   return (
@@ -69,6 +75,8 @@ export function OfferCard({ offer }: { offer: Promotion }) {
               ? t("allClinics")
               : t("selectedClinics", { count: formatNumber(offer.clinicCount ?? 0, locale) })}
           </p>
+        ) : clinicName ? (
+          <p className="text-xs font-semibold text-muted">{t("atClinic", { clinic: clinicName })}</p>
         ) : null}
         {offer.description ? <p className="text-sm text-muted">{offer.description}</p> : null}
         <p className="text-xs text-muted">{t("validUntil", { date: formatValidTo(offer.validTo, locale) })}</p>
@@ -82,7 +90,7 @@ export function OfferCard({ offer }: { offer: Promotion }) {
           <button type="button" className={btnSecondary} onClick={() => void copy()}>
             {copied ? t("copied") : t("copy")}
           </button>
-          <Link href="/doctors" className="text-sm font-semibold text-primary hover:underline">
+          <Link href={bookHref} className="text-sm font-semibold text-primary hover:underline">
             {t("bookNow")}
           </Link>
         </div>

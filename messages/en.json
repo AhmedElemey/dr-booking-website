@@ -603,7 +603,8 @@
     "bookNow": "Book now",
     "platformOffer": "Platform offer",
     "allClinics": "Valid at every clinic",
-    "selectedClinics": "Selected clinics: {count}"
+    "selectedClinics": "Selected clinics: {count}",
+    "atClinic": "Only at {clinic}"
   },
   "AccountNav": {
     "label": "Account",

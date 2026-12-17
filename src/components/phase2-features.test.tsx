@@ -759,6 +759,46 @@ describe("OfferCard", () => {
     expect(screen.queryByText("Platform offer")).toBeNull();
     expect(screen.queryByText(/Valid at every clinic|Selected clinics/)).toBeNull();
   });
+
+  it("names the clinic a clinic's own offer belongs to and opens that clinic's doctors", () => {
+    renderWithIntl(
+      <OfferCard
+        offer={{
+          code: "SMILE100",
+          title: "100 EGP off",
+          discountType: "Fixed",
+          value: 100,
+          validTo: "2027-01-15",
+          clinicId: "c1",
+          clinicName: "Smile Care Clinic",
+          clinicSlug: "smile-care",
+        }}
+      />,
+    );
+    // The code only works in its own clinic, so the card says which one and the button goes there.
+    expect(screen.getByText("Only at Smile Care Clinic")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Book now" }).getAttribute("href")).toContain("/clinics/smile-care");
+    expect(screen.queryByText("Platform offer")).toBeNull();
+  });
+
+  it("names the clinic in Arabic the way the app does", () => {
+    renderWithIntl(
+      <OfferCard
+        offer={{
+          code: "SMILE100",
+          title: "عرض",
+          discountType: "Fixed",
+          value: 100,
+          validTo: "2027-01-15",
+          clinicId: "c1",
+          clinicName: "عيادة سمايل كير",
+          clinicSlug: "smile-care",
+        }}
+      />,
+      "ar",
+    );
+    expect(screen.getByText("في عيادة سمايل كير فقط")).toBeTruthy();
+  });
 });
 
 describe("ReviewsList", () => {
