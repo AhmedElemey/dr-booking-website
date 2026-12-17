@@ -24,7 +24,7 @@ export function SiteHeader({ features }: { features: Pick<Features, "website" | 
           aria-label={t("home")}
           className="flex items-center gap-2 text-lg font-bold"
         >
-          <BrandLockup className="h-7 w-auto sm:h-8" alt="" />
+          <BrandLockup className="h-8 w-auto" alt="" compactMark />
         </Link>
 
         <nav
