@@ -143,7 +143,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             {t("allDoctors")}
           </Link>
         </div>
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
           {specialties.map((specialty) => (
             <li key={specialty.id}>
               <Link
@@ -156,7 +156,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                 >
                   <SpecialtyIcon id={specialty.id} />
                 </span>
-                <span className="min-w-0 [overflow-wrap:anywhere]">{specialty.name}</span>
+                <span className="min-w-0 [overflow-wrap:break-word]">{specialty.name}</span>
               </Link>
             </li>
           ))}
