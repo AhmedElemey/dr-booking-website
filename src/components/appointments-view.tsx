@@ -206,7 +206,7 @@ export function AppointmentsView({
           </p>
           {tab === "upcoming" ? <p className="text-muted">{t("noUpcomingHint")}</p> : null}
           <Link href="/doctors" className={btnPrimary}>
-            {t("findDentist")}
+            {t("findDoctor")}
           </Link>
         </div>
       ) : (

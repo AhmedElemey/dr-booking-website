@@ -1,6 +1,6 @@
 # dr-booking-website
 
-Public website for Dr booking, a dentist reservation platform. Next.js 16 (App Router), TypeScript, Tailwind CSS and `next-intl` with `/ar` (default, RTL) and `/en` routes. The product spec lives in [dr-booking-backend/docs/SPEC.md](https://github.com/AhmedElemey/dr-booking-backend/blob/main/docs/SPEC.md).
+Public website for Dr booking, a doctor booking platform. Next.js 16 (App Router), TypeScript, Tailwind CSS and `next-intl` with `/ar` (default, RTL) and `/en` routes. The product spec lives in [dr-booking-backend/docs/SPEC.md](https://github.com/AhmedElemey/dr-booking-backend/blob/main/docs/SPEC.md).
 
 ## Develop
 
