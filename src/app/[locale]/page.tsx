@@ -5,6 +5,7 @@ import { AppBlock } from "@/components/app-block";
 import { CityField } from "@/components/city-field";
 import { MoonMark } from "@/components/logo";
 import { SpecialtyIcon } from "@/components/specialty-icon";
+import { ltrTag } from "@/components/ltr-number";
 import { OfferCard } from "@/components/offer-card";
 import { btnPrimary, btnSecondary, card, container, inputClass, labelClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
@@ -13,7 +14,7 @@ import { clinicConfig, dialablePhone } from "@/lib/clinic-config";
 import { formatPlain } from "@/lib/datetime";
 import { getFeatures } from "@/lib/features";
 import { storeLinks } from "@/lib/store-links";
-import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
+import { formatEgyptPhone } from "@/lib/phone";
 import { orFallback } from "@/lib/safe";
 import { buildOrganizationJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 
@@ -48,8 +49,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const offersT = await getTranslations({ locale, namespace: "Offers" });
   const gate = await getTranslations({ locale, namespace: "Gate" });
   const phone = clinicConfig.supportPhone;
-  // Shown formatted and isolated; every tel: link keeps the raw number.
-  const shownPhone = isolateLtr(formatEgyptPhone(phone));
+  // Shown formatted inside <bdi>, so the number stays left-to-right in the Arabic sentence.
+  const shownPhone = formatEgyptPhone(phone);
 
   const steps = [1, 2, 3] as const;
   const benefits = [1, 2, 3] as const;
@@ -112,9 +113,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </form>
             ) : (
             <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface p-4 text-foreground shadow-xl">
-              <p className="flex-1 text-lg font-semibold">{gate("text", { phone: shownPhone })}</p>
+              <p className="flex-1 text-lg font-semibold">{gate.rich("text", { phone: shownPhone, bdi: ltrTag })}</p>
               <a href={`tel:${dialablePhone(phone)}`} dir="ltr" className={btnPrimary}>
-                {gate("call", { phone: shownPhone })}
+                {gate.rich("call", { phone: shownPhone, bdi: ltrTag })}
               </a>
             </div>
             )}

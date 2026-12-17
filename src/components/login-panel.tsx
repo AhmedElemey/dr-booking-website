@@ -7,6 +7,8 @@ import type { OtpVerifyResult } from "@/lib/api/types";
 import { formatPlain } from "@/lib/datetime";
 import { formatEgyptPhone, isolateLtr, normalizeEgyptPhone, toAsciiDigits } from "@/lib/phone";
 
+import { ltrTag } from "./ltr-number";
+
 import { alertError, btnGhost, btnPrimary, inputClass, labelClass } from "./ui";
 import { Toast } from "./toast";
 import { useApiClient, useErrorMessage } from "./use-api";
@@ -124,7 +126,7 @@ export function LoginPanel({
     <>
       <form onSubmit={onCodeSubmit} className="space-y-4" noValidate>
         <p className="text-sm text-muted">
-          {t("codeSentTo", { phone: isolateLtr(phone ? formatEgyptPhone(phone) : "") })}
+          {t.rich("codeSentTo", { phone: phone ? formatEgyptPhone(phone) : "", bdi: ltrTag })}
         </p>
         <div>
           <label htmlFor="login-code" className={labelClass}>

@@ -171,7 +171,7 @@
     "fullNameRequired": "Please enter your full name.",
     "fullNameTooLong": "That name is too long. Keep it within 200 characters.",
     "payAtClinic": "Pay at the clinic. Nothing is charged online.",
-    "signedInAs": "Signed in as {phone}",
+    "signedInAs": "Signed in as <bdi>{phone}</bdi>",
     "changeSlot": "Change time",
     "confirm": "Confirm booking",
     "confirming": "Confirming…",
@@ -220,7 +220,7 @@
     "sendCode": "Send code",
     "sending": "Sending…",
     "codeLabel": "Verification code",
-    "codeSentTo": "We sent a 6-digit code to {phone}.",
+    "codeSentTo": "We sent a 6-digit code to <bdi>{phone}</bdi>.",
     "codeInvalid": "Enter the 6-digit code.",
     "verify": "Verify and continue",
     "verifying": "Verifying…",
@@ -277,7 +277,7 @@
     "rebook": "Book again",
     "clinicAccount": "This is a clinic account. Please use the {brand} dashboard to manage appointments.",
     "pastNote": "This visit has already taken place.",
-    "selfServiceOff": "Cancelling and rescheduling online is not available. To change this visit, please call the clinic on {phone}.",
+    "selfServiceOff": "Cancelling and rescheduling online is not available. To change this visit, please call the clinic on <bdi>{phone}</bdi>.",
     "forMember": "For {name} ({relation})",
     "insuranceBadge": "{provider}: {status}",
     "insuranceStatus": {
@@ -443,8 +443,8 @@
   "Gate": {
     "metaTitle": "Online booking unavailable",
     "title": "Online booking is not available",
-    "text": "Booking online is not available right now. Please call us on {phone} and we will be happy to help.",
-    "call": "Call {phone}",
+    "text": "Booking online is not available right now. Please call us on <bdi>{phone}</bdi> and we will be happy to help.",
+    "call": "Call <bdi>{phone}</bdi>",
     "home": "Back to home"
   },
   "Coupon": {
@@ -662,7 +662,7 @@
     "deleteTitle": "Delete your account?",
     "checking": "Checking…",
     "warnTitle": "This account cannot be deleted right now",
-    "warnBody": "You have a past visit with a note or a cancellation reason, and the site cannot delete an account in that case. Support does it for you: call us on {phone} or send us a message from the contact page.",
+    "warnBody": "You have a past visit with a note or a cancellation reason, and the site cannot delete an account in that case. Support does it for you: call us on <bdi>{phone}</bdi> or send us a message from the contact page.",
     "deleteBody": "We will cancel your upcoming visits that are confirmed or awaiting confirmation, and sign you out everywhere. Visits you already had stay with the clinic without your name or phone number. Some accounts need help from support before they can be deleted.",
     "deleteConfirm": "Yes, delete my account",
     "deleteCancel": "Keep my account",
@@ -671,7 +671,7 @@
     "deletedBody": "We cancelled the visits that were still confirmed or waiting for confirmation. Visits you already had stay with the clinic without your name or phone number.",
     "backHome": "Back to home",
     "supportTitle": "This account cannot be deleted right now",
-    "supportBody": "The site cannot delete this account because it has history with the clinic that support has to look at. Call us on {phone} or send us a message from the contact page, and we will delete it for you.",
+    "supportBody": "The site cannot delete this account because it has history with the clinic that support has to look at. Call us on <bdi>{phone}</bdi> or send us a message from the contact page, and we will delete it for you.",
     "callSupport": "Call support",
     "contact": "Contact us",
     "nameDigitsOnly": "A name can't be only numbers."

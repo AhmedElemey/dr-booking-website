@@ -19,7 +19,9 @@ import {
 } from "@/lib/datetime";
 import { buildIcs } from "@/lib/ics";
 import { MAX_NAME_LENGTH, nameIsOnlyDigits } from "@/lib/name";
-import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
+import { formatEgyptPhone } from "@/lib/phone";
+
+import { ltrTag } from "./ltr-number";
 
 import { CouponField, type CouponState } from "./coupon-field";
 import { FamilyPicker } from "./family-picker";
@@ -363,7 +365,7 @@ export function BookingFlow({
         <form onSubmit={confirm} className="grid gap-6 lg:grid-cols-[1fr_20rem]" noValidate>
           <div className={`${card} space-y-5`}>
             <p className="text-sm text-muted">
-              {t("signedInAs", { phone: isolateLtr(formatEgyptPhone(user.phone)) })}
+              {t.rich("signedInAs", { phone: formatEgyptPhone(user.phone), bdi: ltrTag })}
             </p>
 
             <div>

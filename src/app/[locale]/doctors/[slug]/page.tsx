@@ -22,7 +22,9 @@ import {
 } from "@/lib/datetime";
 import { catalogAccess, redirectToLogin } from "@/lib/gates";
 import { getClinicFeatures } from "@/lib/features";
-import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
+import { formatEgyptPhone } from "@/lib/phone";
+
+import { LtrNumber } from "@/components/ltr-number";
 import { orFallback } from "@/lib/safe";
 import { buildDoctorJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 
@@ -234,7 +236,7 @@ export default async function DoctorProfilePage({
               <dt className="font-medium text-muted">{t("phone")}</dt>
               <dd>
                 <a href={`tel:${clinic.phone}`} className="hover:underline">
-                  {isolateLtr(formatEgyptPhone(clinic.phone))}
+                  <LtrNumber>{formatEgyptPhone(clinic.phone)}</LtrNumber>
                 </a>
               </dd>
             </dl>
