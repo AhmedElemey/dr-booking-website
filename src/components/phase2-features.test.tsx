@@ -681,6 +681,35 @@ describe("OfferCard", () => {
     expect(screen.getByText(/خصم .*ج\.م/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "نسخ الكود" })).toBeTruthy();
   });
+
+  it("draws the console's banner across the top of the card", () => {
+    const { container } = renderWithIntl(
+      <OfferCard
+        offer={{
+          code: "WELCOME20",
+          title: "20% off your first visit",
+          discountType: "Percent",
+          value: 20,
+          validTo: "2027-01-15",
+          imageUrl: "https://storage.example/offers/banner.png",
+        }}
+      />,
+    );
+    const banner = container.querySelector("img");
+    expect(banner?.getAttribute("src")).toBe("https://storage.example/offers/banner.png");
+    // The console asks clinics for a 16:9 image, so the band is that shape whatever arrives.
+    expect(banner?.className).toContain("aspect-video");
+    expect(banner?.className).toContain("object-cover");
+    // The card's own content still follows the banner.
+    expect(screen.getByText("20% off your first visit")).toBeTruthy();
+  });
+
+  it("keeps the plain card when the offer has no banner", () => {
+    const { container } = renderWithIntl(
+      <OfferCard offer={{ code: "SMILE100", title: "عرض", discountType: "Fixed", value: 100, validTo: "2027-01-15" }} />,
+    );
+    expect(container.querySelector("img")).toBeNull();
+  });
 });
 
 describe("ReviewsList", () => {
