@@ -4,7 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ContactEmailRow } from "@/components/contact-email-row";
 import { card, container } from "@/components/ui";
 import { clinicConfig, contactEmail, dialablePhone } from "@/lib/clinic-config";
-import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
+import { formatEgyptPhone } from "@/lib/phone";
+
+import { LtrNumber } from "@/components/ltr-number";
 import { pageMetadata } from "@/lib/seo";
 
 // Feature switches (and so the nav around this page) can change; keep it fresh.
@@ -38,7 +40,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
         <dt className="font-medium text-muted">{t("phone")}</dt>
         <dd>
           <a href={`tel:${dialablePhone()}`} className="font-semibold hover:underline">
-            {isolateLtr(formatEgyptPhone(clinicConfig.supportPhone))}
+            <LtrNumber>{formatEgyptPhone(clinicConfig.supportPhone)}</LtrNumber>
           </a>
         </dd>
         <dt className="font-medium text-muted">{t("hours")}</dt>

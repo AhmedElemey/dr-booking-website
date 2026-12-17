@@ -10,7 +10,9 @@ import type { User } from "@/lib/api/types";
 import { clinicConfig, dialablePhone } from "@/lib/clinic-config";
 import type { Features } from "@/lib/features";
 import { MAX_NAME_LENGTH, MIN_NAME_LENGTH, nameIsOnlyDigits } from "@/lib/name";
-import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
+import { formatEgyptPhone } from "@/lib/phone";
+
+import { LtrNumber, ltrTag } from "./ltr-number";
 
 import { AccountGate } from "./account-gate";
 import {
@@ -323,8 +325,8 @@ function Settings({
         </div>
         <div className="py-4">
           <p className="text-sm text-muted">{t("phoneLabel")}</p>
-          <p className="font-semibold" dir="ltr">
-            {isolateLtr(formatEgyptPhone(user.phone))}
+          <p className="font-semibold">
+            <LtrNumber>{formatEgyptPhone(user.phone)}</LtrNumber>
           </p>
           <p className="mt-1 text-sm text-muted">{t("phoneHint")}</p>
         </div>
@@ -379,7 +381,7 @@ function Settings({
           <div className="space-y-3 rounded-xl bg-surface-muted p-4">
             <h3 className="font-bold">{t("warnTitle")}</h3>
             <p className="text-sm text-muted">
-              {t("warnBody", { phone: isolateLtr(formatEgyptPhone(clinicConfig.supportPhone)) })}
+              {t.rich("warnBody", { phone: formatEgyptPhone(clinicConfig.supportPhone), bdi: ltrTag })}
             </p>
             <div className="flex flex-wrap gap-2">
               <a href={`tel:${dialablePhone()}`} className={btnPrimary}>
@@ -434,7 +436,7 @@ function Settings({
           <div className="space-y-3 rounded-xl bg-surface-muted p-4">
             <h3 className="font-bold">{t("supportTitle")}</h3>
             <p className="text-sm text-muted">
-              {t("supportBody", { phone: isolateLtr(formatEgyptPhone(clinicConfig.supportPhone)) })}
+              {t.rich("supportBody", { phone: formatEgyptPhone(clinicConfig.supportPhone), bdi: ltrTag })}
             </p>
             <div className="flex flex-wrap gap-2">
               <a href={`tel:${dialablePhone()}`} className={btnPrimary}>

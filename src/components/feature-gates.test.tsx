@@ -18,8 +18,17 @@ import { CityField } from "./city-field";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
-/** The support number as the page must show it: display form, wrapped in LTR isolates. */
-const shownSupport = `\u2066${formatEgyptPhone(clinicConfig.supportPhone)}\u2069`;
+/** The support number as the page must show it: the display form, inside <bdi dir="ltr"> so it stays left-to-right. */
+const shownSupport = formatEgyptPhone(clinicConfig.supportPhone);
+
+/** The same number where the surface can only carry a plain string (a toast), which keeps the Unicode isolates. */
+const isolatedSupport = `\u2066${shownSupport}\u2069`;
+
+/** The number the element shows, and the fact that it sits in a left-to-right <bdi>. */
+function shownNumber(element: Element | null) {
+  const bdi = element?.querySelector('bdi[dir="ltr"]');
+  return bdi?.textContent ?? null;
+}
 
 const features = defaultFeatures();
 
@@ -28,8 +37,8 @@ describe("website=false: booking unavailable page", () => {
     renderWithIntl(<BookingUnavailable />);
     expect(screen.getByRole("heading", { name: "Online booking is not available" })).toBeTruthy();
     const call = screen.getByRole("link", { name: /Call/ });
-    // Formatted for reading, and isolated so the "+" stays at the start of the run in Arabic.
-    expect(call.textContent).toContain(shownSupport);
+    // Formatted for reading, and inside <bdi dir="ltr"> so the "+" stays at the start of the run in Arabic.
+    expect(shownNumber(call)).toBe(shownSupport);
     expect(call.getAttribute("href")).toBe(`tel:${clinicConfig.supportPhone}`);
     expect(screen.getByRole("link", { name: "Back to home" })).toBeTruthy();
   });
@@ -39,7 +48,7 @@ describe("website=false: booking unavailable page", () => {
     expect(screen.getByRole("heading", { name: "الحجز عبر الإنترنت غير متاح" })).toBeTruthy();
   });
 
-  it("shows the support number formatted and isolated, and keeps the raw number in the tel link", () => {
+  it("shows the support number formatted and left-to-right, and keeps the raw number in the tel link", () => {
     renderWithIntl(<BookingUnavailable />, "ar");
     // The sentence carries the display form, not the raw +20...
     const sentence = screen.getByText(
@@ -47,8 +56,9 @@ describe("website=false: booking unavailable page", () => {
         element?.tagName === "P" && Boolean(element.textContent?.includes(shownSupport)),
     );
     expect(sentence.textContent).toContain(shownSupport);
+    expect(shownNumber(sentence)).toBe(shownSupport);
     const call = screen.getByRole("link", { name: /اتصل/ });
-    expect(call.textContent).toContain(shownSupport);
+    expect(shownNumber(call)).toBe(shownSupport);
     expect(call.getAttribute("href")).toBe(`tel:${dialablePhone()}`);
   });
 
@@ -153,6 +163,7 @@ describe("patientSelfService", () => {
         element?.tagName === "P" && Boolean(element.textContent?.includes("please call the clinic on")),
     );
     expect(sentence.textContent).toContain(shownSupport);
+    expect(shownNumber(sentence)).toBe(shownSupport);
   });
 
   it("shows a localized message for a 403 FEATURE_DISABLED problem", async () => {
@@ -163,11 +174,11 @@ describe("patientSelfService", () => {
     renderWithIntl(<AppointmentsView />);
     fireEvent.click(await screen.findByRole("button", { name: "Cancel appointment" }));
     fireEvent.click(await screen.findByRole("button", { name: /Yes, cancel/i }));
-    // The number inside the message is the display form, isolated, like every other phone on the site.
+    // An error sentence is a plain string (it comes back from the API layer), so it keeps the Unicode isolates.
     const alert = await screen.findByText(
       (_, element) =>
         element?.tagName === "P" && Boolean(element.textContent?.includes("not available online")),
     );
-    expect(alert.textContent).toContain(shownSupport);
+    expect(alert.textContent).toContain(isolatedSupport);
   });
 });

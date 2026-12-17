@@ -5,7 +5,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { clinicConfig } from "@/lib/clinic-config";
-import { formatEgyptPhone, isolateLtr } from "@/lib/phone";
+import { formatEgyptPhone } from "@/lib/phone";
+
+import { ltrTag } from "./ltr-number";
 import { ApiError, unknownCodeDetail } from "@/lib/api/errors";
 import type { Appointment, User } from "@/lib/api/types";
 import { pricesVisible, type Features } from "@/lib/features";
@@ -193,8 +195,9 @@ export function AppointmentsView({
         <p className="text-sm text-muted">
           {selfService
             ? t("windowHint")
-            : t("selfServiceOff", {
-                phone: isolateLtr(formatEgyptPhone(clinicConfig.supportPhone)),
+            : t.rich("selfServiceOff", {
+                phone: formatEgyptPhone(clinicConfig.supportPhone),
+                bdi: ltrTag,
               })}
         </p>
       ) : null}
