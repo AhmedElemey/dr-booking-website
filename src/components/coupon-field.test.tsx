@@ -38,7 +38,7 @@ describe("CouponField", () => {
   });
 
   it.each([
-    ["NotFound", "This coupon code isn't valid at this clinic."],
+    ["NotFound", "This code does not exist."],
     ["PerPatientLimit", "You have already used this code the maximum number of times."],
     ["NotApplicable", "This code does not apply to this doctor or service."],
     ["Exhausted", "This offer has reached its limit of uses."],

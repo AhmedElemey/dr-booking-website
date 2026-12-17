@@ -454,7 +454,7 @@
     "checking": "Checking the code…",
     "applied": "Code {code} applied: you save {discount}.",
     "reason": {
-      "NotFound": "This coupon code isn't valid at this clinic.",
+      "NotFound": "This code does not exist.",
       "Expired": "This offer has expired.",
       "NotStarted": "This offer has not started yet.",
       "Exhausted": "This offer has reached its limit of uses.",
