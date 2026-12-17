@@ -117,6 +117,32 @@ describe("BookingFlow", () => {
     expect(screen.getByLabelText("Mobile number")).toBeTruthy();
   });
 
+  it("scrolls to the first field of the step it moves to", async () => {
+    stubApi({
+      "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
+      "GET /api/me": () => problem("UNAUTHORIZED", 401),
+    });
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      renderWithIntl(<BookingFlow doctor={doctor} />);
+      // Nothing moves while the first step is on screen: the patient is already at its top.
+      expect(await screen.findByRole("button", { name: /^0?9:00\s?am$/i })).toBeTruthy();
+      expect(scrolled).toHaveLength(0);
+
+      await pickFirstSlot();
+
+      // The verify step opens on its first field, not at the bottom of the slot step it replaced.
+      expect(await screen.findByLabelText("Mobile number")).toBeTruthy();
+      await waitFor(() => expect(scrolled.map((element) => element.id)).toContain("login-phone"));
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it("books straight away for a signed-in patient and shows the confirmation", async () => {
     const calls = stubApi({
       "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
