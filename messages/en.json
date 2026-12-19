@@ -637,10 +637,16 @@
       "Note": "Note",
       "Diagnosis": "Diagnosis",
       "Prescription": "Prescription",
-      "Attachment": "Attachment"
+      "Attachment": "Attachment",
+      "Consent": "Consent",
+      "Xray": "X-ray",
+      "VoiceNote": "Voice note"
     },
     "openAttachment": "Open attachment",
-    "unavailable": "This service isn't available right now."
+    "unavailable": "This service isn't available right now.",
+    "viewXray": "Open the X-ray",
+    "listenVoiceNote": "Play the voice note",
+    "voiceNoteUnsupported": "Your browser cannot play this voice note. Open it instead."
   },
   "Settings": {
     "metaTitle": "Account settings",

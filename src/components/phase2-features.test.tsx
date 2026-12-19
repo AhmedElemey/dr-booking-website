@@ -887,6 +887,45 @@ describe("my records", () => {
     expect(links[0].getAttribute("href")).toBe("/api/me/records/e1/attachment");
   });
 
+  // Ahmed, Dec 19, 2026: the patient sees his own X-ray and hears his own voice note, not a bare link.
+  it("shows an X-ray as the image and a voice note as something to play", async () => {
+    stubApi({
+      "GET /api/me": () => Response.json(patient),
+      "GET /api/me/records": () =>
+        Response.json({
+          medicalInfo: null,
+          entries: [
+            {
+              id: "x1",
+              kind: "Xray",
+              title: "Upper left molar",
+              attachmentUrl: "/api/v1/me/records/x1/attachment",
+              createdAt: "2026-11-01T09:30:00Z",
+            },
+            {
+              id: "v1",
+              kind: "VoiceNote",
+              title: "After the filling",
+              attachmentUrl: "/api/v1/me/records/v1/attachment",
+              createdAt: "2026-11-02T09:30:00Z",
+            },
+          ],
+        }),
+    });
+    renderWithIntl(<RecordsView familyAccounts={false} />);
+
+    const xray = (await screen.findByAltText("Open the X-ray")) as HTMLImageElement;
+    expect(xray.getAttribute("src")).toBe("/api/me/records/x1/attachment");
+    expect(screen.getByText("X-ray")).toBeTruthy();
+
+    const audio = document.querySelector("audio");
+    expect(audio?.getAttribute("src")).toBe("/api/me/records/v1/attachment");
+    expect(screen.getByText("Voice note")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Play the voice note" }).getAttribute("href")).toBe(
+      "/api/me/records/v1/attachment",
+    );
+  });
+
   // A clinic with the medical file switched off is not a failure: the page says so quietly.
   it("says the waiting list is not available instead of showing an error", async () => {
     stubApi({
