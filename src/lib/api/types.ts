@@ -274,7 +274,7 @@ export type MedicalInfo = {
   updatedAt?: string | null;
 };
 
-export type RecordKind = "Note" | "Diagnosis" | "Prescription" | "Attachment";
+export type RecordKind = "Note" | "Diagnosis" | "Prescription" | "Attachment" | "Consent" | "Xray" | "VoiceNote";
 
 export type RecordEntry = {
   id: string;

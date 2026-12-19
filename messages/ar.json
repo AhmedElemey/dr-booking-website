@@ -637,10 +637,16 @@
       "Note": "ملاحظة",
       "Diagnosis": "تشخيص",
       "Prescription": "وصفة طبية",
-      "Attachment": "مرفق"
+      "Attachment": "مرفق",
+      "Consent": "إقرار",
+      "Xray": "أشعة",
+      "VoiceNote": "رسالة صوتية"
     },
     "openAttachment": "فتح المرفق",
-    "unavailable": "هذه الخدمة غير متاحة حاليًا."
+    "unavailable": "هذه الخدمة غير متاحة حاليًا.",
+    "viewXray": "افتح الأشعة",
+    "listenVoiceNote": "شغّل الرسالة الصوتية",
+    "voiceNoteUnsupported": "متصفحك مبيشغّلش الرسالة الصوتية دي. افتحها بدل كده."
   },
   "Settings": {
     "metaTitle": "إعدادات الحساب",

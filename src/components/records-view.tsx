@@ -21,6 +21,9 @@ const KIND_STYLE: Record<string, string> = {
   Prescription: "bg-accent-soft text-accent",
   Note: "bg-surface-muted text-muted",
   Attachment: "bg-surface-muted text-muted",
+  Consent: "bg-surface-muted text-muted",
+  Xray: "bg-accent-soft text-accent",
+  VoiceNote: "bg-surface-muted text-muted",
 };
 
 function Records({ familyAccounts }: { familyAccounts: boolean }) {
@@ -148,7 +151,41 @@ function Records({ familyAccounts }: { familyAccounts: boolean }) {
                     {entry.doctorName ?? entry.doctor?.name ? (
                       <p className="text-sm text-muted">{entry.doctorName ?? entry.doctor?.name}</p>
                     ) : null}
-                    {attachmentHref(entry.attachmentUrl) ? (
+                    {entry.kind === "Xray" && attachmentHref(entry.attachmentUrl) ? (
+                      // The image itself, so the patient reads his own X-ray without a download: a png or a jpg the
+                      // clinic filed, served through the site's proxy like any other attachment.
+                      <a
+                        href={attachmentHref(entry.attachmentUrl)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element -- the bytes come from the API through the proxy, not from a static path */}
+                        <img
+                          src={attachmentHref(entry.attachmentUrl)!}
+                          alt={t("viewXray")}
+                          className="max-h-80 w-auto rounded-lg border border-line"
+                        />
+                        <span className="mt-1 block text-sm font-semibold text-primary hover:underline">
+                          {t("viewXray")}
+                        </span>
+                      </a>
+                    ) : entry.kind === "VoiceNote" && attachmentHref(entry.attachmentUrl) ? (
+                      // The doctor's own voice: an audio element, and the link stays for a browser that will not play it.
+                      <div className="space-y-1">
+                        <audio controls src={attachmentHref(entry.attachmentUrl)!} className="w-full max-w-md">
+                          {t("voiceNoteUnsupported")}
+                        </audio>
+                        <a
+                          href={attachmentHref(entry.attachmentUrl)!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm font-semibold text-primary hover:underline"
+                        >
+                          {t("listenVoiceNote")}
+                        </a>
+                      </div>
+                    ) : attachmentHref(entry.attachmentUrl) ? (
                       <a
                         href={attachmentHref(entry.attachmentUrl)!}
                         target="_blank"
