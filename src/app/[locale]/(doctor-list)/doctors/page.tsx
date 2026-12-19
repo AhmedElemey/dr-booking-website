@@ -12,6 +12,7 @@ import {
   getClinic,
   getInsuranceProviders,
   getMyPlace,
+  getPlaces,
   getRegions,
   getSpecialties,
   searchDoctors,
@@ -19,6 +20,7 @@ import {
 import { getFeatures, pricesVisible } from "@/lib/features";
 import { catalogAccess, redirectToLogin } from "@/lib/gates";
 import { formatNumber } from "@/lib/datetime";
+import { placeLabels } from "@/lib/places";
 import { regionLabel } from "@/lib/regions";
 import { orFallback } from "@/lib/safe";
 import { pageMetadata } from "@/lib/seo";
@@ -132,11 +134,12 @@ export default async function DoctorsPage({
     : null;
   // The patient's own area, when they set one: their city and governorate come first, and everyone else stays listed.
   const near = await orFallback(getMyPlace(), null);
-  const [specialties, regions, cities, insurers, results] = await Promise.all([
+  const [specialties, regions, cities, insurers, places, results] = await Promise.all([
     orFallback(getSpecialties(locale), []),
     orFallback(getRegions(locale), []),
     multiBranch ? orFallback(getCities(locale), []) : Promise.resolve([]),
     features.insurance ? orFallback(getInsuranceProviders(locale), []) : Promise.resolve([]),
+    orFallback(getPlaces(locale), []),
     searchDoctors(locale, {
       q: filters.q,
       // The region is the platform's own filter, so it always applies; the select only shows
@@ -157,6 +160,10 @@ export default async function DoctorsPage({
       throw error;
     }),
   ]);
+
+  // The names of the governorates and cities, from the platform's list rather than a map beside the code: a town the
+  // console adds is filterable and readable here the moment it exists.
+  const labels = placeLabels(places, locale);
 
   const totalPages = Math.max(1, Math.ceil(results.totalCount / results.pageSize));
   const hasFilters = Boolean(
@@ -224,7 +231,7 @@ export default async function DoctorsPage({
                   <option value="">{t("allRegions")}</option>
                   {regions.map((region) => (
                     <option key={region} value={region}>
-                      {regionLabel(region, locale)}
+                      {regionLabel(region, locale, labels)}
                     </option>
                   ))}
                 </select>
@@ -254,6 +261,7 @@ export default async function DoctorsPage({
               enabled={multiBranch}
               id="f-city"
               cities={cities}
+              labels={labels}
               value={filters.city}
               locale={locale}
               label={t("cityLabel")}

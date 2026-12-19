@@ -1,4 +1,5 @@
 import { cityLabel } from "@/lib/cities";
+import type { PlaceLabels } from "@/lib/places";
 
 import { inputClass, labelClass } from "./ui";
 
@@ -12,6 +13,7 @@ export function CityField({
   label,
   allLabel,
   className,
+  labels,
 }: {
   enabled: boolean;
   id: string;
@@ -21,6 +23,8 @@ export function CityField({
   label: string;
   allLabel: string;
   className?: string;
+  /** The platform's place list, so a city the console added is named in the patient's language. */
+  labels?: PlaceLabels;
 }) {
   if (!enabled) return null;
   return (
@@ -32,7 +36,7 @@ export function CityField({
         <option value="">{allLabel}</option>
         {cities.map((city) => (
           <option key={city} value={city}>
-            {cityLabel(city, locale)}
+            {cityLabel(city, locale, labels)}
           </option>
         ))}
       </select>
