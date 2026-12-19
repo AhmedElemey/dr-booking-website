@@ -12,6 +12,7 @@ import type {
   DoctorSummary,
   InsuranceProvider,
   Paged,
+  PlaceGovernorate,
   Promotion,
   Review,
   SlotsResponse,
@@ -78,6 +79,11 @@ export async function getMyPlace(): Promise<{ governorateId?: string; cityId?: s
 
 export function getSpecialties(locale: string) {
   return getJson<Specialty[]>("/specialties", locale);
+}
+
+/** The platform's place list: every governorate with its cities and markaz, in both languages. */
+export function getPlaces(locale: string) {
+  return getJson<PlaceGovernorate[]>("/places", locale);
 }
 
 export function getCities(locale: string) {
