@@ -307,6 +307,26 @@ export type User = {
   whatsAppOptIn?: boolean;
   /** Offers and recall messages. */
   marketingOptIn?: boolean;
+  /** The patient's own place, from the platform's place list (item 13). Optional: nothing depends on it. */
+  governorateId?: string | null;
+  cityId?: string | null;
+};
+
+/** One city or markaz of the platform's place list: the localized name, and both names for the label. */
+export type PlaceCity = {
+  id: string;
+  name: string;
+  nameAr: string;
+  nameEn: string;
+};
+
+/** One governorate with its cities, from `GET /places`. */
+export type PlaceGovernorate = {
+  id: string;
+  name: string;
+  nameAr: string;
+  nameEn: string;
+  cities: PlaceCity[];
 };
 
 export type OtpVerifyResult = {
@@ -325,6 +345,9 @@ export type TokenResponse = {
 
 export type DoctorSearchParams = {
   specialtyId?: string;
+  /** The patient's own governorate and city: their area comes first, without hiding anyone else. */
+  nearGovernorateId?: string;
+  nearCityId?: string;
   city?: string;
   /** The governorate (Dakahlia, Gharbia, ...). */
   region?: string;

@@ -11,6 +11,7 @@ import {
   getCities,
   getClinic,
   getInsuranceProviders,
+  getMyPlace,
   getRegions,
   getSpecialties,
   searchDoctors,
@@ -129,6 +130,8 @@ export default async function DoctorsPage({
   const clinicScope = filters.clinic
     ? await orFallback(getClinic(locale, filters.clinic), null)
     : null;
+  // The patient's own area, when they set one: their city and governorate come first, and everyone else stays listed.
+  const near = await orFallback(getMyPlace(), null);
   const [specialties, regions, cities, insurers, results] = await Promise.all([
     orFallback(getSpecialties(locale), []),
     orFallback(getRegions(locale), []),
@@ -143,6 +146,8 @@ export default async function DoctorsPage({
       city: multiBranch ? filters.city : undefined,
       specialtyId: filters.specialtyId,
       insuranceProviderId,
+      nearGovernorateId: near?.governorateId,
+      nearCityId: near?.cityId,
       clinic: clinicScope?.slug,
       page: filters.page,
       pageSize: PAGE_SIZE,

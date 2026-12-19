@@ -1,12 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { hasSettings } from "@/lib/account";
 import { ApiError } from "@/lib/api/errors";
-import type { User } from "@/lib/api/types";
+import type { PlaceGovernorate, User } from "@/lib/api/types";
 import { clinicConfig, dialablePhone } from "@/lib/clinic-config";
 import type { Features } from "@/lib/features";
 import { MAX_NAME_LENGTH, MIN_NAME_LENGTH, nameIsOnlyDigits } from "@/lib/name";
@@ -97,6 +97,8 @@ function Settings({
   const api = useApiClient();
   const errorMessage = useErrorMessage();
   const nameFieldId = useId();
+  const governorateFieldId = useId();
+  const cityFieldId = useId();
 
   const [user, setUser] = useState(initialUser);
   const [prefs, setPrefs] = useState({
@@ -113,6 +115,51 @@ function Settings({
   const [name, setName] = useState(user.fullName ?? "");
   const [nameError, setNameError] = useState<string | null>(null);
   const [nameBusy, setNameBusy] = useState(false);
+
+  // The patient's own place (item 13): it decides whose clinics show first, and it stays optional.
+  const [places, setPlaces] = useState<PlaceGovernorate[]>([]);
+  const [placeGovernorateId, setPlaceGovernorateId] = useState(user.governorateId ?? "");
+  const [placeCityId, setPlaceCityId] = useState(user.cityId ?? "");
+  const [placeBusy, setPlaceBusy] = useState(false);
+  const [placeError, setPlaceError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    api
+      .getPlaces()
+      .then((list) => {
+        if (live) setPlaces(list);
+      })
+      // A list that does not load leaves the two selects empty; the rest of the page still works.
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [api]);
+
+  const placeCities = places.find((governorate) => governorate.id === placeGovernorateId)?.cities ?? [];
+
+  async function savePlace() {
+    setPlaceBusy(true);
+    setPlaceError(null);
+    setFlash(null);
+    try {
+      // Both or neither: an empty governorate means the patient took their place back off.
+      const saved = await api.updateMe(
+        placeGovernorateId && placeCityId
+          ? { governorateId: placeGovernorateId, cityId: placeCityId }
+          : { clearPlace: true },
+      );
+      setUser(saved);
+      setPlaceGovernorateId(saved.governorateId ?? "");
+      setPlaceCityId(saved.cityId ?? "");
+      setFlash(t("placeSaved"));
+    } catch (err) {
+      setPlaceError(errorMessage(err));
+    } finally {
+      setPlaceBusy(false);
+    }
+  }
 
   const [deleteStep, setDeleteStep] = useState<DeleteStep>("idle");
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -322,6 +369,60 @@ function Settings({
               </div>
             </form>
           ) : null}
+        </div>
+        <div className="py-4">
+          <p className="font-semibold">{t("placeTitle")}</p>
+          <p className="text-sm text-muted">{t("placeHint")}</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor={governorateFieldId} className={labelClass}>
+                {t("governorate")}
+              </label>
+              <select
+                id={governorateFieldId}
+                className={inputClass}
+                value={placeGovernorateId}
+                onChange={(event) => {
+                  setPlaceGovernorateId(event.target.value);
+                  setPlaceCityId("");
+                }}
+              >
+                <option value="">{t("placeNone")}</option>
+                {places.map((governorate) => (
+                  <option key={governorate.id} value={governorate.id}>
+                    {governorate.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor={cityFieldId} className={labelClass}>
+                {t("city")}
+              </label>
+              <select
+                id={cityFieldId}
+                className={inputClass}
+                value={placeCityId}
+                disabled={!placeGovernorateId}
+                onChange={(event) => setPlaceCityId(event.target.value)}
+              >
+                <option value="">{t("placeNone")}</option>
+                {placeCities.map((city) => (
+                  <option key={city.id} value={city.id}>
+                    {city.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          {placeError ? (
+            <p role="alert" className={alertError}>
+              {placeError}
+            </p>
+          ) : null}
+          <button type="button" className={btnPrimary} disabled={placeBusy} onClick={savePlace}>
+            {t("savePlace")}
+          </button>
         </div>
         <div className="py-4">
           <p className="text-sm text-muted">{t("phoneLabel")}</p>
