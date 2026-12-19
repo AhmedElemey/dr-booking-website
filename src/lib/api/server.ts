@@ -1,3 +1,6 @@
+import { cookies } from "next/headers";
+
+import { ACCESS_COOKIE } from "../auth/session";
 import { catalogAuthHeaders } from "../gates";
 import { backendFetch } from "./backend";
 import { parseResponse } from "./errors";
@@ -48,6 +51,29 @@ export function buildQuery(params: Record<string, string | number | undefined>) 
   }
   const query = search.toString();
   return query ? `?${query}` : "";
+}
+
+/**
+ * The signed-in patient's own place, for showing their area first (item 13). Null when nobody is signed in or the
+ * patient has not set one: the list then stays exactly as it was, alphabetical.
+ */
+export async function getMyPlace(): Promise<{ governorateId?: string; cityId?: string } | null> {
+  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+  if (!token) return null;
+  try {
+    const res = await backendFetch("/me", {
+      headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+      // The patient's own row, not the catalogue: never cached across visitors.
+      cache: "no-store",
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!res.ok) return null;
+    const me = (await res.json()) as { governorateId?: string | null; cityId?: string | null };
+    return { governorateId: me.governorateId ?? undefined, cityId: me.cityId ?? undefined };
+  } catch {
+    // A place is a preference, never a reason to fail the page.
+    return null;
+  }
 }
 
 export function getSpecialties(locale: string) {

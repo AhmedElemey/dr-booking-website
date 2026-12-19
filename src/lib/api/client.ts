@@ -10,6 +10,7 @@ import type {
   Paged,
   PayStart,
   Payment,
+  PlaceGovernorate,
   Review,
   SlotsResponse,
   User,
@@ -106,8 +107,14 @@ export function createApiClient(locale: string, fetcher: Fetcher = fetch) {
       preferredLanguage?: "ar" | "en";
       whatsAppOptIn?: boolean;
       marketingOptIn?: boolean;
+      governorateId?: string;
+      cityId?: string;
+      clearPlace?: boolean;
     }) =>
       call<User>("/me", { method: "PUT", body: patch }),
+
+    /** The platform's place list: the governorates and the cities inside them. */
+    getPlaces: () => call<PlaceGovernorate[]>("/places"),
 
     getSlots: (doctor: string, from: string, to: string) =>
       call<SlotsResponse>(

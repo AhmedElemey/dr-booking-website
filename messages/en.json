@@ -680,6 +680,13 @@
     "supportBody": "The site cannot delete this account because it has history with the clinic that support has to look at. Call us on <bdi>{phone}</bdi> or send us a message from the contact page, and we will delete it for you.",
     "callSupport": "Call support",
     "contact": "Contact us",
-    "nameDigitsOnly": "A name can't be only numbers."
+    "nameDigitsOnly": "A name can't be only numbers.",
+    "placeTitle": "Your area",
+    "placeHint": "Pick your governorate and city, and the doctors closest to you show first. Leave it empty and the site lists everyone the same way.",
+    "governorate": "Governorate",
+    "city": "City or markaz",
+    "placeNone": "Not set",
+    "placeSaved": "Your area is saved",
+    "savePlace": "Save area"
   }
 }
