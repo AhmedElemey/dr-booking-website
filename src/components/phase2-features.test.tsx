@@ -383,6 +383,13 @@ const slots = {
   timezone: "Africa/Cairo",
   days: [{ date: iso(1), slots: [{ id: "s1", startsAt: "2026-11-02T07:00:00Z", endsAt: "2026-11-02T07:30:00Z", local: "09:00" }] }],
 };
+
+/** The same doctor with his own prices hidden: the API leaves the fee and the service prices out. */
+const hiddenPriceDoctor: DoctorProfile = {
+  ...bookable,
+  consultationFeeEgp: null,
+  services: [{ id: "sv1", name: "Braces consultation", durationMinutes: 30, priceEgp: null }],
+};
 const booked = { ...appointment, mode: "Video", familyMember: null };
 
 async function toConfirm() {
@@ -427,12 +434,8 @@ describe("booking flow with features off", () => {
 });
 
 describe("booking flow with features on", () => {
-  it("books for a family member, by video, with insurance and a validated coupon", async () => {
-    const calls = stubApi(
-      bookingRoutes({
-        "POST /api/coupons/validate": () => Response.json({ valid: true, discountEgp: 80, totalEgp: 320 }),
-      }),
-    );
+  it("books for a family member, by video, with insurance, and hides the coupon box while the price shows", async () => {
+    const calls = stubApi(bookingRoutes());
     renderWithIntl(<BookingFlow doctor={bookable} features={allOn()} />);
     await toConfirm();
 
@@ -448,11 +451,10 @@ describe("booking flow with features on", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("Please enter your insurance member number.");
 
     fireEvent.change(screen.getByLabelText("Member number"), { target: { value: "NM-5530-1182" } });
-    fireEvent.change(screen.getByLabelText("Coupon code"), { target: { value: "welcome20" } });
-    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(await screen.findByText(/Code WELCOME20 applied/)).toBeTruthy();
-    // Live total in the summary.
-    expect(screen.getByText("Total").parentElement!.textContent).toMatch(/320/);
+    // His rule (20 Dec): while the price is on screen the coupon box is not offered at all.
+    expect(screen.queryByLabelText("Coupon code")).toBeNull();
+    // Live total in the summary, with nothing discounted.
+    expect(screen.getByText("Total").parentElement!.textContent).toMatch(/400/);
 
     fireEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
     await screen.findByText("Your appointment is confirmed");
@@ -462,10 +464,30 @@ describe("booking flow with features on", () => {
       familyMemberId: "m1",
       mode: "Video",
       insurance: { providerId: "p1", memberNumber: "NM-5530-1182" },
-      couponCode: "WELCOME20",
     });
     // After booking: pay online is offered.
     expect(screen.getByRole("button", { name: "Pay online" })).toBeTruthy();
+  });
+
+  it("keeps the coupon box only where the price is hidden, and then names no amount", async () => {
+    const calls = stubApi(
+      bookingRoutes({
+        "POST /api/coupons/validate": () => Response.json({ valid: true, discountEgp: null, totalEgp: null }),
+      }),
+    );
+    renderWithIntl(<BookingFlow doctor={hiddenPriceDoctor} features={allOn()} />);
+    await toConfirm();
+
+    fireEvent.change(screen.getByLabelText("Coupon code"), { target: { value: "SMILE100" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("Discount applied.")).toBeTruthy();
+    // No amount anywhere: the price is the clinic's business here.
+    expect(screen.queryByText(/EGP/)).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
+    await screen.findByText("Your appointment is confirmed");
+    const post = calls.find((c) => c.key === "POST /api/appointments")!;
+    expect(JSON.parse(post.init.body as string)).toMatchObject({ slotId: "s1", couponCode: "SMILE100" });
   });
 
   it("will not book while the coupon is refused, and maps COUPON_INVALID from the server", async () => {
@@ -476,7 +498,7 @@ describe("booking flow with features on", () => {
           Response.json({ code: "COUPON_INVALID", status: 422, reason: "Exhausted" }, { status: 422 }),
       }),
     );
-    renderWithIntl(<BookingFlow doctor={bookable} features={allOn()} />);
+    renderWithIntl(<BookingFlow doctor={hiddenPriceDoctor} features={allOn()} />);
     await toConfirm();
     fireEvent.change(screen.getByLabelText("Coupon code"), { target: { value: "OLDDEAL" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
