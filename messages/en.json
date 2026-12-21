@@ -434,6 +434,8 @@
     "FORBIDDEN": "This account cannot do that. Clinic accounts should use the dashboard.",
     "NOT_FOUND": "We could not find what you were looking for.",
     "SLOT_TAKEN": "Someone just booked this time. Please pick another one.",
+    "SLOT_IN_PAST": "This time has already passed. Please pick a later one.",
+    "SLOT_OTHER_DOCTOR": "That time belongs to another doctor. Please pick one of this doctor's times.",
     "SLOT_UNAVAILABLE": "This time is no longer available. Please pick another one.",
     "SLOT_RESERVED": "This time is already reserved.",
     "SLOT_OVERLAP": "This time overlaps another one.",
