@@ -10,7 +10,6 @@ import { OfferCard } from "@/components/offer-card";
 import { btnPrimary, btnSecondary, card, container, inputClass, labelClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getCities, getHomePromotions, getSpecialties } from "@/lib/api/server";
-import { bookingCopy } from "@/lib/booking-copy";
 import { clinicConfig, dialablePhone } from "@/lib/clinic-config";
 import { formatPlain } from "@/lib/datetime";
 import { getFeatures } from "@/lib/features";
@@ -55,9 +54,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   const steps = [1, 2, 3] as const;
   const benefits = [1, 2, 3] as const;
-  const copy = bookingCopy(features);
-  const step3Text = t(copy.step3);
-  const benefit1Text = t(copy.benefit1);
 
   return (
     <main>
@@ -129,7 +125,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             {benefits.map((n) => (
               <li key={n} className="rounded-2xl bg-white/10 p-4 backdrop-blur">
                 <p className="font-bold">{t(`benefit${n}Title`)}</p>
-                <p className="text-sm opacity-75">{n === 1 ? benefit1Text : t(`benefit${n}Text`)}</p>
+                <p className="text-sm opacity-75">{t(`benefit${n}Text`)}</p>
               </li>
             ))}
           </ul>
@@ -198,7 +194,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                   {formatPlain(n, locale)}
                 </span>
                 <h3 className="text-lg font-bold">{t(`step${n}Title`)}</h3>
-                <p className="text-muted">{n === 3 ? step3Text : t(`step${n}Text`)}</p>
+                <p className="text-muted">{t(`step${n}Text`)}</p>
               </li>
             ))}
           </ol>
@@ -211,7 +207,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           {benefits.map((n) => (
             <div key={n} className={`${card} space-y-1`}>
               <h3 className="font-bold text-accent">{t(`benefit${n}Title`)}</h3>
-              <p className="text-muted">{n === 1 ? benefit1Text : t(`benefit${n}Text`)}</p>
+              <p className="text-muted">{t(`benefit${n}Text`)}</p>
             </div>
           ))}
         </div>
