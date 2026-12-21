@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Link } from "@/i18n/navigation";
+import { bookingButtonKey } from "@/lib/booking-copy";
 import { clinicConfig } from "@/lib/clinic-config";
 import { ApiError } from "@/lib/api/errors";
 import type { BookingInput } from "@/lib/api/client";
@@ -585,7 +586,7 @@ export function BookingFlow({
               {features.onlinePayments ? t("payAtClinicOrOnline") : t("payAtClinic")}
             </p>
             <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
-              {busy ? t("confirming") : t("confirm")}
+              {busy ? t("confirming") : t(bookingButtonKey(features))}
             </button>
             <button
               type="button"
