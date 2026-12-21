@@ -21,6 +21,7 @@ export const FEATURE_KEYS = [
   "onlinePayments",
   "insurance",
   "holidayCalendar",
+  "doctorLeave",
   "workingHoursTemplates",
   "patientRecords",
   "reviews",
