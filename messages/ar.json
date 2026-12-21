@@ -6,7 +6,28 @@
     "coverAlt": "صورة عيادة {name}",
     "searchRegion": "أطباء في {region}",
     "doctorsTitle": "أطباء العيادة ({count})",
-    "noDoctors": "لا يوجد أطباء منشورون في هذه العيادة حاليًا."
+    "noDoctors": "لا يوجد أطباء منشورون في هذه العيادة حاليًا.",
+    "reportLink": "بلّغ عن العيادة",
+    "reportTitle": "بلاغ عن عيادة",
+    "reportHint": "العيادة مش هتعرف مين بلّغ، البلاغ بيروح للمنصة بس.",
+    "reportReasonLegend": "اللي حصل",
+    "reportDetailsLabel": "أي حاجة تانية عايز تضيفها (اختياري)",
+    "reportDetailsHint": "١٠٠٠ حرف على الأكثر. مطلوب لو اخترت «حاجة تانية».",
+    "reportSubmit": "ابعت البلاغ",
+    "reportCancel": "إلغاء",
+    "reportThanks": "وصلنا بلاغك، شكرًا.",
+    "reportReasonRequired": "اختار السبب الأول.",
+    "reportDetailsRequired": "اكتب اللي حصل لما تختار «حاجة تانية».",
+    "reportReasons": {
+      "wrongClinicDetails": "بيانات غلط في صفحة العيادة (عنوان أو تليفون أو مواعيد)",
+      "clinicClosedWhenOpen": "العيادة كانت مقفولة في ميعاد المفروض تكون فيه شغالة",
+      "staffTreatment": "معاملة سيئة من الاستقبال أو الطاقم",
+      "longWait": "تأخير طويل أو زحمة فوق الميعاد",
+      "priceDifferent": "السعر كان مختلف عن المعلن",
+      "cleanlinessOrSafety": "النظافة أو السلامة",
+      "confirmedBookingCancelled": "حجز مؤكد اتلغى من غير ما حد يقولي",
+      "other": "حاجة تانية"
+    }
   },
   "Meta": {
     "siteName": "{brand}",
