@@ -193,9 +193,9 @@ export function SlotPicker({
         <div role="listbox" aria-label={t("pickDay")} className="flex gap-2 overflow-x-auto pb-2">
           {strip.map((day) => {
             const active = day.date === activeDate;
+            const reason = loaded.reasons.get(day.date)?.reason;
             const closed =
-              closedByDate.has(day.date) ||
-              loaded.reasons.get(day.date)?.reason === "WeeklyClosed";
+              closedByDate.has(day.date) || reason === "WeeklyClosed" || reason === "DoctorLeave";
             return (
               <button
                 key={day.date}
@@ -251,6 +251,11 @@ export function SlotPicker({
         ) : activeReason === "WeeklyClosed" ? (
           <div role="status" className="space-y-1 rounded-xl bg-surface-muted px-4 py-3 text-sm">
             <p>{t("closedWeekly")}</p>
+            <p className="text-muted">{t("noSlotsDay")}</p>
+          </div>
+        ) : activeReason === "DoctorLeave" ? (
+          <div role="status" className="space-y-1 rounded-xl bg-surface-muted px-4 py-3 text-sm">
+            <p>{t("doctorOnLeave")}</p>
             <p className="text-muted">{t("noSlotsDay")}</p>
           </div>
         ) : activeDay.slots.length === 0 ? (
