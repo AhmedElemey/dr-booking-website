@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { ClinicCallButton } from "@/components/clinic-call-button";
+import { ClinicReport } from "@/components/clinic-report";
 import { DoctorAvatar, DoctorCard } from "@/components/doctor-card";
 import { card, container } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
@@ -111,6 +112,14 @@ export default async function ClinicPage({
           </div>
         )}
       </section>
+
+      {/* A small link under the clinic's own details, away from the booking button. It is there only while the clinic
+          takes reports: the API refuses the write when the switch is off, so the page does not offer it. */}
+      {clinic.reportsEnabled ? (
+        <section className="border-t border-border pt-6">
+          <ClinicReport slug={clinic.slug} />
+        </section>
+      ) : null}
     </main>
   );
 }

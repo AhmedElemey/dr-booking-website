@@ -33,6 +33,8 @@ export type ClinicPage = {
   logoUrl?: string | null;
   coverImageUrl?: string | null;
   doctors: number;
+  /** Whether this clinic takes patient reports right now: the page shows the report link only when it does. */
+  reportsEnabled?: boolean;
 };
 
 export type Named = { id: string; name: string };
