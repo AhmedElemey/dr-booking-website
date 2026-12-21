@@ -292,6 +292,27 @@ describe("BookingFlow", () => {
     expect(await screen.findByRole("button", { name: /^0?9:00\s?am$/i })).toBeTruthy();
   });
 
+  it("returns to the slot picker with a localized error when the slot's time has passed", async () => {
+    let slotLoads = 0;
+    stubApi({
+      "GET /api/doctors/sara-hassan/slots": () => {
+        slotLoads++;
+        return Response.json(slots);
+      },
+      "GET /api/me": () => Response.json(patient),
+      "POST /api/appointments": () => problem("SLOT_IN_PAST", 409),
+    });
+    renderWithIntl(<BookingFlow doctor={doctor} />);
+
+    await pickFirstSlot();
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm booking" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("This time has already passed. Please pick a later one.");
+    await waitFor(() => expect(slotLoads).toBe(2));
+    expect(await screen.findByRole("button", { name: /^0?9:00\s?am$/i })).toBeTruthy();
+  });
+
   it("asks new users for their name and saves it before booking", async () => {
     const calls = stubApi({
       "GET /api/doctors/sara-hassan/slots": () => Response.json(slots),
