@@ -55,6 +55,8 @@ export type DoctorSummary = {
   offersVideo?: boolean;
   /** Insurance feature: providers this doctor accepts (empty when the feature is off). */
   insuranceProviders?: Named[];
+  /** Doctor verification: the badge is right only while the clinic's switch is on and the approval still matches him. */
+  verified?: boolean;
 };
 
 export type Clinic = ClinicSummary & {

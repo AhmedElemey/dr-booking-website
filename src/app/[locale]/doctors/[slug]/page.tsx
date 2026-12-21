@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { BookingUnavailable } from "@/components/booking-unavailable";
-import { DoctorAvatar } from "@/components/doctor-card";
+import { DoctorAvatar, VerifiedBadge } from "@/components/doctor-card";
 import { ReviewsList } from "@/components/reviews-list";
 import { RatingBadge } from "@/components/stars";
 import { VideoBadge } from "@/components/video-join";
@@ -146,7 +146,10 @@ export default async function DoctorProfilePage({
               size="size-28"
             />
             <div className="space-y-1">
-              <h1 className="text-3xl font-extrabold">{doctor.name}</h1>
+              <h1 className="flex flex-wrap items-center gap-2 text-3xl font-extrabold">
+                {doctor.name}
+                {doctor.verified ? <VerifiedBadge label={doctors("verified")} /> : null}
+              </h1>
               <p className="text-lg font-medium text-accent">{doctor.specialty.name}</p>
               <p className="text-muted">
                 {multiBranch ? `${clinic.name} — ${cityLabel(clinic.city, locale)}` : clinic.name}

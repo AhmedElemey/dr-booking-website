@@ -62,7 +62,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["mobileApp", "website", "guestBrowsing", "patientSelfService", "pushReminders", "smsNotifications", "englishLanguage", "multiBranch",
-    "videoConsultation", "waitingList", "familyAccounts", "whatsappReminders", "onlinePayments", "insurance", "holidayCalendar", "workingHoursTemplates", "patientRecords", "reviews", "promotions", "publicPrices", "recallCampaigns", "reports"],
+    "videoConsultation", "waitingList", "familyAccounts", "whatsappReminders", "onlinePayments", "insurance", "holidayCalendar", "workingHoursTemplates", "patientRecords", "doctorVerification", "reviews", "promotions", "publicPrices", "recallCampaigns", "reports"],
       "properties": {
         "mobileApp": { "type": "boolean" },
         "website": { "type": "boolean" },
@@ -81,6 +81,7 @@
         "holidayCalendar": { "type": "boolean" },
         "workingHoursTemplates": { "type": "boolean" },
         "patientRecords": { "type": "boolean" },
+        "doctorVerification": { "type": "boolean" },
         "reviews": { "type": "boolean" },
         "promotions": { "type": "boolean" },
         "publicPrices": { "type": "boolean" },

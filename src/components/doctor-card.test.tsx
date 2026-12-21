@@ -35,6 +35,18 @@ describe("DoctorCard", () => {
     expect(screen.getByText("General Dentistry")).toBeTruthy();
   });
 
+  it("shows the verified badge when the platform verified the doctor", () => {
+    renderWithIntl(<DoctorCard doctor={{ ...doctor, verified: true }} />);
+
+    expect(screen.getByText("Verified")).toBeTruthy();
+  });
+
+  it("shows no verified badge for a doctor the platform has not verified", () => {
+    renderWithIntl(<DoctorCard doctor={doctor} />);
+
+    expect(screen.queryByText("Verified")).toBeNull();
+  });
+
   it("uses Arabic copy, Arabic digits and Arabic-prefixed links", () => {
     renderWithIntl(<DoctorCard doctor={{ ...doctor, name: "د. سارة حسن" }} />, "ar");
 
