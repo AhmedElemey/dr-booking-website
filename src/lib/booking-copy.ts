@@ -6,9 +6,9 @@ import type { Features } from "./clinic-config";
  * answers, so the button sends a request and the hero says the request reaches the clinic.
  *
  * The home page belongs to the deployment and reads the deployment's answer; a booking page reads the
- * switches of the clinic it books at.
+ * switches of the clinic it books at. A missing switch reads as off, which is the configured default.
  */
-export function bookingCopy(features: Pick<Features, "manualReview">) {
+export function bookingCopy(features: Partial<Features>) {
   return features.manualReview
     ? { step3: "step3Text", benefit1: "benefit1Text", confirm: "sendRequest" }
     : { step3: "step3TextInstant", benefit1: "benefit1TextInstant", confirm: "confirm" };
