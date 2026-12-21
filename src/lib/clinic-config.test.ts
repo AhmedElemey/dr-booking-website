@@ -76,8 +76,8 @@ describe("clinic.config.json", () => {
     expect(clinicConfig.slug).toBe(raw.slug);
     expect(clinicConfig.name).toEqual(raw.name);
     expect(clinicConfig.colors).toEqual(raw.colors);
-    // 22 phase-2 switches plus clinicReports and partialRefund (both off by default).
-    expect(FEATURE_KEYS).toHaveLength(24);
+    // 22 phase-2 switches plus clinicReports, noShowRule and partialRefund (all off by default).
+    expect(FEATURE_KEYS).toHaveLength(25);
   });
 
   it("ships the 13 phase-2 features, all off by default", () => {
