@@ -6,7 +6,28 @@
     "coverAlt": "{name} cover photo",
     "searchRegion": "Doctors in {region}",
     "doctorsTitle": "Doctors at this clinic ({count})",
-    "noDoctors": "No published doctors at this clinic yet."
+    "noDoctors": "No published doctors at this clinic yet.",
+    "reportLink": "Report this clinic",
+    "reportTitle": "Report a clinic",
+    "reportHint": "The clinic is not told who reported it: only the platform reads this.",
+    "reportReasonLegend": "What happened",
+    "reportDetailsLabel": "Anything else you want to add (optional)",
+    "reportDetailsHint": "Up to 1000 characters. Required when you pick «Something else».",
+    "reportSubmit": "Send the report",
+    "reportCancel": "Cancel",
+    "reportThanks": "We received your report. Thank you.",
+    "reportReasonRequired": "Pick a reason first.",
+    "reportDetailsRequired": "Write what happened when you pick «Something else».",
+    "reportReasons": {
+      "wrongClinicDetails": "Wrong details on the clinic page (address, phone, hours)",
+      "clinicClosedWhenOpen": "The clinic was closed when it should be open",
+      "staffTreatment": "Bad treatment from the desk or the staff",
+      "longWait": "A long wait, or a queue past the booked time",
+      "priceDifferent": "The price was not the one shown",
+      "cleanlinessOrSafety": "Cleanliness or safety",
+      "confirmedBookingCancelled": "A confirmed booking was cancelled without telling me",
+      "other": "Something else"
+    }
   },
   "Meta": {
     "siteName": "{brand}",
