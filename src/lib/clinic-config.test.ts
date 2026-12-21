@@ -76,7 +76,7 @@ describe("clinic.config.json", () => {
     expect(clinicConfig.slug).toBe(raw.slug);
     expect(clinicConfig.name).toEqual(raw.name);
     expect(clinicConfig.colors).toEqual(raw.colors);
-    expect(FEATURE_KEYS).toHaveLength(22);
+    expect(FEATURE_KEYS).toHaveLength(23);
   });
 
   it("ships the 13 phase-2 features, all off by default", () => {
