@@ -1,15 +1,12 @@
 import type { Features } from "./clinic-config";
 
 /**
- * The words that match the clinic's manualReview switch. With it off a booking is confirmed at once, so the
- * button confirms it and the hero promises a confirmation; with it on the booking is a request the clinic
- * answers, so the button sends a request and the hero says the request reaches the clinic.
+ * The words on the button that books. With manualReview off a booking is confirmed at once, so the button confirms
+ * it; with it on the booking is a request the clinic answers.
  *
- * The home page belongs to the deployment and reads the deployment's answer; a booking page reads the
- * switches of the clinic it books at. A missing switch reads as off, which is the configured default.
+ * Only the booking page asks this: it knows the clinic it books at. The home page belongs to the deployment, where
+ * clinics differ, so its copy has to be true whether or not the clinic reviews bookings.
  */
-export function bookingCopy(features: Partial<Features>) {
-  return features.manualReview
-    ? { step3: "step3Text", benefit1: "benefit1Text", confirm: "sendRequest" }
-    : { step3: "step3TextInstant", benefit1: "benefit1TextInstant", confirm: "confirm" };
+export function bookingButtonKey(features: Partial<Features>) {
+  return features.manualReview ? "sendRequest" : "confirm";
 }

@@ -2,49 +2,37 @@ import { describe, expect, it } from "vitest";
 
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
-import { bookingCopy } from "./booking-copy";
+import { bookingButtonKey } from "./booking-copy";
 
 const text = (messages: unknown, namespace: "Home" | "Booking", key: string) =>
   (messages as Record<string, Record<string, string>>)[namespace][key];
 
 /**
- * Wording that promises the clinic will answer a request. Only the manualReview copy may say it: with the
- * switch off the booking is confirmed at once, so nothing may tell the patient a request is on its way.
+ * The home page cannot know a clinic's manualReview switch: it belongs to the deployment and the clinics differ, so
+ * its copy must be true either way. It may not say a request reaches the clinic (with the switch off the booking is
+ * confirmed at once) and may not say the booking is confirmed right away (with it on the clinic answers later).
  */
 const REQUEST = /request reaches the clinic|يصل (طلب )?حجزك/;
+const INSTANT = /confirmed right away|يتأكد حجزك فورًا/;
 
-describe("the booking copy follows the clinic's manualReview switch", () => {
-  it("an instant booking confirms, a reviewed one is a request", () => {
-    expect(bookingCopy({ manualReview: false })).toEqual({
-      step3: "step3TextInstant",
-      benefit1: "benefit1TextInstant",
-      confirm: "confirm",
-    });
-    expect(bookingCopy({ manualReview: true })).toEqual({
-      step3: "step3Text",
-      benefit1: "benefit1Text",
-      confirm: "sendRequest",
-    });
+describe("the booking copy", () => {
+  it("the button confirms an instant booking and sends a request for a reviewed one", () => {
+    expect(bookingButtonKey({ manualReview: false })).toBe("confirm");
+    expect(bookingButtonKey({ manualReview: true })).toBe("sendRequest");
+    // A missing switch reads as off, which is the configured default.
+    expect(bookingButtonKey({})).toBe("confirm");
   });
 
   it.each([
     ["en", en],
     ["ar", ar],
-  ])("%s: the instant copy never promises a request", (locale, messages) => {
-    const copy = bookingCopy({ manualReview: false });
-    expect(text(messages, "Home", copy.step3)).not.toMatch(REQUEST);
-    expect(text(messages, "Home", copy.benefit1)).not.toMatch(REQUEST);
-    expect(text(messages, "Booking", copy.confirm)).toMatch(/confirm|تأكيد/i);
-  });
-
-  it.each([
-    ["en", en],
-    ["ar", ar],
-  ])("%s: the reviewed copy keeps the request wording", (locale, messages) => {
-    const copy = bookingCopy({ manualReview: true });
-    expect(text(messages, "Home", copy.step3)).toMatch(REQUEST);
-    expect(text(messages, "Home", copy.benefit1)).toMatch(REQUEST);
-    expect(text(messages, "Booking", copy.confirm)).toMatch(/request|طلب/i);
+  ])("%s: the home copy is true whether or not the clinic reviews bookings", (locale, messages) => {
+    for (const key of ["step3Text", "benefit1Text"]) {
+      const copy = text(messages, "Home", key);
+      expect(copy).not.toMatch(REQUEST);
+      expect(copy).not.toMatch(INSTANT);
+      expect(copy).toMatch(/My appointments|مواعيدي/);
+    }
   });
 
   it("the two button labels are not the same words", () => {
