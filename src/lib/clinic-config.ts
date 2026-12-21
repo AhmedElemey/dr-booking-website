@@ -23,6 +23,7 @@ export const FEATURE_KEYS = [
   "holidayCalendar",
   "workingHoursTemplates",
   "patientRecords",
+  "doctorVerification",
   "reviews",
   "promotions",
   "publicPrices",
