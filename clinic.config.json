@@ -10,6 +10,7 @@
   "mobile": { "androidApplicationId": "com.drbooking.app", "iosBundleId": "com.drbooking.app" },
   "console": { "url": "", "clinicId": "" },
   "features": {
+    "clinicReports": false,
     "mobileApp": true,
     "website": true,
     "guestBrowsing": true,
@@ -25,6 +26,7 @@
     "onlinePayments": false,
     "insurance": false,
     "holidayCalendar": false,
+    "doctorLeave": false,
     "workingHoursTemplates": false,
     "patientRecords": false,
     "doctorVerification": false,
@@ -32,6 +34,8 @@
     "promotions": false,
     "publicPrices": true,
     "recallCampaigns": false,
-    "reports": false
+    "reports": false,
+    "noShowRule": false,
+    "partialRefund": false
   }
 }

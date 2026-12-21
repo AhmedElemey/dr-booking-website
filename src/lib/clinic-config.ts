@@ -21,6 +21,7 @@ export const FEATURE_KEYS = [
   "onlinePayments",
   "insurance",
   "holidayCalendar",
+  "doctorLeave",
   "workingHoursTemplates",
   "patientRecords",
   "doctorVerification",
@@ -29,6 +30,8 @@ export const FEATURE_KEYS = [
   "publicPrices",
   "recallCampaigns",
   "reports",
+  "clinicReports",
+  "noShowRule", "partialRefund",
 ] as const;
 
 /** The 13 phase-2 features, all off by default; every one hides its screens when off. */

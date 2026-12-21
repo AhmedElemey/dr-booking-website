@@ -33,6 +33,8 @@ export type ClinicPage = {
   logoUrl?: string | null;
   coverImageUrl?: string | null;
   doctors: number;
+  /** Whether this clinic takes patient reports right now: the page shows the report link only when it does. */
+  reportsEnabled?: boolean;
 };
 
 export type Named = { id: string; name: string };
@@ -94,7 +96,7 @@ export type SlotDay = { date: string; slots: Slot[] };
 export type ClosedDate = { date: string; name: string };
 
 /** Why a date in the asked window has no open slot, from the API's `closedDays`. */
-export type ClosedDayReason = "Holiday" | "WeeklyClosed" | "Full" | "NotPublished";
+export type ClosedDayReason = "Holiday" | "WeeklyClosed" | "DoctorLeave" | "Full" | "NotPublished";
 
 /** A date with no open slot and the reason the clinic gave for it. */
 export type ClosedDay = { date: string; reason: ClosedDayReason; name?: string | null };

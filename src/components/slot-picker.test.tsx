@@ -113,6 +113,41 @@ describe("SlotPicker", () => {
     expect(screen.getByText("No available appointments")).toBeTruthy();
   });
 
+  it("labels a day the doctor is away on as his own leave", async () => {
+    // doctorLeave: the doctor is away, so his whole day is closed even though the clinic is open. The patient reads the
+    // leave, never the clinic's own reason for it.
+    const dateIn = (days: number) =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date(Date.now() + days * 86_400_000));
+    const onLeave = {
+      doctorId: "d1",
+      timezone: "Africa/Cairo",
+      days: [
+        {
+          date: dateIn(0),
+          slots: [
+            { id: "s1", startsAt: new Date().toISOString(), endsAt: new Date().toISOString(), local: "09:00" },
+          ],
+        },
+      ],
+      closedDays: [{ date: dateIn(1), reason: "DoctorLeave" }],
+    };
+    stubApi({ "GET /api/doctors/d/slots": () => Response.json(onLeave) });
+    renderWithIntl(<SlotPicker doctorSlug="d" timezone="Africa/Cairo" onSelect={vi.fn()} />);
+
+    await screen.findByRole("button", { name: /^0?9:00\s?am$/i });
+    const options = screen.getAllByRole("option");
+    expect(options[1].textContent).toContain("Closed");
+
+    fireEvent.click(options[1]);
+    await waitFor(() => expect(screen.getByText("The doctor is away on this day")).toBeTruthy());
+    expect(screen.getByText("No available appointments")).toBeTruthy();
+  });
+
   it("says today's times are over instead of calling the day full", async () => {
     // The API gives today, with every time gone, the same "Full" reason as a booked-out day. For today the patient
     // needs to read that the day is over, not that it was fully booked; a later day keeps the full wording.
