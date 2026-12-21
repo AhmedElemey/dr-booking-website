@@ -29,6 +29,7 @@
     "doctorLeave": false,
     "workingHoursTemplates": false,
     "patientRecords": false,
+    "doctorVerification": false,
     "reviews": false,
     "promotions": false,
     "publicPrices": true,

@@ -134,7 +134,8 @@
     "insuranceLabel": "Insurance",
     "allInsurers": "All insurers",
     "loading": "Loading the doctors list…",
-    "priceAtClinic": "Price at the clinic"
+    "priceAtClinic": "Price at the clinic",
+    "verified": "Verified"
   },
   "Profile": {
     "metaTitle": "{name}, {specialty} in {city}",

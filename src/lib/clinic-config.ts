@@ -24,6 +24,7 @@ export const FEATURE_KEYS = [
   "doctorLeave",
   "workingHoursTemplates",
   "patientRecords",
+  "doctorVerification",
   "reviews",
   "promotions",
   "publicPrices",

@@ -134,7 +134,8 @@
     "insuranceLabel": "التأمين",
     "allInsurers": "كل شركات التأمين",
     "loading": "جارٍ تحميل قائمة الأطباء…",
-    "priceAtClinic": "السعر عند العيادة"
+    "priceAtClinic": "السعر عند العيادة",
+    "verified": "موثّق"
   },
   "Profile": {
     "metaTitle": "{name}، {specialty} في {city}",

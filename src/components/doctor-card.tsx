@@ -49,6 +49,21 @@ export function DoctorAvatar({
   );
 }
 
+/**
+ * The verified badge: the platform checked the doctor's syndicate number and card. It is a label, not a link, and the
+ * API only says true while the clinic's switch is on and the approval still covers the doctor's current data.
+ */
+export function VerifiedBadge({ label }: { label: string }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="size-3.5">
+        <path d="M10 1.5 12.2 4l3.3.3.3 3.3L18 10l-2.2 2.4-.3 3.3-3.3.3L10 18.5 7.8 16l-3.3-.3-.3-3.3L2 10l2.2-2.4.3-3.3L7.8 4 10 1.5Zm3.6 6.1-4.3 4.3-2-2-1.1 1.1 3.1 3.1 5.4-5.4-1.1-1.1Z" />
+      </svg>
+      {label}
+    </span>
+  );
+}
+
 export function DoctorCard({
   doctor,
   showPriceAtClinic = false,
@@ -68,10 +83,11 @@ export function DoctorCard({
         alt={t("photoAlt", { name: doctor.name })}
       />
       <div className="min-w-0 flex-1 space-y-1">
-        <h3 className="text-lg font-bold">
+        <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold">
           <Link href={`/doctors/${doctor.slug}`} className="hover:underline">
             {doctor.name}
           </Link>
+          {doctor.verified ? <VerifiedBadge label={t("verified")} /> : null}
         </h3>
         <p className="text-sm font-medium text-accent">{doctor.specialty.name}</p>
         {doctor.rating ? <RatingBadge rating={doctor.rating} /> : null}
