@@ -16,6 +16,7 @@ export const FEATURE_KEYS = [
   "multiBranch",
   "videoConsultation",
   "waitingList",
+  "manualReview",
   "familyAccounts",
   "whatsappReminders",
   "onlinePayments",
