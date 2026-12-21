@@ -28,6 +28,7 @@ export const FEATURE_KEYS = [
   "publicPrices",
   "recallCampaigns",
   "reports",
+  "noShowRule",
 ] as const;
 
 /** The 13 phase-2 features, all off by default; every one hides its screens when off. */
