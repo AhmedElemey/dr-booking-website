@@ -172,6 +172,13 @@ export function createApiClient(locale: string, fetcher: Fetcher = fetch) {
     // Reviews
     reviewAppointment: (id: string, input: { rating: number; comment?: string }) =>
       call<unknown>(`/appointments/${id}/review`, { method: "POST", body: input }),
+    // A patient's report about a clinic: one reason from the list, plus their own words when they pick "other". The
+    // clinic is never told, so the answer is only that the report arrived.
+    reportClinic: (clinic: string, input: { reason: string; details?: string }) =>
+      call<{ received: boolean }>(`/clinics/${encodeURIComponent(clinic)}/reports`, {
+        method: "POST",
+        body: input,
+      }),
     getDoctorReviews: (doctor: string, page = 1) =>
       call<Paged<Review>>(`/doctors/${encodeURIComponent(doctor)}/reviews?page=${page}`),
 
