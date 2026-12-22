@@ -721,6 +721,7 @@
     "city": "City or markaz",
     "placeNone": "Not set",
     "placeSaved": "Your area is saved",
-    "savePlace": "Save area"
+    "savePlace": "Save area",
+    "placesUnavailable": "The governorates could not be loaded. Check your connection and try again."
   }
 }
