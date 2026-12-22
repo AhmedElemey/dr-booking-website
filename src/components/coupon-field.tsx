@@ -188,6 +188,16 @@ function refusalMessage(
 }
 
 function reasonKey(reason: string | null | undefined) {
-  const known = ["NotFound", "Expired", "NotStarted", "Exhausted", "PerPatientLimit", "NotApplicable", "NoPrice"];
+  const known = [
+    "NotFound",
+    "Expired",
+    "NotStarted",
+    "Exhausted",
+    "PerPatientLimit",
+    "NotApplicable",
+    "NoPrice",
+    // A coupon that only works on a first booking (backend #287).
+    "FirstBookingOnly",
+  ];
   return known.includes(reason ?? "") ? (reason as string) : "Unknown";
 }

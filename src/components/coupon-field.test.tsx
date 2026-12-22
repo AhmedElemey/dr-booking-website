@@ -73,6 +73,7 @@ describe("CouponField", () => {
     ["COUPON_NOT_STARTED", "This offer has not started yet."],
     ["COUPON_EXHAUSTED", "This offer has reached its limit of uses."],
     ["COUPON_ALREADY_USED", "You have already used this coupon code."],
+    ["COUPON_FIRST_BOOKING_ONLY", "This code is for a first booking only."],
   ])("maps coupon code %s to its own sentence", async (code, message) => {
     setup(() => Response.json({ valid: false, discountEgp: 0, totalEgp: 0, code }));
     fireEvent.change(field(), { target: { value: "ABC" } });
@@ -98,6 +99,7 @@ describe("CouponField", () => {
     ["NotApplicable", "This code does not apply to this doctor or service."],
     ["NoPrice", "There is no price to discount for this visit."],
     ["PerPatientLimit", "You have already used this code the maximum number of times."],
+    ["FirstBookingOnly", "This coupon only works on your first booking."],
   ])("keeps the finer reason %s on a COUPON_INVALID answer", async (reason, message) => {
     setup(() => Response.json({ valid: false, discountEgp: 0, totalEgp: 450, code: "COUPON_INVALID", reason }));
     fireEvent.change(field(), { target: { value: "SMILE100" } });

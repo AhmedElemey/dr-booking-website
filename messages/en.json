@@ -463,7 +463,8 @@
     "COUPON_EXPIRED": "This coupon code has expired.",
     "COUPON_NOT_STARTED": "This offer has not started yet.",
     "COUPON_EXHAUSTED": "This offer has reached its limit of uses.",
-    "COUPON_ALREADY_USED": "You have already used this coupon code."
+    "COUPON_ALREADY_USED": "You have already used this coupon code.",
+    "COUPON_FIRST_BOOKING_ONLY": "This code is for a first booking only."
   },
   "ErrorPage": {
     "title": "Something went wrong",
@@ -492,6 +493,7 @@
       "NotStarted": "This offer has not started yet.",
       "Exhausted": "This offer has reached its limit of uses.",
       "PerPatientLimit": "You have already used this code the maximum number of times.",
+      "FirstBookingOnly": "This coupon only works on your first booking.",
       "NotApplicable": "This code does not apply to this doctor or service.",
       "NoPrice": "There is no price to discount for this visit.",
       "Unknown": "This coupon code is not valid."
@@ -502,6 +504,7 @@
       "COUPON_NOT_STARTED": "This offer has not started yet.",
       "COUPON_EXHAUSTED": "This offer has reached its limit of uses.",
       "COUPON_ALREADY_USED": "You have already used this coupon code.",
+      "COUPON_FIRST_BOOKING_ONLY": "This code is for a first booking only.",
       "Unknown": "This coupon code is not valid."
     }
   },
