@@ -302,9 +302,15 @@ export function AppointmentCard({
       // The app's rule: a code the site knows keeps the site's own sentence, an unknown one falls
       // back to the API's text, and a server error never shows it (that detail is .NET, in English).
       setError(unknownCodeDetail(err) ?? errorMessage(err));
+      // The move can be refused because the slot went while it was on screen (SLOT_TAKEN), because its
+      // time has passed (SLOT_IN_PAST), or because it belongs to another doctor (SLOT_OTHER_DOCTOR, when the
+      // visit was moved to a different doctor meanwhile). All three mean the list is stale: reload it.
       if (
         err instanceof ApiError &&
-        (err.code === "SLOT_TAKEN" || err.code === "SLOT_UNAVAILABLE")
+        (err.code === "SLOT_TAKEN" ||
+          err.code === "SLOT_IN_PAST" ||
+          err.code === "SLOT_OTHER_DOCTOR" ||
+          err.code === "SLOT_UNAVAILABLE")
       ) {
         setPicked(null);
         setRefreshKey((n) => n + 1);

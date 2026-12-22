@@ -253,9 +253,13 @@ export function BookingFlow({
         setStep("login");
       } else if (
         err instanceof ApiError &&
-        (err.code === "SLOT_TAKEN" || err.code === "SLOT_UNAVAILABLE" || err.code === "CLINIC_CLOSED")
+        (err.code === "SLOT_TAKEN" ||
+          err.code === "SLOT_IN_PAST" ||
+          err.code === "SLOT_UNAVAILABLE" ||
+          err.code === "CLINIC_CLOSED")
       ) {
-        // Someone else got there first: pick again from fresh availability.
+        // Someone else got there first, or the time has already passed: either way the list on screen is
+        // stale, so pick again from fresh availability.
         setPicked(null);
         setRefreshKey((n) => n + 1);
         setStep("slot");
