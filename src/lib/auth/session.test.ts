@@ -204,6 +204,19 @@ describe("request guards", () => {
     expect(isProxiedPath(["doctors", "dr-x", "slots"])).toBe(true);
     expect(isProxiedPath(["waiting-list"])).toBe(true);
     expect(isProxiedPath(["coupons", "validate"])).toBe(true);
+    // The place pickers read the governorates; nothing writes them through the site.
+    expect(isProxiedPath(["places"])).toBe(true);
+    expect(isProxiedPath(["places"], "POST")).toBe(false);
+    expect(isProxiedPath(["places"], "PUT")).toBe(false);
+    expect(isProxiedPath(["places", "p1", "cities"])).toBe(true);
+    // Reporting a clinic is the one call under `clinics/` a patient makes.
+    expect(isProxiedPath(["clinics", "smile-care", "reports"], "POST")).toBe(true);
+    expect(isProxiedPath(["clinics", "smile-care", "reports"], "GET")).toBe(false);
+    expect(isProxiedPath(["clinics", "smile-care"])).toBe(false);
+    expect(isProxiedPath(["clinics"])).toBe(false);
+    expect(isProxiedPath(["clinics", "smile-care", "reports", "extra"], "POST")).toBe(false);
+    expect(isProxiedPath(["clinics", "a/b", "reports"], "POST")).toBe(false);
+    expect(isProxiedPath(["clinics", "..", "reports"], "POST")).toBe(false);
     const id = "75a6c2f0-1b2d-4e5f-8a9b-0c1d2e3f4a5b";
     expect(isProxiedPath(["payments", id])).toBe(true);
     expect(isProxiedPath(["payments", "return"])).toBe(false);

@@ -122,6 +122,9 @@ function Settings({
   const [placeCityId, setPlaceCityId] = useState(user.cityId ?? "");
   const [placeBusy, setPlaceBusy] = useState(false);
   const [placeError, setPlaceError] = useState<string | null>(null);
+  // The governorates did not load: the two selects would sit there empty with no way to pick
+  // anything, so the page says what happened instead (Ahmed, Dec 22, 2026).
+  const [placesFailed, setPlacesFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -130,8 +133,10 @@ function Settings({
       .then((list) => {
         if (live) setPlaces(list);
       })
-      // A list that does not load leaves the two selects empty; the rest of the page still works.
-      .catch(() => undefined);
+      // The rest of the page still works without the list, so this is a message, not a blocked page.
+      .catch(() => {
+        if (live) setPlacesFailed(true);
+      });
     return () => {
       live = false;
     };
@@ -415,6 +420,11 @@ function Settings({
               </select>
             </div>
           </div>
+          {placesFailed ? (
+            <p role="alert" className={alertError}>
+              {t("placesUnavailable")}
+            </p>
+          ) : null}
           {placeError ? (
             <p role="alert" className={alertError}>
               {placeError}

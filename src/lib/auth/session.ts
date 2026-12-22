@@ -95,6 +95,8 @@ const PROXIED_ROOTS = new Set([
   "doctors",
   "specialties",
   "cities",
+  // The governorates and their cities: the place pickers read them, and nothing writes them.
+  "places",
   // Phase 2 patient endpoints (the API answers 403 FEATURE_DISABLED for a switched-off feature).
   "waiting-list",
   "payments",
@@ -121,6 +123,20 @@ export function isProxiedPath(segments: string[], method = "GET"): boolean {
     method !== "HEAD"
   ) {
     return false;
+  }
+  // Reading the governorates is a GET; the pickers never write one.
+  if (segments[0] === "places" && method !== "GET" && method !== "HEAD") {
+    return false;
+  }
+  // Reporting a clinic is the one call under `clinics/` the browser may make: exactly
+  // `POST /clinics/{slug}/reports`, and nothing else there is proxied.
+  if (segments[0] === "clinics") {
+    return (
+      segments.length === 3 &&
+      segments[2] === "reports" &&
+      method === "POST" &&
+      segments.every((s) => s !== "" && s !== "." && s !== ".." && !/[\\/]/.test(s))
+    );
   }
   return (
     segments.length > 0 &&

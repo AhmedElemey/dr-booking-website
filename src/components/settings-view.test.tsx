@@ -22,6 +22,13 @@ const patient = {
 
 const me = () => Response.json(patient);
 
+/**
+ * Every settings page reads the governorates for the place pickers, so the tests answer that route
+ * by default and only the tests about the pickers say anything else about it.
+ */
+const stubSettings = (routes: Parameters<typeof stubApi>[0]) =>
+  stubApi({ "GET /api/places": () => Response.json([]), ...routes });
+
 /** A past visit, the shape the API returns for GET /appointments?scope=past. */
 const pastVisit = (extra: Record<string, unknown> = {}) => ({
   items: [
@@ -53,7 +60,7 @@ async function askToDelete() {
 
 describe("SettingsView account block", () => {
   it("shows the name, the phone and both new blocks", async () => {
-    stubApi({ "GET /api/me": me });
+    stubSettings({ "GET /api/me": me });
     renderWithIntl(<SettingsView features={features} />);
 
     expect(await screen.findByText("Ahmed")).toBeTruthy();
@@ -63,7 +70,7 @@ describe("SettingsView account block", () => {
   });
 
   it("saves an edited name and shows it straight away", async () => {
-    const calls = stubApi({
+    const calls = stubSettings({
       "GET /api/me": me,
       "PUT /api/me": () => Response.json({ ...patient, fullName: "Ahmed Ali" }),
     });
@@ -81,7 +88,7 @@ describe("SettingsView account block", () => {
   });
 
   it("refuses a name shorter than two characters and one over 200, without calling the API", async () => {
-    const calls = stubApi({ "GET /api/me": me });
+    const calls = stubSettings({ "GET /api/me": me });
     renderWithIntl(<SettingsView features={features} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Edit name" }));
@@ -103,7 +110,7 @@ describe("SettingsView account block", () => {
     ["١٢٣٤٥٦"],
     ["010-1234"],
   ])("refuses a name that is only digits (%s) without calling the API", async (digits) => {
-    const calls = stubApi({ "GET /api/me": me });
+    const calls = stubSettings({ "GET /api/me": me });
     renderWithIntl(<SettingsView features={features} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Edit name" }));
@@ -115,7 +122,7 @@ describe("SettingsView account block", () => {
   });
 
   it("still accepts a name that merely contains digits", async () => {
-    const calls = stubApi({
+    const calls = stubSettings({
       "GET /api/me": me,
       "PUT /api/me": (_url, init) => Response.json({ ...me, ...JSON.parse(init.body as string) }),
     });
@@ -130,7 +137,7 @@ describe("SettingsView account block", () => {
   });
 
   it("closes the name field without saving when cancelled", async () => {
-    const calls = stubApi({ "GET /api/me": me });
+    const calls = stubSettings({ "GET /api/me": me });
     renderWithIntl(<SettingsView features={features} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Edit name" }));
@@ -145,7 +152,7 @@ describe("SettingsView account block", () => {
 
 describe("SettingsView delete account", () => {
   it("deletes the account, clears the site session and confirms what was kept", async () => {
-    const calls = stubApi({
+    const calls = stubSettings({
       "GET /api/me": me,
       "GET /api/appointments": noPast,
       "DELETE /api/me": () => new Response(null, { status: 204 }),
@@ -162,7 +169,7 @@ describe("SettingsView delete account", () => {
   });
 
   it("keeps the account and names support with its number when the API refuses", async () => {
-    const calls = stubApi({
+    const calls = stubSettings({
       "GET /api/me": me,
       "GET /api/appointments": noPast,
       "DELETE /api/me": () => problem("ACCOUNT_DELETE_REQUIRES_SUPPORT", 409),
@@ -189,7 +196,7 @@ describe("SettingsView delete account", () => {
 
   it("offers another try when the data changed during deletion", async () => {
     let attempts = 0;
-    stubApi({
+    stubSettings({
       "GET /api/me": me,
       "DELETE /api/me": () => {
         attempts += 1;
@@ -211,7 +218,7 @@ describe("SettingsView delete account", () => {
   });
 
   it("warns before the confirm step when a past visit carries a note", async () => {
-    const calls = stubApi({
+    const calls = stubSettings({
       "GET /api/me": me,
       "GET /api/appointments": () => Response.json(pastVisit({ patientNote: "حساسية من البنج" })),
     });
@@ -235,7 +242,7 @@ describe("SettingsView delete account", () => {
   });
 
   it("warns on a cancellation reason too, and closes back to the idle button", async () => {
-    stubApi({
+    stubSettings({
       "GET /api/me": me,
       "GET /api/appointments": () => Response.json(pastVisit({ cancelReason: "كنت مسافر" })),
     });
@@ -249,7 +256,7 @@ describe("SettingsView delete account", () => {
   });
 
   it("asks for the confirm step when the past visits carry nothing", async () => {
-    stubApi({
+    stubSettings({
       "GET /api/me": me,
       "GET /api/appointments": () => Response.json(pastVisit({ patientNote: "   " })),
     });
@@ -260,7 +267,7 @@ describe("SettingsView delete account", () => {
   });
 
   it("sends the patient to the sign-in panel when the session is already gone", async () => {
-    stubApi({
+    stubSettings({
       "GET /api/me": me,
       "GET /api/appointments": noPast,
       "DELETE /api/me": () => problem("UNAUTHORIZED", 401),
@@ -275,7 +282,7 @@ describe("SettingsView delete account", () => {
   });
 
   it("leaves the account alone when the patient keeps it", async () => {
-    const calls = stubApi({ "GET /api/me": me, "GET /api/appointments": noPast });
+    const calls = stubSettings({ "GET /api/me": me, "GET /api/appointments": noPast });
     renderWithIntl(<SettingsView features={features} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
@@ -285,8 +292,36 @@ describe("SettingsView delete account", () => {
     expect(calls.some((c) => c.key === "DELETE /api/me")).toBe(false);
   });
 
+  it("says the governorates did not load instead of showing two empty pickers", async () => {
+    stubSettings({
+      "GET /api/me": me,
+      "GET /api/places": () => problem("INTERNAL_ERROR", 500),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    expect(
+      await screen.findByText(
+        "The governorates could not be loaded. Check your connection and try again.",
+      ),
+    ).toBeTruthy();
+    // The rest of the page still works: the name block and the account block are there.
+    expect(screen.getByRole("heading", { name: "Account" })).toBeTruthy();
+  });
+
+  it("keeps the pickers quiet when the governorates do load", async () => {
+    stubSettings({
+      "GET /api/me": me,
+      "GET /api/places": () =>
+        Response.json([{ id: "g1", name: "Cairo", cities: [{ id: "c1", name: "Nasr City" }] }]),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    expect(await screen.findByRole("option", { name: "Cairo" })).toBeTruthy();
+    expect(screen.queryByText(/governorates could not be loaded/)).toBeNull();
+  });
+
   it("carries the clinic's own wording about which visits are cancelled", async () => {
-    stubApi({ "GET /api/me": me, "GET /api/appointments": noPast });
+    stubSettings({ "GET /api/me": me, "GET /api/appointments": noPast });
     renderWithIntl(<SettingsView features={features} />, "ar");
 
     fireEvent.click(await screen.findByRole("button", { name: "حذف حسابي" }));
