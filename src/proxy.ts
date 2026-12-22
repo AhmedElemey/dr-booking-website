@@ -22,6 +22,13 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip API routes, Next internals and files with an extension.
-  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+  // Skip API routes, Next internals, files with an extension, and the two printed short links (`/c/{slug}` and
+  // `/d/{slug}`). The short links are route handlers at the app root and answer in the visitor's own language; the
+  // locale negotiation here would rewrite `/c/x` to `/ar/c/x`, which is not a route, so a printed code would 404.
+  matcher: "/((?!api|trpc|_next|_vercel|c/|d/|.*\\..*).*)",
 };
+
+/** Whether this path goes through the proxy above. The matcher is the rule, so the test asks it directly. */
+export function matchedByProxy(pathname: string): boolean {
+  return new RegExp(`^${config.matcher}$`).test(pathname);
+}

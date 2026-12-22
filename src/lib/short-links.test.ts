@@ -6,6 +6,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { GET as clinicLink } from "@/app/c/[slug]/route";
 import { GET as doctorLink } from "@/app/d/[slug]/route";
 import { resetMockState } from "@/lib/api/mock/backend";
+import { resetFeaturesCache } from "@/lib/features";
 import { preferredLocale, shortLinkTarget } from "@/lib/short-links";
 
 // The printed links are the website's own URLs, so the visitor's language and the slug lookup both have to work
@@ -14,7 +15,11 @@ beforeAll(() => {
   process.env.MOCK_API = "1";
 });
 
-beforeEach(() => resetMockState());
+beforeEach(() => {
+  resetMockState();
+  resetFeaturesCache();
+  delete process.env.MOCK_FEATURES;
+});
 
 function printedLink(kind: "clinic" | "doctor", slug: string, headers: Record<string, string> = {}) {
   const request = new Request(`https://drbooking.example/${kind === "clinic" ? "c" : "d"}/${slug}`, {
@@ -59,6 +64,20 @@ describe("a printed short link", () => {
     expect(clinic.headers.get("location")).toBeNull();
     expect(doctor.status).toBe(404);
     expect(doctor.headers.get("location")).toBeNull();
+    // A code on a wall gets a page that says so, in both languages, not a blank screen.
+    const body = await clinic.text();
+    expect(body).toContain("لم يعد يعمل");
+    expect(body).toContain("This link no longer works");
+  });
+
+  it("opens in Arabic while the English switch is off, whatever the browser asks for", async () => {
+    process.env.MOCK_FEATURES = JSON.stringify({ englishLanguage: false });
+    resetFeaturesCache();
+
+    const response = await printedLink("clinic", "moonlight", { "accept-language": "en-GB" });
+
+    // The proxy sends every /en request back to /ar while English is off, so the printed link does not take that hop.
+    expect(response.headers.get("location")).toBe("/ar/clinics/moonlight");
   });
 
   it("lands on a page the website actually serves", async () => {
@@ -80,6 +99,8 @@ describe("the language a printed link opens in", () => {
     expect(preferredLocale(undefined, "ar-EG,ar;q=0.9")).toBe("ar");
     expect(preferredLocale(undefined, "fr-FR,fr;q=0.9")).toBe("ar");
     expect(preferredLocale(null, null)).toBe("ar");
+    // English off: Arabic, whatever the visitor saved or the browser asks for.
+    expect(preferredLocale("en", "en-US", false)).toBe("ar");
     // A cookie holding something that is not a language the site serves is not a choice.
     expect(preferredLocale("de", "en")).toBe("en");
   });

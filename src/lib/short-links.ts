@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/api/errors";
+import { getFeatures } from "@/lib/features";
 
 import { routing, type Locale } from "@/i18n/routing";
 
@@ -25,7 +26,11 @@ export function isLocale(value: string | null | undefined): value is Locale {
 export function preferredLocale(
   saved: string | null | undefined,
   acceptLanguage: string | null,
+  englishEnabled = true,
 ): Locale {
+  // With the English switch off the site serves Arabic only, and the proxy already sends every `/en…` request back to
+  // `/ar…`. Choosing English here would make a printed link take that second hop, so it is not chosen at all.
+  if (!englishEnabled) return routing.defaultLocale;
   if (isLocale(saved)) return saved;
   for (const part of (acceptLanguage ?? "").split(",")) {
     const tag = part.split(";")[0]?.trim().toLowerCase() ?? "";
@@ -70,16 +75,21 @@ export async function shortLinkResponse(
   request: Request,
   exists: (locale: Locale, slug: string) => Promise<unknown>,
 ): Promise<Response> {
+  const features = await getFeatures();
   const locale = preferredLocale(
     savedLocale(request),
     request.headers.get("accept-language"),
+    features.englishLanguage,
   );
 
   try {
     await exists(locale, slug);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
-      return new Response(null, { status: 404 });
+      return new Response(GONE, {
+        status: 404,
+        headers: { "content-type": "text/html; charset=utf-8" },
+      });
     }
     throw error;
   }
@@ -89,3 +99,18 @@ export async function shortLinkResponse(
     headers: { Location: shortLinkTarget(kind, slug, locale) },
   });
 }
+
+// Someone scanning a code gets a page, not a blank: the same message in both languages, in the language they read.
+const GONE = `<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الصفحة غير موجودة</title>
+<body style="font-family:system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;text-align:center">
+<main style="padding:24px;max-width:32rem">
+<h1 style="font-size:1.25rem">هذا الرابط لم يعد يعمل.</h1>
+<p>العيادة أو الطبيب اللي بيشير له اللينك مش موجود دلوقتي.</p>
+<p lang="en" dir="ltr" style="color:#555">This link no longer works: the clinic or doctor it points to is not here.</p>
+</main>
+</body>
+</html>`;
