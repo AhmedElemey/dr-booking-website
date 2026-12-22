@@ -61,23 +61,63 @@ export type BookingInput = {
 
 export type Fetcher = typeof fetch;
 
+/**
+ * A database timeout answers `503 SERVICE_BUSY` with `Retry-After` (#276). A read comes back by itself, because a
+ * patient refreshing a list gains nothing from doing it by hand; a write never retries, because a timeout can hide a
+ * commit that did land, so the patient is told the service is busy and decides for himself.
+ */
+const BUSY_READ_ATTEMPTS = 3;
+const BUSY_MAX_WAIT_MS = 15_000;
+const BUSY_DEFAULT_WAIT_MS = 1_000;
+
+/**
+ * How long this answer asks a read to wait before it comes back, or null when it is not a `SERVICE_BUSY` refusal or
+ * asks for longer than the site will hold the page (`Retry-After` above the cap: give up rather than stall).
+ */
+async function busyWaitMs(res: Response): Promise<number | null> {
+  if (res.status !== 503) return null;
+  let code: unknown;
+  try {
+    code = ((await res.clone().json()) as { code?: unknown }).code;
+  } catch {
+    return null;
+  }
+  if (code !== "SERVICE_BUSY") return null;
+  const header = res.headers.get("Retry-After")?.trim();
+  if (!header) return BUSY_DEFAULT_WAIT_MS;
+  const seconds = /^\d+$/.test(header) ? Number(header) : NaN;
+  if (!Number.isFinite(seconds)) return BUSY_DEFAULT_WAIT_MS;
+  const wait = seconds * 1000;
+  return wait <= BUSY_MAX_WAIT_MS ? wait : null;
+}
+
 export function createApiClient(locale: string, fetcher: Fetcher = fetch) {
   async function call<T>(
     path: string,
     init: { method?: string; body?: unknown } = {},
   ): Promise<T> {
-    const res = await fetcher(`/api${path}`, {
-      method: init.method ?? "GET",
-      credentials: "same-origin",
-      cache: "no-store",
-      headers: {
-        Accept: "application/json",
-        "Accept-Language": locale,
-        ...(init.body !== undefined ? { "Content-Type": "application/json" } : {}),
-      },
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
-    });
-    return parseResponse<T>(res);
+    const method = init.method ?? "GET";
+    for (let attempt = 1; ; attempt += 1) {
+      const res = await fetcher(`/api${path}`, {
+        method,
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+          "Accept-Language": locale,
+          ...(init.body !== undefined ? { "Content-Type": "application/json" } : {}),
+        },
+        body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      });
+      if (method === "GET" && attempt < BUSY_READ_ATTEMPTS) {
+        const wait = await busyWaitMs(res);
+        if (wait !== null) {
+          await new Promise((resolve) => setTimeout(resolve, wait));
+          continue;
+        }
+      }
+      return parseResponse<T>(res);
+    }
   }
 
   return {

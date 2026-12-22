@@ -444,6 +444,7 @@
     "PHONE_IN_USE": "This phone number belongs to another type of account.",
     "BOOKING_LIMIT": "You have reached the limit of upcoming bookings, or already have a visit with this doctor that day.",
     "RATE_LIMITED": "Too many attempts. Please wait a moment and try again.",
+    "SERVICE_BUSY": "The service is busy right now. Please try again in a few seconds.",
     "INTERNAL_ERROR": "Something went wrong on our side. Please try again shortly.",
     "NETWORK_ERROR": "We could not reach the server. Check your connection and try again.",
     "UNKNOWN": "Something went wrong. Please try again.",

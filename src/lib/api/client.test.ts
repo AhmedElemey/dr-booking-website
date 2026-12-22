@@ -42,6 +42,47 @@ describe("createApiClient", () => {
     );
   });
 
+  it("brings a read back by itself after a 503 SERVICE_BUSY, waiting what Retry-After asks", async () => {
+    const busy = () =>
+      Response.json({ code: "SERVICE_BUSY", status: 503 }, { status: 503, headers: { "Retry-After": "0" } });
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(busy())
+      .mockResolvedValueOnce(Response.json({ items: [], page: 1, pageSize: 50, totalCount: 0 })) as unknown as typeof fetch;
+
+    const page = await createApiClient("ar", fetcher).listAppointments("upcoming");
+
+    expect(page.totalCount).toBe(0);
+    expect((fetcher as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(2);
+  });
+
+  it("never brings a write back by itself: a busy booking is the patient's call", async () => {
+    const fetcher = fakeFetch(
+      Response.json({ code: "SERVICE_BUSY", status: 503 }, { status: 503, headers: { "Retry-After": "0" } }),
+    );
+
+    const error = await createApiClient("ar", fetcher)
+      .bookAppointment({ slotId: "s1" })
+      .catch((e) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.code).toBe("SERVICE_BUSY");
+    expect((fetcher as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
+  });
+
+  it("gives up instead of holding the page when Retry-After asks for longer than the site waits", async () => {
+    const fetcher = fakeFetch(
+      Response.json({ code: "SERVICE_BUSY", status: 503 }, { status: 503, headers: { "Retry-After": "60" } }),
+    );
+
+    const error = await createApiClient("ar", fetcher)
+      .listAppointments("upcoming")
+      .catch((e) => e);
+
+    expect(error.code).toBe("SERVICE_BUSY");
+    expect((fetcher as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
+  });
+
   it("surfaces API problems as ApiError", async () => {
     const fetcher = fakeFetch(
       Response.json({ code: "SLOT_TAKEN", detail: "taken" }, { status: 409 }),
