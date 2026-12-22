@@ -28,6 +28,8 @@ export const ERROR_CODES = [
   "COUPON_NOT_STARTED",
   "COUPON_EXHAUSTED",
   "COUPON_ALREADY_USED",
+  // A coupon that only works on a patient's first booking: the site says so under the field (Ahmed, Dec 22, 2026).
+  "COUPON_FIRST_BOOKING_ONLY",
   "ALREADY_REVIEWED",
   "NOT_REVIEWABLE",
   "PAYMENT_NOT_ALLOWED",
@@ -159,6 +161,7 @@ export const COUPON_CODES = [
   "COUPON_NOT_STARTED",
   "COUPON_EXHAUSTED",
   "COUPON_ALREADY_USED",
+  "COUPON_FIRST_BOOKING_ONLY",
 ] as const;
 
 export type CouponCode = (typeof COUPON_CODES)[number];
@@ -176,6 +179,8 @@ const COUPON_REASONS = [
   "PerPatientLimit",
   "NotApplicable",
   "NoPrice",
+  // A clinic or platform coupon that only works on a patient's first booking (backend #287).
+  "FirstBookingOnly",
 ] as const;
 
 /** Translation key (under `Coupon.reason`) for a refused coupon, from a `reason` or a `COUPON_INVALID` error. */
