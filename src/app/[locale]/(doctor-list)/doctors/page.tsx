@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookingUnavailable } from "@/components/booking-unavailable";
 import { CityField } from "@/components/city-field";
 import { DoctorCard } from "@/components/doctor-card";
+import { FavoritesProvider } from "@/components/favorites";
 import { btnPrimary, btnSecondary, card, container, inputClass, labelClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api/errors";
@@ -18,6 +19,7 @@ import {
   searchDoctors,
 } from "@/lib/api/server";
 import { getFeatures, pricesVisible } from "@/lib/features";
+import { signedIn } from "@/lib/gates";
 import { catalogAccess, redirectToLogin } from "@/lib/gates";
 import { formatNumber } from "@/lib/datetime";
 import { placeLabels } from "@/lib/places";
@@ -123,6 +125,7 @@ export default async function DoctorsPage({
   if (access === "login") redirectToLogin(locale);
 
   const features = await getFeatures();
+  const hasAccount = features.favoriteDoctors ? await signedIn() : false;
   const { multiBranch } = features;
   // Prices the clinic shows at all; a doctor who hides his own reads «السعر عند العيادة» (item 15).
   const showPriceAtClinic = pricesVisible(features);
@@ -176,6 +179,7 @@ export default async function DoctorsPage({
   );
 
   return (
+    <FavoritesProvider enabled={features.favoriteDoctors} signedIn={hasAccount}>
     <main className={`${container} py-10`}>
       <h1 className="mb-6 text-3xl font-bold">{t("title")}</h1>
 
@@ -305,7 +309,12 @@ export default async function DoctorsPage({
             </div>
           ) : (
             results.items.map((doctor) => (
-              <DoctorCard key={doctor.id} doctor={doctor} showPriceAtClinic={showPriceAtClinic} />
+              <DoctorCard
+                key={doctor.id}
+                doctor={doctor}
+                showPriceAtClinic={showPriceAtClinic}
+                favorite={features.favoriteDoctors ? { signedIn: hasAccount } : undefined}
+              />
             ))
           )}
 
@@ -339,5 +348,6 @@ export default async function DoctorsPage({
         </section>
       </div>
     </main>
+    </FavoritesProvider>
   );
 }

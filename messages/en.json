@@ -648,7 +648,8 @@
     "family": "Family",
     "waitingList": "Waiting list",
     "records": "My records",
-    "settings": "Settings"
+    "settings": "Settings",
+    "favorites": "Favourite doctors"
   },
   "Records": {
     "metaTitle": "My records",
@@ -726,5 +727,17 @@
     "placeSaved": "Your area is saved",
     "savePlace": "Save area",
     "placesUnavailable": "The governorates could not be loaded. Check your connection and try again."
+  },
+  "Favorites": {
+    "title": "Favourite doctors",
+    "metaTitle": "Favourite doctors",
+    "add": "Add to favourites",
+    "remove": "Remove from favourites",
+    "book": "Book",
+    "empty": "No favourite doctors yet. Tap the heart on any doctor you like.",
+    "loading": "Loading…",
+    "loadFailed": "We could not load your favourites. Please try again.",
+    "saveFailed": "We could not save this doctor. Try again in a moment.",
+    "dismiss": "Dismiss"
   }
 }

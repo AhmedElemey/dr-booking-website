@@ -362,3 +362,16 @@ export type DoctorSearchParams = {
   page?: number;
   pageSize?: number;
 };
+
+/** A doctor the patient saved (F9). The fee follows the catalog's own rule, so it can be null. */
+export type FavoriteDoctor = {
+  doctorId: string;
+  slug: string;
+  name: string;
+  photoUrl: string | null;
+  specialtyName: string;
+  clinicSlug: string;
+  clinicName: string;
+  consultationFeeEgp: number | null;
+  savedAt: string;
+};

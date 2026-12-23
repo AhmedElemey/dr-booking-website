@@ -38,6 +38,7 @@ export function AccountNav({ features }: { features: Partial<Features> }) {
   const items: Item[] = [
     { href: "/account/appointments", label: t("appointments") },
     ...(features.familyAccounts ? [{ href: "/account/family", label: t("family") }] : []),
+    ...(features.favoriteDoctors ? [{ href: "/account/favorites", label: t("favorites") }] : []),
     ...(ownData.waitingList ? [{ href: "/account/waiting-list", label: t("waitingList") }] : []),
     ...(ownData.records ? [{ href: "/account/records", label: t("records") }] : []),
     // Settings is not a feature: name, phone and account deletion live there.

@@ -23,6 +23,7 @@
     "waitingList": false,
     "manualReview": false,
     "familyAccounts": false,
+    "favoriteDoctors": false,
     "whatsappReminders": false,
     "onlinePayments": false,
     "insurance": false,
