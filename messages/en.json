@@ -743,5 +743,12 @@
     "loadFailed": "We could not load your favourites. Please try again.",
     "saveFailed": "We could not save this doctor. Try again in a moment.",
     "dismiss": "Dismiss"
+  },
+  "Seo": {
+    "specialtyTitle": "{name} doctors",
+    "specialtyDescription": "Doctors who practise {name}, bookable online, with their slots and clinic addresses.",
+    "regionTitle": "Doctors in {name}",
+    "regionDescription": "Doctors in {name}, bookable online, with their slots and clinic addresses.",
+    "empty": "No doctors here yet. Try another specialty or area."
   }
 }
