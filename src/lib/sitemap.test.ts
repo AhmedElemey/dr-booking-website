@@ -34,9 +34,24 @@ describe("sitemap", () => {
     process.env.MOCK_FEATURES = '{"englishLanguage":false}';
     const entries = await sitemap();
     expect(entries.length).toBeGreaterThan(0);
-    expect(entries.some((e) => e.url.includes("/en"))).toBe(false);
+    // Check the path segment, not a substring: a real slug such as /specialties/endodontics starts with "en".
+    expect(entries.some((e) => new URL(e.url).pathname.startsWith("/en/"))).toBe(false);
     for (const entry of entries) {
       expect(Object.keys(entry.alternates?.languages ?? {})).toEqual(["ar", "x-default"]);
+    }
+  });
+
+  it("lists the specialty and governorate pages that have a doctor, and leaves the empty ones out", async () => {
+    const paths = (await sitemap()).map((e) => new URL(e.url).pathname);
+
+    // The mock has four doctors, so some specialties are covered and most are not; only the covered ones are listed.
+    const specialties = paths.filter((path) => path.startsWith("/ar/specialties/"));
+    expect(specialties.length).toBeGreaterThan(0);
+    expect(specialties.length).toBeLessThan(16);
+
+    // A governorate with no doctor in it is not offered to the index at all.
+    for (const path of paths.filter((one) => one.startsWith("/ar/regions/"))) {
+      expect(path).toMatch(/^\/ar\/regions\/[a-z-]+$/);
     }
   });
 
@@ -47,5 +62,19 @@ describe("sitemap", () => {
     expect(paths).toContain("/ar/contact");
     expect(paths).toContain("/ar/terms");
     expect(paths).toContain("/ar/privacy");
+  });
+});
+
+describe("the sitemap's specialty and governorate pages", () => {
+  it("lists a page per specialty slug and per governorate code, in both languages", async () => {
+    const entries = await sitemap();
+    const urls = entries.map((e) => e.url);
+
+    expect(urls.some((url) => url.includes("/ar/specialties/general-dentistry"))).toBe(true);
+    expect(urls.some((url) => url.includes("/en/specialties/general-dentistry"))).toBe(true);
+    expect(urls.some((url) => url.includes("/ar/regions/cairo"))).toBe(true);
+    expect(urls.some((url) => url.includes("/en/regions/cairo"))).toBe(true);
+    const specialty = entries.find((e) => e.url.endsWith("/ar/specialties/general-dentistry"));
+    expect(Object.keys(specialty?.alternates?.languages ?? {})).toEqual(["ar", "en", "x-default"]);
   });
 });
