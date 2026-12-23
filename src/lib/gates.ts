@@ -32,6 +32,11 @@ async function hasSession(): Promise<boolean> {
   return Boolean(jar.get(ACCESS_COOKIE)?.value || jar.get(REFRESH_COOKIE)?.value);
 }
 
+/** Whether the visitor holds a session: a favourite needs an account, and a signed-out tap goes to sign-in. */
+export async function signedIn(): Promise<boolean> {
+  return hasSession();
+}
+
 /** Access for doctor search and profile pages. Reads cookies only when guest browsing is off. */
 export async function catalogAccess(): Promise<Access> {
   const features = await getFeatures();

@@ -5,6 +5,7 @@ import { cityLabel } from "@/lib/cities";
 import { formatEgp, formatPlain } from "@/lib/datetime";
 import type { DoctorSummary } from "@/lib/api/types";
 
+import { FavoriteButton } from "./favorites";
 import { RatingBadge } from "./stars";
 import { btnPrimary, btnSecondary, card } from "./ui";
 import { VideoBadge } from "./video-join";
@@ -67,10 +68,13 @@ export function VerifiedBadge({ label }: { label: string }) {
 export function DoctorCard({
   doctor,
   showPriceAtClinic = false,
+  favorite,
 }: {
   doctor: DoctorSummary;
   /** The clinic shows prices, so a doctor with no fee shown hides it himself: say where the price is. */
   showPriceAtClinic?: boolean;
+  /** Passed only where the favourites feature is on: the heart then sits next to the name. */
+  favorite?: { signedIn: boolean };
 }) {
   const t = useTranslations("Doctors");
   const locale = useLocale();
@@ -88,6 +92,7 @@ export function DoctorCard({
             {doctor.name}
           </Link>
           {doctor.verified ? <VerifiedBadge label={t("verified")} /> : null}
+          {favorite ? <FavoriteButton doctorId={doctor.id} signedIn={favorite.signedIn} /> : null}
         </h3>
         <p className="text-sm font-medium text-accent">{doctor.specialty.name}</p>
         {doctor.rating ? <RatingBadge rating={doctor.rating} /> : null}

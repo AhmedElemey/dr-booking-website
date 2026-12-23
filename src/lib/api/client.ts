@@ -5,6 +5,7 @@ import type {
   CouponCheck,
   FamilyMember,
   FamilyMemberInput,
+  FavoriteDoctor,
   MyRecords,
   OtpVerifyResult,
   Paged,
@@ -221,6 +222,14 @@ export function createApiClient(locale: string, fetcher: Fetcher = fetch) {
       }),
     getDoctorReviews: (doctor: string, page = 1) =>
       call<Paged<Review>>(`/doctors/${encodeURIComponent(doctor)}/reviews?page=${page}`),
+
+    // Favourite doctors (F9). Saving twice answers the row already saved, and removing one that is gone is still fine,
+    // so the screen can call these without checking first.
+    listFavorites: () => call<FavoriteDoctor[]>("/me/favorites"),
+    addFavorite: (doctorId: string) =>
+      call<FavoriteDoctor>(`/me/favorites/${encodeURIComponent(doctorId)}`, { method: "POST", body: {} }),
+    removeFavorite: (doctorId: string) =>
+      call<void>(`/me/favorites/${encodeURIComponent(doctorId)}`, { method: "DELETE" }),
 
     // Video consultation
     getVideoAccess: (id: string) => call<VideoAccess>(`/appointments/${id}/video`),

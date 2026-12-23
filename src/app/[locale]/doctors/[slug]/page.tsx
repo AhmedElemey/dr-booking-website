@@ -4,12 +4,14 @@ import { notFound } from "next/navigation";
 
 import { BookingUnavailable } from "@/components/booking-unavailable";
 import { DoctorAvatar, VerifiedBadge } from "@/components/doctor-card";
+import { FavoritesProvider, FavoriteButton } from "@/components/favorites";
 import { ReviewsList } from "@/components/reviews-list";
 import { RatingBadge } from "@/components/stars";
 import { VideoBadge } from "@/components/video-join";
 import { btnPrimary, card, container } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { cityLabel } from "@/lib/cities";
+import { signedIn } from "@/lib/gates";
 import { ApiError } from "@/lib/api/errors";
 import { getDoctor, getDoctorReviews, getDoctorSlots } from "@/lib/api/server";
 import {
@@ -92,6 +94,9 @@ export default async function DoctorProfilePage({
   // Prices the clinic shows at all. A price the API leaves out while this is true belongs to a doctor who hides his
   // own prices, and the page says «السعر عند العيادة» instead of leaving the line empty (item 15).
   const showPriceAtClinic = pricesVisible(features);
+  // Favourites (F9): the switch is the clinic's, and a heart needs an account - a signed-out visitor is sent to sign in.
+  const favoriteEnabled = Boolean(features.favoriteDoctors);
+  const hasAccount = favoriteEnabled ? await signedIn() : false;
   // The API already omits phase-2 fields for a switched-off feature; this keeps the page honest if it does not.
   const doctor = {
     ...doctorData,
@@ -120,6 +125,7 @@ export default async function DoctorProfilePage({
       : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${clinic.name} ${clinic.address}`)}`;
 
   return (
+    <FavoritesProvider enabled={favoriteEnabled} signedIn={hasAccount}>
     <main className={`${container} py-10`}>
       <script
         type="application/ld+json"
@@ -149,6 +155,7 @@ export default async function DoctorProfilePage({
               <h1 className="flex flex-wrap items-center gap-2 text-3xl font-extrabold">
                 {doctor.name}
                 {doctor.verified ? <VerifiedBadge label={doctors("verified")} /> : null}
+                {favoriteEnabled ? <FavoriteButton doctorId={doctor.id} signedIn={hasAccount} /> : null}
               </h1>
               <p className="text-lg font-medium text-accent">{doctor.specialty.name}</p>
               <p className="text-muted">
@@ -310,5 +317,6 @@ export default async function DoctorProfilePage({
         </aside>
       </div>
     </main>
+    </FavoritesProvider>
   );
 }
