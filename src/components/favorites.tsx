@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
+import { ApiError } from "@/lib/api/errors";
 import { Link } from "@/i18n/navigation";
 
 import { useApiClient } from "./use-api";
@@ -12,6 +13,9 @@ type FavoritesState = {
   saved: Set<string>;
   toggle: (doctorId: string) => Promise<void>;
   loaded: boolean;
+  /** The API's own sentence for a refusal the patient should read (409 favourites full, a doctor no longer listed). */
+  error: string | null;
+  dismissError: () => void;
 };
 
 const FavoritesContext = createContext<FavoritesState | null>(null);
@@ -31,11 +35,14 @@ export function FavoritesProvider({
   children: React.ReactNode;
 }) {
   const api = useApiClient();
+  const t = useTranslations("Favorites");
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [loaded, setLoaded] = useState(false);
-  // A tap that lands before the list arrives must not be undone by the list arriving: the fetch only fills the state
-  // while the patient has not touched it.
-  const touched = useRef(false);
+  // A tap that lands before the list arrives must not be undone by the list arriving. The list is merged in, not
+  // applied over the top: every doctor the patient has already tapped keeps the state the tap gave it, and the rest
+  // take the server's.
+  const touched = useRef<Set<string>>(new Set());
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!enabled || !signedIn) return;
@@ -43,7 +50,12 @@ export function FavoritesProvider({
     api
       .listFavorites()
       .then((rows) => {
-        if (!cancelled && !touched.current) setSaved(new Set(rows.map((row) => row.doctorId)));
+        if (cancelled) return;
+        setSaved((prev) => {
+          const next = new Set(rows.map((row) => row.doctorId));
+          touched.current.forEach((id) => (prev.has(id) ? next.add(id) : next.delete(id)));
+          return next;
+        });
       })
       .catch(() => undefined)
       .finally(() => {
@@ -55,10 +67,13 @@ export function FavoritesProvider({
   }, [api, enabled, signedIn]);
 
   // The heart answers at once and the request follows; a refusal puts it back, so the button never claims a save the
-  // server did not take.
+  // server did not take. A refused save says why: the 101st favourite answers 409 with the MSA sentence the patient is
+  // meant to read. A 404 on removal is not a failure - a double tap or a second tab has already removed it - so it is
+  // taken as success rather than flipping the heart back to saved.
   const toggle = useCallback(
     async (doctorId: string) => {
-      touched.current = true;
+      touched.current.add(doctorId);
+      setError(null);
       const wasSaved = saved.has(doctorId);
       const flip = (on: boolean) =>
         setSaved((prev) => {
@@ -71,15 +86,40 @@ export function FavoritesProvider({
       try {
         if (wasSaved) await api.removeFavorite(doctorId);
         else await api.addFavorite(doctorId);
-      } catch {
+      } catch (err) {
+        if (wasSaved && err instanceof ApiError && err.status === 404) return;
         flip(wasSaved);
+        if (err instanceof ApiError) setError(err.detail ?? err.message);
+        else setError(t("saveFailed"));
       }
     },
-    [api, saved],
+    [api, saved, t],
   );
 
-  const value = useMemo(() => ({ enabled, saved, toggle, loaded }), [enabled, saved, toggle, loaded]);
-  return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
+  const dismissError = useCallback(() => setError(null), []);
+
+  const value = useMemo(
+    () => ({ enabled, saved, toggle, loaded, error, dismissError }),
+    [enabled, saved, toggle, loaded, error, dismissError],
+  );
+  return (
+    <FavoritesContext.Provider value={value}>
+      {children}
+      {error ? (
+        <div
+          role="status"
+          className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-lg bg-black/85 px-4 py-3 text-sm text-white shadow-lg"
+        >
+          <div className="flex items-start gap-3">
+            <p className="flex-1">{error}</p>
+            <button type="button" onClick={dismissError} className="text-xs text-white/70 hover:text-white">
+              {t("dismiss")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </FavoritesContext.Provider>
+  );
 }
 
 /** The heart. Absent when the feature is off; a link to sign-in for a visitor with no account. */

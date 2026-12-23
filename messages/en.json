@@ -736,6 +736,8 @@
     "book": "Book",
     "empty": "No favourite doctors yet. Tap the heart on any doctor you like.",
     "loading": "Loading…",
-    "loadFailed": "We could not load your favourites. Please try again."
+    "loadFailed": "We could not load your favourites. Please try again.",
+    "saveFailed": "We could not save this doctor. Try again in a moment.",
+    "dismiss": "Dismiss"
   }
 }

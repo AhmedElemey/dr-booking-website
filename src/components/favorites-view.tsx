@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { ApiError } from "@/lib/api/errors";
 import { Link } from "@/i18n/navigation";
 import type { FavoriteDoctor } from "@/lib/api/types";
 
@@ -33,7 +34,9 @@ export function FavoritesView() {
     setRows(before.filter((row) => row.doctorId !== doctorId));
     try {
       await api.removeFavorite(doctorId);
-    } catch {
+    } catch (err) {
+      // A 404 means it is already gone - a double click or the same list open in another tab - so the row stays removed.
+      if (err instanceof ApiError && err.status === 404) return;
       setRows(before);
     }
   }
