@@ -49,3 +49,17 @@ describe("sitemap", () => {
     expect(paths).toContain("/ar/privacy");
   });
 });
+
+describe("the sitemap's specialty and governorate pages", () => {
+  it("lists a page per specialty slug and per governorate code, in both languages", async () => {
+    const entries = await sitemap();
+    const urls = entries.map((e) => e.url);
+
+    expect(urls.some((url) => url.includes("/ar/specialties/general-dentistry"))).toBe(true);
+    expect(urls.some((url) => url.includes("/en/specialties/general-dentistry"))).toBe(true);
+    expect(urls.some((url) => url.includes("/ar/regions/cairo"))).toBe(true);
+    expect(urls.some((url) => url.includes("/en/regions/cairo"))).toBe(true);
+    const specialty = entries.find((e) => e.url.endsWith("/ar/specialties/general-dentistry"));
+    expect(Object.keys(specialty?.alternates?.languages ?? {})).toEqual(["ar", "en", "x-default"]);
+  });
+});

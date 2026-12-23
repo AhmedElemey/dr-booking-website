@@ -396,7 +396,7 @@ function localized<T extends { ar: string; en: string }>(value: T, lang: Lang) {
 
 function specialtyDto(id: string, lang: Lang) {
   const sp = specialties.find((x) => x.id === id)!;
-  return { id: sp.id, name: localized(sp.name, lang) };
+  return { id: sp.id, name: localized(sp.name, lang), slug: sp.slug };
 }
 
 /** The clinic a doctor works at; the first demo clinic is the fallback. */
@@ -729,6 +729,12 @@ export async function handleMockRequest(
   }
   if (method === "GET" && root === "cities") {
     return Response.json(distinctClinicField("city", lang));
+  }
+  if (method === "GET" && root === "places") {
+    return Response.json([
+      { id: "g1", code: "cairo", name: localized({ ar: "القاهرة", en: "Cairo" }, lang), nameAr: "القاهرة", nameEn: "Cairo", cities: [] },
+      { id: "g2", code: "giza", name: localized({ ar: "الجيزة", en: "Giza" }, lang), nameAr: "الجيزة", nameEn: "Giza", cities: [] },
+    ]);
   }
   if (method === "GET" && root === "regions") {
     return Response.json(distinctClinicField("region", lang));

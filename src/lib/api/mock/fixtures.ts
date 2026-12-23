@@ -6,23 +6,23 @@ export const MOCK_TIMEZONE = "Africa/Cairo";
 
 type Bilingual = { ar: string; en: string };
 
-export const specialties: { id: string; name: Bilingual }[] = [
-  { id: "a1000000-0000-4000-8000-000000000001", name: { ar: "طب الأسنان العام", en: "General Dentistry" } },
-  { id: "a1000000-0000-4000-8000-000000000002", name: { ar: "تقويم الأسنان", en: "Orthodontics" } },
-  { id: "a1000000-0000-4000-8000-000000000003", name: { ar: "أسنان الأطفال", en: "Pediatric Dentistry" } },
-  { id: "a1000000-0000-4000-8000-000000000004", name: { ar: "علاج الجذور", en: "Endodontics" } },
-  { id: "a1000000-0000-4000-8000-000000000005", name: { ar: "تجميل الأسنان", en: "Cosmetic Dentistry" } },
-  { id: "a1000000-0000-4000-8000-000000000006", name: { ar: "جراحة الفم", en: "Oral Surgery" } },
-  { id: "a1000000-0000-4000-8000-000000000101", name: { ar: "الباطنة", en: "Internal Medicine" } },
-  { id: "a1000000-0000-4000-8000-000000000102", name: { ar: "طب الأطفال", en: "Pediatrics" } },
-  { id: "a1000000-0000-4000-8000-000000000103", name: { ar: "الجلدية", en: "Dermatology" } },
-  { id: "a1000000-0000-4000-8000-000000000104", name: { ar: "النساء والتوليد", en: "Obstetrics and Gynecology" } },
-  { id: "a1000000-0000-4000-8000-000000000105", name: { ar: "العظام", en: "Orthopedics" } },
-  { id: "a1000000-0000-4000-8000-000000000106", name: { ar: "الأنف والأذن والحنجرة", en: "Ear, Nose and Throat" } },
-  { id: "a1000000-0000-4000-8000-000000000107", name: { ar: "العيون", en: "Ophthalmology" } },
-  { id: "a1000000-0000-4000-8000-000000000108", name: { ar: "القلب", en: "Cardiology" } },
-  { id: "a1000000-0000-4000-8000-000000000109", name: { ar: "الطب النفسي", en: "Psychiatry" } },
-  { id: "a1000000-0000-4000-8000-000000000110", name: { ar: "المسالك البولية", en: "Urology" } },
+export const specialties: { id: string; name: Bilingual; slug: string }[] = [
+  { id: "a1000000-0000-4000-8000-000000000001", name: { ar: "طب الأسنان العام", en: "General Dentistry" , slug: "general-dentistry" } },
+  { id: "a1000000-0000-4000-8000-000000000002", name: { ar: "تقويم الأسنان", en: "Orthodontics" , slug: "orthodontics" } },
+  { id: "a1000000-0000-4000-8000-000000000003", name: { ar: "أسنان الأطفال", en: "Pediatric Dentistry" , slug: "pediatric-dentistry" } },
+  { id: "a1000000-0000-4000-8000-000000000004", name: { ar: "علاج الجذور", en: "Endodontics" , slug: "endodontics" } },
+  { id: "a1000000-0000-4000-8000-000000000005", name: { ar: "تجميل الأسنان", en: "Cosmetic Dentistry" , slug: "cosmetic-dentistry" } },
+  { id: "a1000000-0000-4000-8000-000000000006", name: { ar: "جراحة الفم", en: "Oral Surgery" , slug: "oral-surgery" } },
+  { id: "a1000000-0000-4000-8000-000000000101", name: { ar: "الباطنة", en: "Internal Medicine" , slug: "internal-medicine" } },
+  { id: "a1000000-0000-4000-8000-000000000102", name: { ar: "طب الأطفال", en: "Pediatrics" , slug: "pediatrics" } },
+  { id: "a1000000-0000-4000-8000-000000000103", name: { ar: "الجلدية", en: "Dermatology" , slug: "dermatology" } },
+  { id: "a1000000-0000-4000-8000-000000000104", name: { ar: "النساء والتوليد", en: "Obstetrics and Gynecology" , slug: "obstetrics-and-gynecology" } },
+  { id: "a1000000-0000-4000-8000-000000000105", name: { ar: "العظام", en: "Orthopedics" , slug: "orthopedics" } },
+  { id: "a1000000-0000-4000-8000-000000000106", name: { ar: "الأنف والأذن والحنجرة", en: "Ear, Nose and Throat" , slug: "ear-nose-and-throat" } },
+  { id: "a1000000-0000-4000-8000-000000000107", name: { ar: "العيون", en: "Ophthalmology" , slug: "ophthalmology" } },
+  { id: "a1000000-0000-4000-8000-000000000108", name: { ar: "القلب", en: "Cardiology" , slug: "cardiology" } },
+  { id: "a1000000-0000-4000-8000-000000000109", name: { ar: "الطب النفسي", en: "Psychiatry" , slug: "psychiatry" } },
+  { id: "a1000000-0000-4000-8000-000000000110", name: { ar: "المسالك البولية", en: "Urology" , slug: "urology" } },
 ];
 
 export type MockClinic = {
