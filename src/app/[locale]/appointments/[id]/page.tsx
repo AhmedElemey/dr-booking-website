@@ -4,7 +4,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AppointmentDetail } from "@/components/appointment-detail";
 import { BookingUnavailable } from "@/components/booking-unavailable";
 import { container } from "@/components/ui";
-import { getFeatures } from "@/lib/features";
+import { clinicConfig } from "@/lib/clinic-config";
+import { getClinicFeatures, getFeatures } from "@/lib/features";
 import { bookingAccess } from "@/lib/gates";
 import { parsePaymentReturn } from "@/lib/payments";
 import { pageMetadata } from "@/lib/seo";
@@ -34,6 +35,8 @@ export default async function AppointmentPage({
 
   if ((await bookingAccess()) !== "open") return <BookingUnavailable />;
   const features = await getFeatures();
+  // The follow-up on a visit follows the clinic's own switch, not the deployment-wide one.
+  const clinicFeatures = await getClinicFeatures(clinicConfig.console.clinicId);
 
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(await searchParams)) {
@@ -49,6 +52,7 @@ export default async function AppointmentPage({
         id={id}
         selfService={features.patientSelfService}
         features={features}
+        clinicFeatures={clinicFeatures}
         paymentReturn={parsePaymentReturn(query)}
       />
     </main>

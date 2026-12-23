@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/i18n/navigation", async (importOriginal) => ({
@@ -7,9 +7,9 @@ vi.mock("@/i18n/navigation", async (importOriginal) => ({
 }));
 
 import type { Appointment } from "@/lib/api/types";
-import { renderWithIntl } from "@/test/render";
+import { renderWithIntl, stubApi } from "@/test/render";
 
-import { AppointmentCard } from "./appointments-view";
+import { AppointmentCard, AppointmentsView } from "./appointments-view";
 
 const appointment: Appointment = {
   id: "a1",
@@ -25,13 +25,18 @@ const appointment: Appointment = {
   followUpOn: "2099-01-16",
 };
 
-function card(overrides: Partial<Appointment>, features = { followUpVisits: true }) {
+function card(
+  overrides: Partial<Appointment>,
+  features = { followUpVisits: true },
+  clinicFeatures: { followUpVisits?: boolean } = {},
+) {
   return (
     <AppointmentCard
       appointment={{ ...appointment, ...overrides }}
       future={false}
       selfService
       features={features}
+      clinicFeatures={clinicFeatures}
       onChanged={() => {}}
     />
   );
@@ -60,6 +65,35 @@ describe("F4.5 the follow-up date on a visit", () => {
 
     expect(screen.queryByTestId("follow-up")).toBeNull();
     expect(screen.queryByText("Follow-up")).toBeNull();
+  });
+
+  // B18: the deployment-wide switch is the default, but the clinic's own switch decides for a visit.
+  it("shows the follow-up on a past visit with the deployment switch off and the clinic's switch on", () => {
+    renderWithIntl(card({ status: "Completed" }, { followUpVisits: false }, { followUpVisits: true }));
+
+    expect(screen.getByTestId("follow-up").textContent).toContain("Friday, 16 January 2099");
+  });
+
+  it("hides the follow-up when the clinic's switch is off, even with the deployment switch on", () => {
+    renderWithIntl(card({}, { followUpVisits: true }, { followUpVisits: false }));
+
+    expect(screen.queryByTestId("follow-up")).toBeNull();
+  });
+
+  it("carries the clinic's switch down to the cards on the page", async () => {
+    stubApi({
+      "GET /api/me": () =>
+        Response.json({ id: "u1", phone: "+201012345678", fullName: "Ahmed", role: "Patient" }),
+      "GET /api/appointments": (url: string) =>
+        Response.json({ items: url.includes("scope=upcoming") ? [] : [appointment], page: 1, pageSize: 50, totalCount: 1 }),
+    });
+    renderWithIntl(
+      <AppointmentsView features={{ followUpVisits: false }} clinicFeatures={{ followUpVisits: true }} />,
+    );
+
+    // The past tab is where the follow-up on a finished visit is read.
+    fireEvent.click(await screen.findByRole("tab", { name: "Past" }));
+    expect((await screen.findByTestId("follow-up")).textContent).toContain("Friday, 16 January 2099");
   });
 
   it("shows the cancelled state, not a follow-up date, on a cancelled visit", () => {

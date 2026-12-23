@@ -5,7 +5,8 @@ import { AccountNav } from "@/components/account-nav";
 import { AppointmentsView } from "@/components/appointments-view";
 import { BookingUnavailable } from "@/components/booking-unavailable";
 import { container } from "@/components/ui";
-import { getFeatures } from "@/lib/features";
+import { clinicConfig } from "@/lib/clinic-config";
+import { getClinicFeatures, getFeatures } from "@/lib/features";
 import { bookingAccess } from "@/lib/gates";
 import { pageMetadata } from "@/lib/seo";
 
@@ -35,13 +36,19 @@ export default async function AccountAppointmentsPage({
 
   if ((await bookingAccess()) !== "open") return <BookingUnavailable />;
   const features = await getFeatures();
+  // A visit's extras follow the clinic's own switches, not the deployment-wide ones.
+  const clinicFeatures = await getClinicFeatures(clinicConfig.console.clinicId);
   const { patientSelfService } = features;
 
   return (
     <main className={`${container} py-10`}>
       <h1 className="mb-6 text-3xl font-bold">{t("title")}</h1>
       <AccountNav features={features} />
-      <AppointmentsView selfService={patientSelfService} features={features} />
+      <AppointmentsView
+        selfService={patientSelfService}
+        features={features}
+        clinicFeatures={clinicFeatures}
+      />
     </main>
   );
 }

@@ -53,6 +53,28 @@ const slots = {
 };
 
 describe("appointment page: changing a booking", () => {
+  // B18: the deployment-wide switch is the default; the clinic's own switch decides for the visit.
+  it("shows the follow-up the clinic asked for with the deployment switch off", async () => {
+    stubApi({
+      "GET /api/appointments/a1": () =>
+        Response.json({
+          ...pending,
+          status: "Completed",
+          followUpDays: 14,
+          followUpOn: "2099-01-16",
+        }),
+    });
+    renderWithIntl(
+      <AppointmentDetail
+        id="a1"
+        features={{ followUpVisits: false }}
+        clinicFeatures={{ followUpVisits: true }}
+      />,
+    );
+
+    expect((await screen.findByTestId("follow-up")).textContent).toContain("Friday, 16 January 2099");
+  });
+
   it("offers cancel and reschedule on a booking the clinic has not confirmed yet", async () => {
     stubApi({ "GET /api/appointments/a1": () => Response.json(pending) });
     renderWithIntl(<AppointmentDetail id="a1" />);

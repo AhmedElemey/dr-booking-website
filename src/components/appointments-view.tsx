@@ -54,10 +54,13 @@ type View =
 export function AppointmentsView({
   selfService = true,
   features = {},
+  clinicFeatures = {},
 }: {
   selfService?: boolean;
   /** Phase-2 feature switches; every extra on the cards is hidden unless its switch is on. */
   features?: Partial<Features>;
+  /** The switches in force for this clinic, which win over the deployment-wide ones on the cards. */
+  clinicFeatures?: Partial<Features>;
 }) {
   const t = useTranslations("Account");
   const common = useTranslations("Common");
@@ -223,6 +226,7 @@ export function AppointmentsView({
                 future={tab === "upcoming"}
                 selfService={selfService}
                 features={features}
+                clinicFeatures={clinicFeatures}
                 onChanged={(message) => {
                   setFlash(message);
                   reload();
@@ -257,6 +261,7 @@ export function AppointmentCard({
   future,
   selfService,
   features = {},
+  clinicFeatures = {},
   onChanged,
 }: {
   appointment: Appointment;
@@ -264,6 +269,8 @@ export function AppointmentCard({
   future: boolean;
   selfService: boolean;
   features?: Partial<Features>;
+  /** The switches in force for the visit's clinic; they win over the deployment-wide ones. */
+  clinicFeatures?: Partial<Features>;
   onChanged: (message: string) => void;
 }) {
   const t = useTranslations("Account");
@@ -281,6 +288,9 @@ export function AppointmentCard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // A visit's follow-up follows the clinic's own switch; the deployment-wide one is only the default.
+  const showFollowUp = (clinicFeatures.followUpVisits ?? features.followUpVisits) === true;
 
   // The API takes a cancel and a reschedule on a Pending booking too (the visit keeps its slot and
   // stays Pending when it moves), and enforces the two-hour window itself: past it the request comes
@@ -395,7 +405,7 @@ export function AppointmentCard({
             </dd>
           </div>
         ) : null}
-        {features.followUpVisits && appointment.followUpOn && appointment.status !== "Cancelled" ? (
+        {showFollowUp && appointment.followUpOn && appointment.status !== "Cancelled" ? (
           <div data-testid="follow-up">
             <dt className="text-muted">{t("followUp")}</dt>
             <dd className="font-medium">

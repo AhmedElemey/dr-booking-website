@@ -29,11 +29,14 @@ export function AppointmentDetail({
   id,
   selfService = true,
   features = {},
+  clinicFeatures = {},
   paymentReturn,
 }: {
   id: string;
   selfService?: boolean;
   features?: Partial<Features>;
+  /** The switches in force for the clinic; they win over the deployment-wide ones on the card. */
+  clinicFeatures?: Partial<Features>;
   paymentReturn?: ReturnInfo;
 }) {
   const t = useTranslations("Account");
@@ -126,6 +129,7 @@ export function AppointmentDetail({
         future={new Date(appointment.endsAt).getTime() > now}
         selfService={selfService}
         features={features}
+        clinicFeatures={clinicFeatures}
         onChanged={(message) => {
           setFlash(message);
           reload();
