@@ -14,19 +14,43 @@ const DEFAULT_LOCALE = "ar";
 const PAGE_SIZE = 100;
 const MAX_PAGES = 20;
 
-/** The specialty and governorate pages: one per stable key, in both languages. */
+/**
+ * Whether a page has a doctor on it. A specialty or governorate with none still renders for whoever lands on it, but it
+ * does not belong in the sitemap: an indexed page that says "no doctors here yet" costs the site more than it earns.
+ */
+async function hasDoctors(filter: { specialtyId?: string; region?: string }): Promise<boolean> {
+  try {
+    const res = await searchDoctors(DEFAULT_LOCALE, { ...filter, pageSize: 1 });
+    return res.totalCount > 0;
+  } catch {
+    // A page the site cannot check is left out: an entry that leads to an empty page is worse than no entry.
+    return false;
+  }
+}
+
+/** The specialty and governorate pages with at least one doctor, one per stable key, in both languages. */
 async function seoPagePaths(): Promise<string[]> {
   const paths: string[] = [];
   // Each source on its own: an API that answers one and not the other still gets what it can into the sitemap.
   try {
-    const specialties = await getSpecialties(DEFAULT_LOCALE);
-    paths.push(...specialties.filter((one) => one.slug).map((one) => `/specialties/${one.slug}`));
+    const specialties = (await getSpecialties(DEFAULT_LOCALE)).filter((one) => one.slug);
+    const listed = await Promise.all(
+      specialties.map(async (one) =>
+        (await hasDoctors({ specialtyId: one.id })) ? `/specialties/${one.slug}` : null,
+      ),
+    );
+    paths.push(...listed.filter((path): path is string => path !== null));
   } catch {
     // Without the API the sitemap still lists the static pages and the doctors it knows.
   }
   try {
-    const places = await getPlaces(DEFAULT_LOCALE);
-    paths.push(...places.filter((one) => one.code).map((one) => `/regions/${one.code}`));
+    const places = (await getPlaces(DEFAULT_LOCALE)).filter((one) => one.code);
+    const listed = await Promise.all(
+      places.map(async (one) =>
+        (await hasDoctors({ region: one.nameEn })) ? `/regions/${one.code}` : null,
+      ),
+    );
+    paths.push(...listed.filter((path): path is string => path !== null));
   } catch {
     // Same: a page the site cannot list is not a reason to fail the sitemap.
   }
