@@ -395,6 +395,21 @@ export function AppointmentCard({
             </dd>
           </div>
         ) : null}
+        {features.followUpVisits && appointment.followUpOn && appointment.status !== "Cancelled" ? (
+          <div data-testid="follow-up">
+            <dt className="text-muted">{t("followUp")}</dt>
+            <dd className="font-medium">
+              {(appointment.followUpDays ?? 0) > 0
+                ? `${t("followUpAfter", { days: appointment.followUpDays ?? 0 })} — `
+                : ""}
+              {t("followUpOn", { date: formatDateKey(appointment.followUpOn, locale) })}
+              {" · "}
+              <Link href={`/doctors/${appointment.doctor.slug}`} className="underline">
+                {t("bookFollowUp")}
+              </Link>
+            </dd>
+          </div>
+        ) : null}
         {appointment.patientNote ? (
           <div>
             <dt className="text-muted">{t("note")}</dt>
