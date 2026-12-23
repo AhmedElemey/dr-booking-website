@@ -237,7 +237,18 @@
     "dayOverText": "انتهت مواعيد اليوم",
     "fullNameDigitsOnly": "لا يمكن أن يكون الاسم أرقامًا فقط.",
     "priceAtClinic": "السعر عند العيادة",
-    "nameRequiredByServer": "أدخل اسمك قبل تأكيد الحجز."
+    "nameRequiredByServer": "أدخل اسمك قبل تأكيد الحجز.",
+    "referralTitle": "عرفتنا منين؟",
+    "referralHint": "اختياري، ويساعد العيادة تعرف المرضى بيوصلوها إزاي.",
+    "referralSkip": "أفضل ما أقولش",
+    "referral_google": "جوجل",
+    "referral_facebook": "فيسبوك",
+    "referral_instagram": "إنستجرام",
+    "referral_tiktok": "تيك توك",
+    "referral_friend": "صديق أو من العيلة",
+    "referral_doctor": "دكتور تاني",
+    "referral_walk_in": "عديت على العيادة",
+    "referral_other": "حاجة تانية"
   },
   "Login": {
     "phoneLabel": "رقم الموبايل",

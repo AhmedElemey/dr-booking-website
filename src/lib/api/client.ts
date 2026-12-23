@@ -55,6 +55,8 @@ export type BookingInput = {
   mode?: AppointmentMode;
   insurance?: { providerId: string; memberNumber: string };
   couponCode?: string;
+  /** «عرفتنا منين» (F10): one of the backend's fixed codes, and only sent while the clinic's switch is on. */
+  referralSource?: string;
 };
 
 // Browser-side API client. Every call goes to this site's own `/api/*` route

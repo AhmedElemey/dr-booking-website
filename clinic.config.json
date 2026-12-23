@@ -24,6 +24,7 @@
     "manualReview": false,
     "familyAccounts": false,
     "favoriteDoctors": false,
+    "referralSource": false,
     "whatsappReminders": false,
     "onlinePayments": false,
     "insurance": false,

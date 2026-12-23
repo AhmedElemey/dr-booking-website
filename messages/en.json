@@ -237,7 +237,18 @@
     "dayOverText": "No times left today",
     "fullNameDigitsOnly": "A name can't be only numbers.",
     "priceAtClinic": "Price at the clinic",
-    "nameRequiredByServer": "Enter your name before confirming the booking."
+    "nameRequiredByServer": "Enter your name before confirming the booking.",
+    "referralTitle": "How did you hear about us?",
+    "referralHint": "Optional. It helps the clinic know where patients come from.",
+    "referralSkip": "Prefer not to say",
+    "referral_google": "Google",
+    "referral_facebook": "Facebook",
+    "referral_instagram": "Instagram",
+    "referral_tiktok": "TikTok",
+    "referral_friend": "A friend or family",
+    "referral_doctor": "Another doctor",
+    "referral_walk_in": "I passed by the clinic",
+    "referral_other": "Other"
   },
   "Login": {
     "phoneLabel": "Mobile number",
