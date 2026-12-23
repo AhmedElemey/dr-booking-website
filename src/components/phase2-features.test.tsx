@@ -655,7 +655,7 @@ describe("DoctorCard prices", () => {
     id: "d1",
     slug: "amr",
     name: "Dr. Amr Hassan",
-    specialty: { id: "s1", name: "General Dentistry" },
+    specialty: { id: "s1", slug: "general-dentistry", name: "General Dentistry" },
     clinic: { id: "c1", slug: "smile", name: "Smile Care", city: "Cairo" },
     yearsExperience: 8,
     consultationFeeEgp: null as number | null,

@@ -10,7 +10,7 @@ const doctor: DoctorProfile = {
   slug: "sara-hassan",
   name: "Dr. Sara Hassan",
   photoUrl: "https://cdn.example/sara.jpg",
-  specialty: { id: "s1", name: "General Dentistry" },
+  specialty: { id: "s1", slug: "general-dentistry", name: "General Dentistry" },
   clinic: {
     id: "c1", slug: "moonlight",
     name: "Moonlight Dental Center",
