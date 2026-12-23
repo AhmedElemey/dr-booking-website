@@ -20,12 +20,17 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/regions/[code]">): Promise<Metadata> {
   const { locale, code } = await params;
   const governorate = await loadGovernorate(locale, code);
-  const t = await getTranslations({ locale, namespace: "Seo" });
+  // Same rule as the specialty page: a governorate with no doctor is shown to whoever lands on it, not to the index.
+  const [t, doctors] = await Promise.all([
+    getTranslations({ locale, namespace: "Seo" }),
+    searchDoctors(locale, { region: governorate.nameEn, pageSize: 1 }),
+  ]);
   return pageMetadata({
     locale,
     path: seoPagePath("region", code),
     title: t("regionTitle", { name: governorate.name }),
     description: t("regionDescription", { name: governorate.name }),
+    noIndex: doctors.totalCount === 0,
   });
 }
 
