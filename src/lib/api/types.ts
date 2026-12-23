@@ -8,7 +8,7 @@ export type Paged<T> = {
   totalCount: number;
 };
 
-export type Specialty = { id: string; name: string };
+export type Specialty = { id: string; name: string; slug: string };
 
 export type ClinicSummary = {
   id: string;
@@ -327,6 +327,8 @@ export type PlaceCity = {
 /** One governorate with its cities, from `GET /places`. */
 export type PlaceGovernorate = {
   id: string;
+  /** The governorate's stable key ("cairo", "dakahlia"): what a public page addresses it by. */
+  code: string;
   name: string;
   nameAr: string;
   nameEn: string;

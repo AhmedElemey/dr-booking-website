@@ -726,5 +726,12 @@
     "placeSaved": "Your area is saved",
     "savePlace": "Save area",
     "placesUnavailable": "The governorates could not be loaded. Check your connection and try again."
+  },
+  "Seo": {
+    "specialtyTitle": "{name} doctors",
+    "specialtyDescription": "Doctors who practise {name}, bookable on Dr-booking, with their slots and clinic addresses.",
+    "regionTitle": "Doctors in {name}",
+    "regionDescription": "Doctors in {name}, bookable on Dr-booking.",
+    "empty": "No doctors here yet. Try another specialty or area."
   }
 }
