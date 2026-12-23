@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { getPlaces, getSpecialties, searchDoctors } from "@/lib/api/server";
+import { hasDoctors } from "@/lib/seo-links";
 import { activeLocales, getFeatures } from "@/lib/features";
 import { languageAlternates, localizedUrl } from "@/lib/seo";
 
@@ -13,20 +14,6 @@ const BOOKING_PATHS = new Set(["/doctors"]);
 const DEFAULT_LOCALE = "ar";
 const PAGE_SIZE = 100;
 const MAX_PAGES = 20;
-
-/**
- * Whether a page has a doctor on it. A specialty or governorate with none still renders for whoever lands on it, but it
- * does not belong in the sitemap: an indexed page that says "no doctors here yet" costs the site more than it earns.
- */
-async function hasDoctors(filter: { specialtyId?: string; region?: string }): Promise<boolean> {
-  try {
-    const res = await searchDoctors(DEFAULT_LOCALE, { ...filter, pageSize: 1 });
-    return res.totalCount > 0;
-  } catch {
-    // A page the site cannot check is left out: an entry that leads to an empty page is worse than no entry.
-    return false;
-  }
-}
 
 /** The specialty and governorate pages with at least one doctor, one per stable key, in both languages. */
 async function seoPagePaths(): Promise<string[]> {
