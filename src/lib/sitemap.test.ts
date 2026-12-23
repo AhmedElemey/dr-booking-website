@@ -78,3 +78,28 @@ describe("the sitemap's specialty and governorate pages", () => {
     expect(Object.keys(specialty?.alternates?.languages ?? {})).toEqual(["ar", "en", "x-default"]);
   });
 });
+
+describe("the footer's area links", () => {
+  it("lists governorates that have a doctor, each with a code, and never throws", async () => {
+    const { areasWithDoctors } = await import("./seo-links");
+    const areas = await areasWithDoctors("ar");
+    expect(areas.length).toBeGreaterThan(0);
+    for (const area of areas) expect(area.code).toMatch(/^[a-z-]+$/);
+  });
+});
+
+describe("a failing lookup never takes the footer down", () => {
+  it("gives no area links when every search fails, and the footer still renders", async () => {
+    const { vi } = await import("vitest");
+    const server = await import("./api/server");
+    const spy = vi.spyOn(server, "searchDoctors").mockRejectedValue(new Error("backend asleep"));
+    try {
+      const { areasWithDoctors } = await import("./seo-links");
+      expect(await areasWithDoctors("ar")).toEqual([]);
+      // Strict mode (what the cache uses) throws instead, so a half-empty list is never stored.
+      await expect(areasWithDoctors("ar", true)).rejects.toThrow();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});

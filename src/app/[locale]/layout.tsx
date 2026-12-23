@@ -3,7 +3,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooterLoader } from "@/components/site-footer-loader";
 import { SiteHeader } from "@/components/site-header";
 import { directionFor, routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/api/config";
@@ -67,7 +67,7 @@ export default async function LocaleLayout({
           )}
           <SiteHeader features={features} />
           <div className="flex flex-1 flex-col">{children}</div>
-          <SiteFooter features={features} />
+          <SiteFooterLoader features={features} locale={locale} />
         </NextIntlClientProvider>
       </body>
     </html>

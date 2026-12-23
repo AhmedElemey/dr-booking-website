@@ -3,11 +3,20 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { brandName, brandTagline } from "@/lib/clinic-config";
 import { formatPlain } from "@/lib/datetime";
+import type { PlaceGovernorate } from "@/lib/api/types";
 import type { Features } from "@/lib/features";
+import { seoPagePath } from "@/lib/seo-pages";
 
 import { BrandLockup } from "./brand-lockup";
 
-export function SiteFooter({ features }: { features: Pick<Features, "website"> }) {
+export function SiteFooter({
+  features,
+  areas = [],
+}: {
+  features: Pick<Features, "website">;
+  /** The governorates that have a doctor, already filtered by the caller; empty hides the row. */
+  areas?: Pick<PlaceGovernorate, "code" | "name">[];
+}) {
   const t = useTranslations("Footer");
   const locale = useLocale();
   const nav = useTranslations("Nav");
@@ -44,6 +53,18 @@ export function SiteFooter({ features }: { features: Pick<Features, "website"> }
           <Link href="/privacy">{t("privacy")}</Link>
         </FooterColumn>
       </div>
+      {areas.length > 0 ? (
+        <nav aria-label={t("areas")} className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6">
+          <h2 className="mb-3 text-sm font-semibold opacity-90">{t("areas")}</h2>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm opacity-75 [&_a:hover]:underline">
+            {areas.map((area) => (
+              <li key={area.code}>
+                <Link href={seoPagePath("region", area.code)}>{area.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
       <div className="border-t border-white/10 py-5 text-center text-xs opacity-60">
         {t("rights", { year: formatPlain(new Date().getFullYear(), locale) })}
       </div>
