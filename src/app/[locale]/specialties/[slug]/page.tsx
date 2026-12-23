@@ -20,12 +20,18 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/specialties/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
   const specialty = await loadSpecialty(locale, slug);
-  const t = await getTranslations({ locale, namespace: "Seo" });
+  // A specialty with no doctor yet still renders for the person who lands on it, but it is not offered to the index:
+  // an empty page in search results costs the site more than it earns.
+  const [t, doctors] = await Promise.all([
+    getTranslations({ locale, namespace: "Seo" }),
+    searchDoctors(locale, { specialtyId: specialty.id, pageSize: 1 }),
+  ]);
   return pageMetadata({
     locale,
     path: seoPagePath("specialty", slug),
     title: t("specialtyTitle", { name: specialty.name }),
     description: t("specialtyDescription", { name: specialty.name }),
+    noIndex: doctors.totalCount === 0,
   });
 }
 
