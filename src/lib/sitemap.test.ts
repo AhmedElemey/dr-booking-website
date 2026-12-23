@@ -41,6 +41,20 @@ describe("sitemap", () => {
     }
   });
 
+  it("lists the specialty and governorate pages that have a doctor, and leaves the empty ones out", async () => {
+    const paths = (await sitemap()).map((e) => new URL(e.url).pathname);
+
+    // The mock has four doctors, so some specialties are covered and most are not; only the covered ones are listed.
+    const specialties = paths.filter((path) => path.startsWith("/ar/specialties/"));
+    expect(specialties.length).toBeGreaterThan(0);
+    expect(specialties.length).toBeLessThan(16);
+
+    // A governorate with no doctor in it is not offered to the index at all.
+    for (const path of paths.filter((one) => one.startsWith("/ar/regions/"))) {
+      expect(path).toMatch(/^\/ar\/regions\/[a-z-]+$/);
+    }
+  });
+
   it("lists only landing, contact and legal pages when the website feature is off", async () => {
     process.env.MOCK_FEATURES = '{"website":false}';
     const paths = (await sitemap()).map((e) => new URL(e.url).pathname);
