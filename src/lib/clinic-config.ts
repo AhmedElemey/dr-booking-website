@@ -33,10 +33,10 @@ export const FEATURE_KEYS = [
   "recallCampaigns",
   "reports",
   "clinicReports",
-  "noShowRule", "partialRefund",
+  "noShowRule", "partialRefund", "followUpVisits",
 ] as const;
 
-/** The 13 phase-2 features, all off by default; every one hides its screens when off. */
+/** The 15 phase-2 features, all off by default; every one hides its screens when off. */
 export const PHASE2_FEATURE_KEYS = [
   "videoConsultation",
   "waitingList",
@@ -52,6 +52,7 @@ export const PHASE2_FEATURE_KEYS = [
   "promotions",
   "recallCampaigns",
   "reports",
+  "followUpVisits",
 ] as const;
 
 export type FeatureKey = (typeof FEATURE_KEYS)[number];

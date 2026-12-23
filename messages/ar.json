@@ -318,7 +318,11 @@
     "backToList": "العودة إلى مواعيدي",
     "detailTitle": "تفاصيل الموعد",
     "detailMetaTitle": "تفاصيل الموعد",
-    "priceAtClinic": "السعر عند العيادة"
+    "priceAtClinic": "السعر عند العيادة",
+    "followUp": "موعد المتابعة",
+    "followUpAfter": "{days, plural, one {العودة بعد يوم واحد} two {العودة بعد يومين} few {العودة بعد # أيام} many {العودة بعد # يومًا} other {العودة بعد # يوم}}",
+    "followUpOn": "يوم {date}",
+    "bookFollowUp": "احجز موعد المتابعة"
   },
   "About": {
     "metaTitle": "من نحن",

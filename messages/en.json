@@ -318,7 +318,11 @@
     "backToList": "Back to my appointments",
     "detailTitle": "Appointment details",
     "detailMetaTitle": "Appointment details",
-    "priceAtClinic": "Price at the clinic"
+    "priceAtClinic": "Price at the clinic",
+    "followUp": "Follow-up",
+    "followUpAfter": "Back after {days} days",
+    "followUpOn": "on {date}",
+    "bookFollowUp": "Book the follow-up"
   },
   "About": {
     "metaTitle": "About {brand}",

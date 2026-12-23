@@ -152,6 +152,9 @@ export type Appointment = {
   };
   service?: Service | null;
   patientNote?: string | null;
+  /** F4: the doctor's follow-up — the interval he asked for and the clinic-local date it falls on. */
+  followUpDays?: number | null;
+  followUpOn?: string | null;
   cancelledBy?: "Patient" | "Clinic" | null;
   cancelReason?: string | null;
   /** Video consultation feature. */
