@@ -1,13 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { Link } from "@/i18n/navigation";
 
 import { useApiClient } from "./use-api";
 
 type FavoritesState = {
+  enabled: boolean;
   saved: Set<string>;
   toggle: (doctorId: string) => Promise<void>;
   loaded: boolean;
@@ -32,6 +33,9 @@ export function FavoritesProvider({
   const api = useApiClient();
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [loaded, setLoaded] = useState(false);
+  // A tap that lands before the list arrives must not be undone by the list arriving: the fetch only fills the state
+  // while the patient has not touched it.
+  const touched = useRef(false);
 
   useEffect(() => {
     if (!enabled || !signedIn) return;
@@ -39,7 +43,7 @@ export function FavoritesProvider({
     api
       .listFavorites()
       .then((rows) => {
-        if (!cancelled) setSaved(new Set(rows.map((row) => row.doctorId)));
+        if (!cancelled && !touched.current) setSaved(new Set(rows.map((row) => row.doctorId)));
       })
       .catch(() => undefined)
       .finally(() => {
@@ -54,6 +58,7 @@ export function FavoritesProvider({
   // server did not take.
   const toggle = useCallback(
     async (doctorId: string) => {
+      touched.current = true;
       const wasSaved = saved.has(doctorId);
       const flip = (on: boolean) =>
         setSaved((prev) => {
@@ -73,7 +78,7 @@ export function FavoritesProvider({
     [api, saved],
   );
 
-  const value = useMemo(() => ({ saved, toggle, loaded }), [saved, toggle, loaded]);
+  const value = useMemo(() => ({ enabled, saved, toggle, loaded }), [enabled, saved, toggle, loaded]);
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
 }
 
@@ -93,7 +98,7 @@ export function FavoriteButton({ doctorId, signedIn }: { doctorId: string; signe
       </Link>
     );
   }
-  if (!state) return null;
+  if (!state || !state.enabled) return null;
 
   const isSaved = state.saved.has(doctorId);
   return (
