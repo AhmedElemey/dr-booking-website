@@ -83,6 +83,7 @@ describe("account navigation", () => {
     stubApi({
       "GET /api/me/records": () => problem("FEATURE_DISABLED", 403),
       "GET /api/waiting-list": () => problem("FEATURE_DISABLED", 403),
+      "GET /api/me/favorites": () => problem("FEATURE_DISABLED", 403),
     });
     renderWithIntl(<AccountNav features={allOff()} />);
     const nav = screen.getByRole("navigation", { name: "Account" });
@@ -102,16 +103,41 @@ describe("account navigation", () => {
     stubApi({
       "GET /api/me/records": () => Response.json({ entries: [], medicalInfo: null }),
       "GET /api/waiting-list": () => Response.json([]),
+      "GET /api/me/favorites": () => Response.json([]),
     });
     renderWithIntl(<AccountNav features={allOff()} />);
     expect(await screen.findByRole("link", { name: "My records" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Waiting list" })).toBeTruthy();
   });
 
+  // B17: favourites is a per-clinic switch, so the deployment default being off says nothing. The link follows the
+  // endpoint: an answer means the patient has a favourite somewhere, FEATURE_DISABLED means he has not.
+  it("shows the favourites link when the endpoint answers, with the deployment switch off", async () => {
+    stubApi({
+      "GET /api/me/records": () => problem("FEATURE_DISABLED", 403),
+      "GET /api/waiting-list": () => problem("FEATURE_DISABLED", 403),
+      "GET /api/me/favorites": () => Response.json([]),
+    });
+    renderWithIntl(<AccountNav features={allOff()} />);
+    expect(await screen.findByRole("link", { name: "Favourite doctors" })).toBeTruthy();
+  });
+
+  it("hides the favourites link when the endpoint refuses it", async () => {
+    stubApi({
+      "GET /api/me/records": () => problem("FEATURE_DISABLED", 403),
+      "GET /api/waiting-list": () => problem("FEATURE_DISABLED", 403),
+      "GET /api/me/favorites": () => problem("FEATURE_DISABLED", 403),
+    });
+    renderWithIntl(<AccountNav features={allOff()} />);
+    await waitFor(() => expect(screen.getByRole("navigation", { name: "Account" })).toBeTruthy());
+    expect(screen.queryByRole("link", { name: "Favourite doctors" })).toBeNull();
+  });
+
   it("keeps the family entry behind its platform switch", async () => {
     stubApi({
       "GET /api/me/records": () => Response.json({ entries: [], medicalInfo: null }),
       "GET /api/waiting-list": () => Response.json([]),
+      "GET /api/me/favorites": () => Response.json([]),
     });
     renderWithIntl(<AccountNav features={{ ...allOff(), familyAccounts: true }} />);
     const nav = screen.getByRole("navigation", { name: "Account" });

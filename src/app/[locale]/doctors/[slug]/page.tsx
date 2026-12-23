@@ -95,7 +95,8 @@ export default async function DoctorProfilePage({
   // own prices, and the page says «السعر عند العيادة» instead of leaving the line empty (item 15).
   const showPriceAtClinic = pricesVisible(features);
   // Favourites (F9): the switch is the clinic's, and a heart needs an account - a signed-out visitor is sent to sign in.
-  const favoriteEnabled = Boolean(features.favoriteDoctors);
+  // The API answers with the doctor's own clinic (B17); the clinic read stays as the fallback for an older API.
+  const favoriteEnabled = Boolean(doctorData.favoritesEnabled ?? features.favoriteDoctors);
   const hasAccount = favoriteEnabled ? await signedIn() : false;
   // The API already omits phase-2 fields for a switched-off feature; this keeps the page honest if it does not.
   const doctor = {

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { AccountNav } from "@/components/account-nav";
@@ -36,9 +35,9 @@ export default async function AccountFavoritesPage({
 
   if ((await bookingAccess()) !== "open") return <BookingUnavailable />;
   const features = await getFeatures();
-  // The switch is the clinic's: with favouriteDoctors off the endpoints answer FEATURE_DISABLED, so the page is not
-  // there to open.
-  if (!features.favoriteDoctors) notFound();
+  // No notFound on the deployment default: favourites is a per-clinic switch, and the list endpoint answers with the
+  // doctors whose own clinic allows it. A patient with a favourite at one clinic still has a page while the default is
+  // off, and a patient with none sees the empty state (B17).
 
   return (
     <main className={`${container} py-10`}>

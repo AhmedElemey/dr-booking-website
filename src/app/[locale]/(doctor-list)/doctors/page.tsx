@@ -125,7 +125,9 @@ export default async function DoctorsPage({
   if (access === "login") redirectToLogin(locale);
 
   const features = await getFeatures();
-  const hasAccount = features.favoriteDoctors ? await signedIn() : false;
+  // The heart is per doctor: the switch is his clinic's, so the card follows the payload and not the deployment default.
+  // A list can carry doctors from several clinics, some with favourites on and some off.
+  const hasAccount = await signedIn();
   const { multiBranch } = features;
   // Prices the clinic shows at all; a doctor who hides his own reads «السعر عند العيادة» (item 15).
   const showPriceAtClinic = pricesVisible(features);
@@ -179,7 +181,7 @@ export default async function DoctorsPage({
   );
 
   return (
-    <FavoritesProvider enabled={features.favoriteDoctors} signedIn={hasAccount}>
+    <FavoritesProvider enabled={hasAccount} signedIn={hasAccount}>
     <main className={`${container} py-10`}>
       <h1 className="mb-6 text-3xl font-bold">{t("title")}</h1>
 
@@ -313,7 +315,7 @@ export default async function DoctorsPage({
                 key={doctor.id}
                 doctor={doctor}
                 showPriceAtClinic={showPriceAtClinic}
-                favorite={features.favoriteDoctors ? { signedIn: hasAccount } : undefined}
+                favorite={doctor.favoritesEnabled ? { signedIn: hasAccount } : undefined}
               />
             ))
           )}
