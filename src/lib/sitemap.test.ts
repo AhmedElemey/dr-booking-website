@@ -34,7 +34,8 @@ describe("sitemap", () => {
     process.env.MOCK_FEATURES = '{"englishLanguage":false}';
     const entries = await sitemap();
     expect(entries.length).toBeGreaterThan(0);
-    expect(entries.some((e) => e.url.includes("/en"))).toBe(false);
+    // Check the path segment, not a substring: a real slug such as /specialties/endodontics starts with "en".
+    expect(entries.some((e) => new URL(e.url).pathname.startsWith("/en/"))).toBe(false);
     for (const entry of entries) {
       expect(Object.keys(entry.alternates?.languages ?? {})).toEqual(["ar", "x-default"]);
     }
