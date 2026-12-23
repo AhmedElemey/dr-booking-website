@@ -729,9 +729,9 @@
   },
   "Seo": {
     "specialtyTitle": "{name} doctors",
-    "specialtyDescription": "Doctors who practise {name}, bookable on Dr-booking, with their slots and clinic addresses.",
+    "specialtyDescription": "Doctors who practise {name}, bookable online, with their slots and clinic addresses.",
     "regionTitle": "Doctors in {name}",
-    "regionDescription": "Doctors in {name}, bookable on Dr-booking.",
+    "regionDescription": "Doctors in {name}, bookable online, with their slots and clinic addresses.",
     "empty": "No doctors here yet. Try another specialty or area."
   }
 }
