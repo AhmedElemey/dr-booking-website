@@ -25,14 +25,25 @@ export function specialtyHref(specialty: Pick<Specialty, "id" | "slug">): string
   return specialty.slug ? seoPagePath("specialty", specialty.slug) : `/doctors?specialtyId=${specialty.id}`;
 }
 
-/** The governorates the footer links to: those with a stable code and at least one doctor. Never throws. */
-export async function areasWithDoctors(locale: string): Promise<PlaceGovernorate[]> {
+/**
+ * The governorates the footer links to: those with a stable code and at least one doctor. Never throws.
+ * `strict` makes a failed lookup throw instead of dropping the row, so a caller that caches the answer
+ * can refuse to cache a half-empty list.
+ */
+export async function areasWithDoctors(locale: string, strict = false): Promise<PlaceGovernorate[]> {
   let places: PlaceGovernorate[];
   try {
     places = (await getPlaces(locale)).filter((one) => one.code);
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return [];
   }
-  const checks = await Promise.all(places.map((one) => hasDoctors({ region: one.nameEn }, locale)));
+  const checks = await Promise.all(
+    places.map(async (one) => {
+      if (!strict) return hasDoctors({ region: one.nameEn }, locale);
+      const res = await searchDoctors(locale, { region: one.nameEn, pageSize: 1 });
+      return res.totalCount > 0;
+    }),
+  );
   return places.filter((_, index) => checks[index]);
 }

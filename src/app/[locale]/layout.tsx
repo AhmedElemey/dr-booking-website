@@ -3,8 +3,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 
-import { areasWithDoctors } from "@/lib/seo-links";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteFooterLoader } from "@/components/site-footer-loader";
 import { SiteHeader } from "@/components/site-header";
 import { directionFor, routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/api/config";
@@ -47,7 +46,6 @@ export default async function LocaleLayout({
   const features = await getFeatures();
   // Proxy redirects /en/... already; this covers any request that slips past it.
   if (locale === "en" && !features.englishLanguage) redirect("/ar");
-  const areas = features.website && features.guestBrowsing ? await areasWithDoctors(locale) : [];
 
   return (
     <html lang={locale} dir={directionFor(locale)} className="h-full antialiased">
@@ -69,7 +67,7 @@ export default async function LocaleLayout({
           )}
           <SiteHeader features={features} />
           <div className="flex flex-1 flex-col">{children}</div>
-          <SiteFooter features={features} areas={areas} />
+          <SiteFooterLoader features={features} locale={locale} />
         </NextIntlClientProvider>
       </body>
     </html>
