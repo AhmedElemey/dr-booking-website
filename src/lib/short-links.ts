@@ -109,7 +109,7 @@ const GONE = `<!doctype html>
 <body style="font-family:system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;text-align:center">
 <main style="padding:24px;max-width:32rem">
 <h1 style="font-size:1.25rem">هذا الرابط لم يعد يعمل.</h1>
-<p>العيادة أو الطبيب اللي بيشير له اللينك مش موجود دلوقتي.</p>
+<p>العيادة أو الطبيب الذي يشير إليه هذا الرابط غير موجود حاليًا.</p>
 <p lang="en" dir="ltr" style="color:#555">This link no longer works: the clinic or doctor it points to is not here.</p>
 </main>
 </body>
