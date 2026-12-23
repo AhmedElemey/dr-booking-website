@@ -78,3 +78,12 @@ describe("the sitemap's specialty and governorate pages", () => {
     expect(Object.keys(specialty?.alternates?.languages ?? {})).toEqual(["ar", "en", "x-default"]);
   });
 });
+
+describe("the footer's area links", () => {
+  it("lists governorates that have a doctor, each with a code, and never throws", async () => {
+    const { areasWithDoctors } = await import("./seo-links");
+    const areas = await areasWithDoctors("ar");
+    expect(areas.length).toBeGreaterThan(0);
+    for (const area of areas) expect(area.code).toMatch(/^[a-z-]+$/);
+  });
+});

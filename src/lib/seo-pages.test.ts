@@ -45,3 +45,11 @@ describe("the specialty and region pages", () => {
     expect(json).toContain("\\u003c");
   });
 });
+
+describe("links to the specialty and governorate pages", () => {
+  it("sends a specialty tile to its own page, and to the filtered list while it has no slug", async () => {
+    const { specialtyHref } = await import("./seo-links");
+    expect(specialtyHref({ id: "a1", slug: "general-dentistry" })).toBe("/specialties/general-dentistry");
+    expect(specialtyHref({ id: "a1", slug: "" })).toBe("/doctors?specialtyId=a1");
+  });
+});

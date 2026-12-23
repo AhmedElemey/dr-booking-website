@@ -16,6 +16,7 @@ import { getFeatures } from "@/lib/features";
 import { storeLinks } from "@/lib/store-links";
 import { formatEgyptPhone } from "@/lib/phone";
 import { orFallback } from "@/lib/safe";
+import { specialtyHref } from "@/lib/seo-links";
 import { buildOrganizationJsonLd, pageMetadata, serializeJsonLd } from "@/lib/seo";
 
 // Specialties/cities and feature switches come from the API; refresh the static page every minute.
@@ -147,7 +148,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           {specialties.map((specialty) => (
             <li key={specialty.id}>
               <Link
-                href={`/doctors?specialtyId=${specialty.id}`}
+                href={specialtyHref(specialty)}
                 className={`${card} flex h-full min-w-0 items-center gap-3 font-semibold transition-colors hover:border-primary`}
               >
                 <span
