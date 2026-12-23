@@ -209,6 +209,10 @@ describe("request guards", () => {
     expect(isProxiedPath(["places"], "POST")).toBe(false);
     expect(isProxiedPath(["places"], "PUT")).toBe(false);
     expect(isProxiedPath(["places", "p1", "cities"])).toBe(true);
+    // A visit follows its own clinic's switches, so the page reads them; nothing writes them through the site.
+    expect(isProxiedPath(["features"])).toBe(true);
+    expect(isProxiedPath(["features"], "PUT")).toBe(false);
+    expect(isProxiedPath(["features", "x"])).toBe(false);
     // Reporting a clinic is the one call under `clinics/` a patient makes.
     expect(isProxiedPath(["clinics", "smile-care", "reports"], "POST")).toBe(true);
     expect(isProxiedPath(["clinics", "smile-care", "reports"], "GET")).toBe(false);

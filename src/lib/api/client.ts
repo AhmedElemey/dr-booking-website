@@ -1,3 +1,5 @@
+import type { Features } from "../clinic-config";
+
 import { parseResponse } from "./errors";
 import type {
   Appointment,
@@ -155,6 +157,10 @@ export function createApiClient(locale: string, fetcher: Fetcher = fetch) {
       clearPlace?: boolean;
     }) =>
       call<User>("/me", { method: "PUT", body: patch }),
+
+    /** The switches as one clinic has them; the deployment-wide answer cannot show a clinic's own override. */
+    getClinicSwitches: (clinicId: string) =>
+      call<{ features?: Partial<Features> }>(`/features?clinicId=${encodeURIComponent(clinicId)}`),
 
     /** The platform's place list: the governorates and the cities inside them. */
     getPlaces: () => call<PlaceGovernorate[]>("/places"),

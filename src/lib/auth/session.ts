@@ -128,6 +128,10 @@ export function isProxiedPath(segments: string[], method = "GET"): boolean {
   if (segments[0] === "places" && method !== "GET" && method !== "HEAD") {
     return false;
   }
+  // A clinic's switches are read here so a visit can follow its own clinic; the path is one GET and nothing below it.
+  if (segments[0] === "features") {
+    return segments.length === 1 && (method === "GET" || method === "HEAD");
+  }
   // Reporting a clinic is the one call under `clinics/` the browser may make: exactly
   // `POST /clinics/{slug}/reports`, and nothing else there is proxied.
   if (segments[0] === "clinics") {

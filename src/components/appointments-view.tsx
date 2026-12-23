@@ -38,6 +38,7 @@ import {
   labelClass,
 } from "./ui";
 import { useApiClient, useErrorMessage } from "./use-api";
+import { useVisitFeatures } from "./use-visit-features";
 
 type View =
   | { status: "loading" }
@@ -51,12 +52,17 @@ type View =
       past: Appointment[];
     };
 
+const NO_VISITS: Appointment[] = [];
+
 export function AppointmentsView({
   selfService = true,
   features = {},
 }: {
   selfService?: boolean;
-  /** Phase-2 feature switches; every extra on the cards is hidden unless its switch is on. */
+  /**
+   * The deployment-wide switches; every extra on the cards is hidden unless its switch is on. The follow-up asks the
+   * visit's own clinic instead.
+   */
   features?: Partial<Features>;
 }) {
   const t = useTranslations("Account");
@@ -99,6 +105,9 @@ export function AppointmentsView({
   }, [api, errorMessage, reloadKey]);
 
   const reload = useCallback(() => setReloadKey((n) => n + 1), []);
+
+  const list = view.status === "ready" ? view[tab] : NO_VISITS;
+  const visitFeatures = useVisitFeatures(list, features);
 
   async function signOut() {
     try {
@@ -156,8 +165,6 @@ export function AppointmentsView({
       </div>
     );
   }
-
-  const list = tab === "upcoming" ? view.upcoming : view.past;
 
   return (
     <div className="space-y-6">
@@ -222,7 +229,7 @@ export function AppointmentsView({
                 appointment={appointment}
                 future={tab === "upcoming"}
                 selfService={selfService}
-                features={features}
+                features={visitFeatures(appointment)}
                 onChanged={(message) => {
                   setFlash(message);
                   reload();

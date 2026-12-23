@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api/errors";
@@ -16,6 +16,7 @@ import { PaymentReturn } from "./payment-return";
 import { alertError, alertSuccess, btnPrimary, btnSecondary, card } from "./ui";
 import { useNow } from "./use-now";
 import { useApiClient, useErrorMessage } from "./use-api";
+import { useVisitFeatures } from "./use-visit-features";
 
 type View =
   | { status: "loading" }
@@ -64,6 +65,12 @@ export function AppointmentDetail({
       cancelled = true;
     };
   }, [api, errorMessage, id, reloadKey]);
+
+  const shown = view.status === "ready" ? view.appointment : null;
+  const visitFeatures = useVisitFeatures(
+    useMemo(() => (shown ? [shown] : []), [shown]),
+    features,
+  );
 
   if (view.status === "loading") {
     return (
@@ -125,7 +132,7 @@ export function AppointmentDetail({
         appointment={appointment}
         future={new Date(appointment.endsAt).getTime() > now}
         selfService={selfService}
-        features={features}
+        features={visitFeatures(appointment)}
         onChanged={(message) => {
           setFlash(message);
           reload();
