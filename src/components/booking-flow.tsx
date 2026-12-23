@@ -25,6 +25,7 @@ import { formatEgyptPhone } from "@/lib/phone";
 import { ltrTag } from "./ltr-number";
 
 import { CouponField, type CouponState } from "./coupon-field";
+import { REFERRAL_CODES } from "@/lib/referral";
 import { BrandLockup } from "./brand-lockup";
 import { FamilyPicker } from "./family-picker";
 import { LoginPanel } from "./login-panel";
@@ -115,6 +116,8 @@ export function BookingFlow({
   const [user, setUser] = useState<User | null>(null);
   const [serviceId, setServiceId] = useState("");
   const [note, setNote] = useState("");
+  // «عرفتنا منين» (F10): optional, so it starts empty and the booking goes through without it.
+  const [referral, setReferral] = useState("");
   const [fullName, setFullName] = useState("");
   // The server refused a booking because the account has no name, even though this screen had one: the
   // next attempt must write the name to the account even when it matches what the screen already shows.
@@ -242,6 +245,7 @@ export function BookingFlow({
           ? { insurance: { providerId: insuranceId, memberNumber: memberNumber.trim() } }
           : {}),
         ...(features.promotions && coupon.status === "valid" ? { couponCode: coupon.code } : {}),
+        ...(features.referralSource && referral ? { referralSource: referral } : {}),
       };
       const booked = await api.bookAppointment(input);
       setAppointment(booked);
@@ -526,6 +530,28 @@ export function BookingFlow({
 
             {features.promotions ? (
               <CouponField doctorId={doctor.id} serviceId={serviceId || undefined} onChange={setCoupon} />
+            ) : null}
+
+            {features.referralSource ? (
+              <div>
+                <label htmlFor="b-referral" className={labelClass}>
+                  {t("referralTitle")}
+                </label>
+                <p className="mb-1 text-xs text-muted">{t("referralHint")}</p>
+                <select
+                  id="b-referral"
+                  value={referral}
+                  onChange={(e) => setReferral(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="">{t("referralSkip")}</option>
+                  {REFERRAL_CODES.map((code) => (
+                    <option key={code} value={code}>
+                      {t(`referral_${code}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             ) : null}
 
             <div>
