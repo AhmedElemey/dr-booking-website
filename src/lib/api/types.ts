@@ -59,6 +59,11 @@ export type DoctorSummary = {
   insuranceProviders?: Named[];
   /** Doctor verification: the badge is right only while the clinic's switch is on and the approval still matches him. */
   verified?: boolean;
+  /**
+   * The doctor's own clinic's favouriteDoctors switch (B17). The heart follows this, never the deployment default: a
+   * clinic that turned favourites on was showing a heart the API then refused.
+   */
+  favoritesEnabled?: boolean;
 };
 
 export type Clinic = ClinicSummary & {

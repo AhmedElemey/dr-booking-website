@@ -19,7 +19,7 @@ export function AccountNav({ features }: { features: Partial<Features> }) {
   // they exist for the clinic the patient actually goes to. The deployment-wide answer cannot see a clinic
   // override, so these two entries follow the endpoint's own answer: an endpoint that answers means the
   // patient has the feature somewhere, and one that refuses it (FEATURE_DISABLED) means the link is noise.
-  const [ownData, setOwnData] = useState({ records: false, waitingList: false });
+  const [ownData, setOwnData] = useState({ records: false, waitingList: false, favorites: false });
   useEffect(() => {
     let cancelled = false;
     api
@@ -30,6 +30,12 @@ export function AccountNav({ features }: { features: Partial<Features> }) {
       .listWaitingList()
       .then(() => !cancelled && setOwnData((prev) => ({ ...prev, waitingList: true })))
       .catch(() => undefined);
+    // Favourites is a per-clinic switch (B17): the endpoint answers with the doctors whose own clinic allows it, so an
+    // answer means the patient has somewhere to use this link, and FEATURE_DISABLED means he does not.
+    api
+      .listFavorites()
+      .then(() => !cancelled && setOwnData((prev) => ({ ...prev, favorites: true })))
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
@@ -38,7 +44,7 @@ export function AccountNav({ features }: { features: Partial<Features> }) {
   const items: Item[] = [
     { href: "/account/appointments", label: t("appointments") },
     ...(features.familyAccounts ? [{ href: "/account/family", label: t("family") }] : []),
-    ...(features.favoriteDoctors ? [{ href: "/account/favorites", label: t("favorites") }] : []),
+    ...(ownData.favorites ? [{ href: "/account/favorites", label: t("favorites") }] : []),
     ...(ownData.waitingList ? [{ href: "/account/waiting-list", label: t("waitingList") }] : []),
     ...(ownData.records ? [{ href: "/account/records", label: t("records") }] : []),
     // Settings is not a feature: name, phone and account deletion live there.
