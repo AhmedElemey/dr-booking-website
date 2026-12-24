@@ -224,7 +224,7 @@ describe("SlotPicker", () => {
     const options = screen.getAllByRole("option");
 
     fireEvent.click(options[1]);
-    await waitFor(() => expect(screen.getByText("العيادة مغلقة أسبوعيا")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("العيادة مغلقة أسبوعيًا")).toBeTruthy());
     expect(screen.getByText("لا توجد مواعيد متاحة")).toBeTruthy();
 
     fireEvent.click(options[2]);
