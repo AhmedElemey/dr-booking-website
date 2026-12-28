@@ -59,6 +59,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <main>
+      <DoctorSignupBanner enabled={features.clinicSignup} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildOrganizationJsonLd(locale)) }}
@@ -72,7 +73,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           aria-hidden="true"
           className="absolute -bottom-32 start-0 size-96 rounded-full bg-accent/20 blur-3xl"
         />
-        <div className={`${container} relative grid gap-10 py-16 md:grid-cols-[1.2fr_0.8fr] md:py-24`}>
+        <div className={`${container} relative grid gap-10 py-8 md:grid-cols-[1.2fr_0.8fr] md:py-16`}>
           <div className="space-y-6">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium">
               <BrandLogo className="size-5" />
@@ -214,8 +215,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           ))}
         </div>
       </section>
-
-<DoctorSignupBanner enabled={features.clinicSignup} />
 
 {features.mobileApp ? <AppBlock links={storeLinks()} /> : null}
 
