@@ -142,6 +142,11 @@ export function isProxiedPath(segments: string[], method = "GET"): boolean {
       segments.every((s) => s !== "" && s !== "." && s !== ".." && !/[\\/]/.test(s))
     );
   }
+  // The public clinic-signup form (dr-booking-backend#290, CS3): exactly `POST /clinic-signups` and nothing
+  // below it. It writes one pending request for the console to review; the site never reads one back.
+  if (segments[0] === "clinic-signups") {
+    return segments.length === 1 && method === "POST";
+  }
   return (
     segments.length > 0 &&
     PROXIED_ROOTS.has(segments[0]) &&

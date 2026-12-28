@@ -221,6 +221,12 @@ describe("request guards", () => {
     expect(isProxiedPath(["clinics", "smile-care", "reports", "extra"], "POST")).toBe(false);
     expect(isProxiedPath(["clinics", "a/b", "reports"], "POST")).toBe(false);
     expect(isProxiedPath(["clinics", "..", "reports"], "POST")).toBe(false);
+    // The clinic-signup form posts here, and only a POST at the root is proxied.
+    expect(isProxiedPath(["clinic-signups"], "POST")).toBe(true);
+    expect(isProxiedPath(["clinic-signups"])).toBe(false);
+    expect(isProxiedPath(["clinic-signups"], "PUT")).toBe(false);
+    expect(isProxiedPath(["clinic-signups", "extra"], "POST")).toBe(false);
+    expect(isProxiedPath(["clinic-signups", ".."], "POST")).toBe(false);
     const id = "75a6c2f0-1b2d-4e5f-8a9b-0c1d2e3f4a5b";
     expect(isProxiedPath(["payments", id])).toBe(true);
     expect(isProxiedPath(["payments", "return"])).toBe(false);
