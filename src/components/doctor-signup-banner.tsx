@@ -19,6 +19,9 @@ import { useApiClient } from "./use-api";
 export function DoctorSignupBanner({ enabled: serverEnabled }: { enabled: boolean }) {
   const locale = useLocale();
   const isArabic = locale === "ar";
+  const bannerLayout = isArabic
+    ? "flex items-center gap-3 py-3 sm:gap-5 sm:py-5"
+    : "grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-3 py-3 sm:flex sm:items-center sm:gap-5 sm:py-5";
   const t = useTranslations("Signup");
   const api = useApiClient();
   const [visible, setVisible] = useState(false);
@@ -84,7 +87,7 @@ export function DoctorSignupBanner({ enabled: serverEnabled }: { enabled: boolea
     >
       <div aria-hidden="true" className="absolute -start-10 -top-16 size-48 rounded-full bg-white/10" />
       <div aria-hidden="true" className="absolute start-1/3 -bottom-24 size-56 rounded-full bg-[#ffc53d]/20 blur-2xl" />
-      <div className={`${container} relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-3 py-3 sm:flex sm:items-center sm:gap-5 sm:py-5`}>
+      <div className={`${container} relative ${bannerLayout}`}>
         <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white text-[#0f766e] shadow-lg sm:size-16">
           <svg
             viewBox="0 0 24 24"
@@ -109,7 +112,7 @@ export function DoctorSignupBanner({ enabled: serverEnabled }: { enabled: boolea
           </h2>
           <p className="hidden text-sm opacity-90 sm:block">{t("bannerText")}</p>
         </div>
-        <Link href="/register-clinic" className="col-span-2 inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#ffc53d] px-4 text-sm font-extrabold text-[#0f172a] shadow-lg sm:col-auto sm:w-auto sm:px-7 sm:text-base">
+        <Link href="/register-clinic" className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#ffc53d] px-4 text-sm font-extrabold text-[#0f172a] shadow-lg ${isArabic ? "" : "col-span-2 w-full justify-center sm:col-auto sm:w-auto"} sm:px-7 sm:text-base`}>
           {t("bannerCta")}
           <span aria-hidden="true">{isArabic ? "←" : "→"}</span>
         </Link>
