@@ -770,6 +770,7 @@
   },
   "Signup": {
     "bannerTitle": "Are you a doctor? Register your clinic with us.",
+    "bannerForDoctors": "For doctors",
     "bannerText": "Send your clinic's details to join {brand}. We review the request and contact you on your number.",
     "bannerCta": "Register your clinic",
     "metaTitle": "Register your clinic",
