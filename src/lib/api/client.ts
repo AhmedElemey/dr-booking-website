@@ -135,6 +135,8 @@ export function createApiClient(locale: string, fetcher: Fetcher = fetch) {
       });
       return body?.devOtp ?? null;
     },
+    // The proxy adds the patient-session field before it forwards this (lib/auth/auth-proxy.ts): the
+    // website signs a patient in, never a clinic user, even when the number also has a clinic.
     verifyOtp: (phone: string, code: string) =>
       call<OtpVerifyResult>("/auth/otp/verify", {
         method: "POST",

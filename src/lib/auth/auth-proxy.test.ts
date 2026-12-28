@@ -68,6 +68,35 @@ describe("proxyAuth", () => {
     expect((backend.mock.calls[0][1].headers as Headers).get("accept-language")).toBe("en");
   });
 
+  it("asks the API for a patient session on every verify, whatever the browser sent", async () => {
+    const backend = vi.fn().mockResolvedValue(
+      Response.json({ accessToken: "a", refreshToken: "r", expiresIn: 900, user }),
+    );
+
+    await run(
+      "otp/verify",
+      backend,
+      {},
+      JSON.stringify({ phone: "+201012345678", code: "123456" }),
+    );
+    expect(JSON.parse(backend.mock.calls[0][1].body as string)).toMatchObject({
+      phone: "+201012345678",
+      code: "123456",
+      session: "patient",
+    });
+
+    const second = vi.fn().mockResolvedValue(
+      Response.json({ accessToken: "a", refreshToken: "r", expiresIn: 900, user }),
+    );
+    await run(
+      "otp/verify",
+      second,
+      {},
+      JSON.stringify({ phone: "+201012345678", code: "123456", session: "staff" }),
+    );
+    expect(JSON.parse(second.mock.calls[0][1].body as string).session).toBe("patient");
+  });
+
   it("passes API errors through without touching cookies", async () => {
     const backend = vi.fn().mockResolvedValue(
       Response.json({ code: "OTP_INVALID" }, { status: 400 }),
