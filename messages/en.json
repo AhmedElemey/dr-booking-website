@@ -480,7 +480,9 @@
     "COUPON_NOT_STARTED": "This offer has not started yet.",
     "COUPON_EXHAUSTED": "This offer has reached its limit of uses.",
     "COUPON_ALREADY_USED": "You have already used this coupon code.",
-    "COUPON_FIRST_BOOKING_ONLY": "This code is for a first booking only."
+    "COUPON_FIRST_BOOKING_ONLY": "This code is for a first booking only.",
+    "STAFF_ACCOUNT_IN_PATIENT_SESSION": "This number also has a clinic account. To delete the account, contact us on {phone}.",
+    "SESSION_NOT_STAFF": "This action needs a clinic session."
   },
   "ErrorPage": {
     "title": "Something went wrong",
@@ -742,7 +744,9 @@
     "placeNone": "Not set",
     "placeSaved": "Your area is saved",
     "savePlace": "Save area",
-    "placesUnavailable": "The governorates could not be loaded. Check your connection and try again."
+    "placesUnavailable": "The governorates could not be loaded. Check your connection and try again.",
+    "staffTitle": "This number also has a clinic account",
+    "staffBody": "This number also signs in to a clinic, so the site cannot delete the account. Call us on <bdi>{phone}</bdi> or send us a message from the contact page, and we will delete it for you."
   },
   "Favorites": {
     "title": "Favourite doctors",
