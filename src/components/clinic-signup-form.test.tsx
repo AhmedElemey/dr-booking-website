@@ -91,6 +91,38 @@ describe("ClinicSignupForm", () => {
     await waitFor(() => expect(screen.queryByText("We received your request")).toBeNull());
   });
 
+  it("refuses a syndicate number that is not 3 to 20 digits", () => {
+    const calls = stubApi({});
+
+    renderWithIntl(<ClinicSignupForm specialties={specialties} places={places} />);
+    fill();
+    fireEvent.change(screen.getByLabelText("Syndicate registration number"), {
+      target: { value: "12" },
+    });
+    fireEvent.submit(screen.getByRole("button", { name: "Send the request" }).closest("form")!);
+
+    expect(
+      screen.getByText("Enter the registration number in digits only, 3 to 20 digits."),
+    ).toBeTruthy();
+    expect(calls).toHaveLength(0);
+  });
+
+  it("accepts a syndicate number in Arabic-Indic digits and sends Latin ones", async () => {
+    const calls = stubApi({
+      "POST /api/clinic-signups": () => Response.json({ received: true }, { status: 202 }),
+    });
+
+    renderWithIntl(<ClinicSignupForm specialties={specialties} places={places} />);
+    fill();
+    fireEvent.change(screen.getByLabelText("Syndicate registration number"), {
+      target: { value: "١٢٣٤٥٦" },
+    });
+    fireEvent.submit(screen.getByRole("button", { name: "Send the request" }).closest("form")!);
+
+    expect(await screen.findByText("We received your request")).toBeTruthy();
+    expect(JSON.parse(calls[0].init.body as string).syndicateNumber).toBe("123456");
+  });
+
   it("accepts Arabic-Indic digits in the phone", async () => {
     const calls = stubApi({
       "POST /api/clinic-signups": () => Response.json({ received: true }, { status: 202 }),

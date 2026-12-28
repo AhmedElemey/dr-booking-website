@@ -202,6 +202,25 @@ export function resetRefreshCache() {
 
 const FORWARDED_REQUEST_HEADERS = ["accept", "accept-language", "content-type"];
 
+/**
+ * The visitor's own address as the edge saw it, for the one call whose rate limit is per visitor: the
+ * clinic-signup form. The site calls the API from its own server, so without this every visitor shares the
+ * site's address in the API's per-IP limiter. The other paths keep today's behaviour until the API is
+ * configured to trust this proxy.
+ */
+function visitorAddress(headers: Headers): string | null {
+  const real = headers.get("x-real-ip")?.trim();
+  if (real) return real;
+  const chain = headers.get("x-forwarded-for");
+  if (!chain) return null;
+  // The edge appends the address it saw last; anything to its left came from the caller.
+  const parts = chain
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return parts.length > 0 ? parts[parts.length - 1] : null;
+}
+
 export type ProxyRequest = {
   /** Path below `/api/v1`, including the query string. */
   path: string;
@@ -242,6 +261,11 @@ export async function proxyAuthenticated(req: ProxyRequest): Promise<ProxyResult
       if (value) headers.set(name, value);
     }
     if (accessToken) headers.set("authorization", `Bearer ${accessToken}`);
+    // The signup form is limited per visitor; the site's own address would put every visitor in one bucket.
+    if (req.path.startsWith("/clinic-signups")) {
+      const address = visitorAddress(req.headers);
+      if (address) headers.set("x-forwarded-for", address);
+    }
     return req.backend(req.path, {
       method: req.method,
       headers,

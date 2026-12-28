@@ -50,6 +50,7 @@ export function ClinicSignupForm({
   const [note, setNote] = useState("");
   const [missing, setMissing] = useState<FieldName[]>([]);
   const [phoneError, setPhoneError] = useState(false);
+  const [syndicateError, setSyndicateError] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
 
@@ -59,6 +60,7 @@ export function ClinicSignupForm({
     setValues((current) => ({ ...current, [field]: value }));
     setMissing((current) => current.filter((name) => name !== field));
     if (field === "phone") setPhoneError(false);
+    if (field === "syndicateNumber") setSyndicateError(false);
   }
 
   async function submit(event: FormEvent) {
@@ -68,9 +70,14 @@ export function ClinicSignupForm({
     ) as Record<FieldName, string>;
     const blank = (Object.keys(EMPTY) as FieldName[]).filter((field) => !trimmed[field]);
     const phone = normalizeEgyptPhone(toAsciiDigits(trimmed.phone));
+    // The syndicate number is digits only, 3 to 20 of them, the same rule the app applies. Arabic-Indic
+    // digits are accepted and sent as Latin ones.
+    const syndicate = toAsciiDigits(trimmed.syndicateNumber);
+    const syndicateValid = /^\d{3,20}$/.test(syndicate);
     setMissing(blank);
     setPhoneError(!phone && !blank.includes("phone"));
-    if (blank.length > 0 || !phone) return;
+    setSyndicateError(!syndicateValid && !blank.includes("syndicateNumber"));
+    if (blank.length > 0 || !phone || !syndicateValid) return;
 
     setStatus("sending");
     setError(null);
@@ -86,7 +93,7 @@ export function ClinicSignupForm({
         clinicNameEn: trimmed.clinicName,
         governorateId: trimmed.governorateId,
         cityId: trimmed.cityId,
-        syndicateNumber: trimmed.syndicateNumber,
+        syndicateNumber: syndicate,
         ...(note.trim() ? { note: note.trim() } : {}),
       });
       setStatus("sent");
@@ -221,8 +228,8 @@ export function ClinicSignupForm({
         hint={t("syndicateHint")}
         value={values.syndicateNumber}
         onChange={(value) => set("syndicateNumber", value)}
-        invalid={missing.includes("syndicateNumber")}
-        error={t("required")}
+        invalid={missing.includes("syndicateNumber") || syndicateError}
+        error={syndicateError ? t("syndicateInvalid") : t("required")}
         inputMode="numeric"
         dir="ltr"
       />

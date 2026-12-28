@@ -50,6 +50,36 @@ describe("proxyAuthenticated", () => {
     expect(headers.get("cookie")).toBeNull();
   });
 
+  it("sends the visitor's own address with the signup form, and only there", async () => {
+    const backend = vi.fn().mockResolvedValue(json({ received: true }, 202));
+    const headers = new Headers({
+      "x-forwarded-for": "203.0.113.9, 198.51.100.7",
+      "content-type": "application/json",
+    });
+
+    await proxyAuthenticated(
+      request({ backend, path: "/clinic-signups", method: "POST", headers }),
+    );
+    expect((backend.mock.calls[0][1].headers as Headers).get("x-forwarded-for")).toBe("198.51.100.7");
+
+    const other = vi.fn().mockResolvedValue(json({ items: [] }));
+    await proxyAuthenticated(request({ backend: other, headers }));
+    expect((other.mock.calls[0][1].headers as Headers).get("x-forwarded-for")).toBeNull();
+  });
+
+  it("prefers the edge's own address header when it is there", async () => {
+    const backend = vi.fn().mockResolvedValue(json({ received: true }, 202));
+    const headers = new Headers({
+      "x-real-ip": "198.51.100.7",
+      "x-forwarded-for": "203.0.113.9",
+    });
+
+    await proxyAuthenticated(
+      request({ backend, path: "/clinic-signups", method: "POST", headers }),
+    );
+    expect((backend.mock.calls[0][1].headers as Headers).get("x-forwarded-for")).toBe("198.51.100.7");
+  });
+
   it("refreshes once on 401, retries with the new token and reports the new cookies", async () => {
     const backend = vi.fn(async (path: string, init: RequestInit) => {
       if (path === "/auth/refresh") {
