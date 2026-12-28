@@ -194,6 +194,27 @@ describe("SettingsView delete account", () => {
     expect(screen.getByText("Ahmed")).toBeTruthy();
   });
 
+  it("refuses in its own words when the number is also a clinic account (CS0)", async () => {
+    const calls = stubSettings({
+      "GET /api/me": me,
+      "GET /api/appointments": noPast,
+      "DELETE /api/me": () => problem("STAFF_ACCOUNT_IN_PATIENT_SESSION", 409),
+    });
+    renderWithIntl(<SettingsView features={features} />);
+
+    await askToDelete();
+
+    const title = await screen.findByRole("heading", {
+      name: "This number also has a clinic account",
+    });
+    expect(title.parentElement!.textContent).toContain(formatEgyptPhone(clinicConfig.supportPhone));
+    expect(screen.getByRole("link", { name: "Call support" }).getAttribute("href")).toBe(
+      `tel:${clinicConfig.supportPhone}`,
+    );
+    expect(calls.some((c) => c.key === "POST /api/auth/logout")).toBe(false);
+    expect(screen.getByText("Ahmed")).toBeTruthy();
+  });
+
   it("offers another try when the data changed during deletion", async () => {
     let attempts = 0;
     stubSettings({

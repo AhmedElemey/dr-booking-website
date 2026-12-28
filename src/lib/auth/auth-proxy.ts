@@ -6,6 +6,7 @@ import {
   refreshTokens,
   tokenUpdateFrom,
 } from "./session";
+import { withPatientSession } from "./session-kind";
 
 // `app/api/auth/*`: proxies the OTP flow to the API and turns the returned token
 // pair into httpOnly cookies. Tokens are stripped from the body sent to the browser.
@@ -66,10 +67,12 @@ export async function proxyAuth(req: AuthRequest): Promise<ProxyResult> {
     }
 
     case "otp/verify": {
+      // The website only ever signs a patient in: the proxy states the session kind itself, so no
+      // caller can drop it or ask for a staff session (dr-booking-backend#290, CS0).
       const upstream = await req.backend("/auth/otp/verify", {
         method: "POST",
         headers: forwardHeaders(req.headers),
-        body: req.body,
+        body: withPatientSession(req.body),
         cache: "no-store",
       });
       if (!upstream.ok) return { response: passthrough(upstream) };

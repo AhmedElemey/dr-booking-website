@@ -38,6 +38,11 @@ export const ERROR_CODES = [
   "PROVIDER_ERROR",
   "ACCOUNT_DELETE_REQUIRES_SUPPORT",
   "ACCOUNT_DELETE_RETRY",
+  // A number that is also a clinic account, signed in on the site as a patient: the site cannot delete it
+  // (dr-booking-backend#290, CS0). The account is untouched.
+  "STAFF_ACCOUNT_IN_PATIENT_SESSION",
+  // Asking for a clinic token from a patient session (CS0). The site never asks; kept so the code is known.
+  "SESSION_NOT_STAFF",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

@@ -167,6 +167,8 @@ function Settings({
   }
 
   const [deleteStep, setDeleteStep] = useState<DeleteStep>("idle");
+  // Why the delete stopped: the account has history support must look at, or the number is also a clinic account (CS0).
+  const [refusal, setRefusal] = useState<"support" | "staff">("support");
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   async function update(patch: Partial<typeof prefs>) {
@@ -269,6 +271,14 @@ function Settings({
       // Something the patient has to settle with a person (a medical record, a payment, a visit
       // under way). The account is untouched.
       if (err instanceof ApiError && err.code === "ACCOUNT_DELETE_REQUIRES_SUPPORT") {
+        setRefusal("support");
+        setDeleteStep("refused");
+        return;
+      }
+      // The number is also a clinic account (CS0): deleting it here would take the clinic with it, so the
+      // site never does. Same support route, its own words.
+      if (err instanceof ApiError && err.code === "STAFF_ACCOUNT_IN_PATIENT_SESSION") {
+        setRefusal("staff");
         setDeleteStep("refused");
         return;
       }
@@ -545,9 +555,12 @@ function Settings({
         ) : null}
         {deleteStep === "refused" ? (
           <div className="space-y-3 rounded-xl bg-surface-muted p-4">
-            <h3 className="font-bold">{t("supportTitle")}</h3>
+            <h3 className="font-bold">{t(refusal === "staff" ? "staffTitle" : "supportTitle")}</h3>
             <p className="text-sm text-muted">
-              {t.rich("supportBody", { phone: formatEgyptPhone(clinicConfig.supportPhone), bdi: ltrTag })}
+              {t.rich(refusal === "staff" ? "staffBody" : "supportBody", {
+                phone: formatEgyptPhone(clinicConfig.supportPhone),
+                bdi: ltrTag,
+              })}
             </p>
             <div className="flex flex-wrap gap-2">
               <a href={`tel:${dialablePhone()}`} className={btnPrimary}>
