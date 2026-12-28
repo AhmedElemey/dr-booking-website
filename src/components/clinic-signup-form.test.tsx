@@ -21,12 +21,10 @@ const places: PlaceGovernorate[] = [
 ];
 
 function fill() {
-  fireEvent.change(screen.getByLabelText("Doctor's name in Arabic"), { target: { value: "أحمد" } });
-  fireEvent.change(screen.getByLabelText("Doctor's name in English"), { target: { value: "Ahmed" } });
+  fireEvent.change(screen.getByLabelText("Doctor's name"), { target: { value: "أحمد" } });
   fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "01012345678" } });
   fireEvent.change(screen.getByLabelText("Specialty"), { target: { value: "sp1" } });
-  fireEvent.change(screen.getByLabelText("Clinic name in Arabic"), { target: { value: "عيادة" } });
-  fireEvent.change(screen.getByLabelText("Clinic name in English"), { target: { value: "Clinic" } });
+  fireEvent.change(screen.getByLabelText("Clinic name"), { target: { value: "عيادة" } });
   fireEvent.change(screen.getByLabelText("Governorate"), { target: { value: "g1" } });
   fireEvent.change(screen.getByLabelText("City"), { target: { value: "ci1" } });
   fireEvent.change(screen.getByLabelText("Syndicate registration number"), {
@@ -41,7 +39,7 @@ describe("ClinicSignupForm", () => {
     renderWithIntl(<ClinicSignupForm specialties={specialties} places={places} />);
     fireEvent.submit(screen.getByRole("button", { name: "Send the request" }).closest("form")!);
 
-    expect(screen.getAllByText("This field is required.").length).toBeGreaterThan(5);
+    expect(screen.getAllByText("This field is required.").length).toBeGreaterThan(3);
     expect(calls).toHaveLength(0);
   });
 
@@ -71,11 +69,11 @@ describe("ClinicSignupForm", () => {
     expect(calls).toHaveLength(1);
     expect(JSON.parse(calls[0].init.body as string)).toEqual({
       doctorNameAr: "أحمد",
-      doctorNameEn: "Ahmed",
+      doctorNameEn: "أحمد",
       phone: "+201012345678",
       specialtyId: "sp1",
       clinicNameAr: "عيادة",
-      clinicNameEn: "Clinic",
+      clinicNameEn: "عيادة",
       governorateId: "g1",
       cityId: "ci1",
       syndicateNumber: "12345",

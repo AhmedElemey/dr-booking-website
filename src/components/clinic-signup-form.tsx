@@ -12,23 +12,19 @@ import { alertError, btnPrimary, inputClass, labelClass } from "./ui";
 import { useApiClient, useErrorMessage } from "./use-api";
 
 type FieldName =
-  | "doctorNameAr"
-  | "doctorNameEn"
+  | "doctorName"
   | "phone"
   | "specialtyId"
-  | "clinicNameAr"
-  | "clinicNameEn"
+  | "clinicName"
   | "governorateId"
   | "cityId"
   | "syndicateNumber";
 
 const EMPTY: Record<FieldName, string> = {
-  doctorNameAr: "",
-  doctorNameEn: "",
+  doctorName: "",
   phone: "",
   specialtyId: "",
-  clinicNameAr: "",
-  clinicNameEn: "",
+  clinicName: "",
   governorateId: "",
   cityId: "",
   syndicateNumber: "",
@@ -80,12 +76,14 @@ export function ClinicSignupForm({
     setError(null);
     try {
       await api.signupClinic({
-        doctorNameAr: trimmed.doctorNameAr,
-        doctorNameEn: trimmed.doctorNameEn,
+        // One name field: the typed name goes in both languages, and the console corrects the
+        // translation before the clinic is created.
+        doctorNameAr: trimmed.doctorName,
+        doctorNameEn: trimmed.doctorName,
         phone,
         specialtyId: trimmed.specialtyId,
-        clinicNameAr: trimmed.clinicNameAr,
-        clinicNameEn: trimmed.clinicNameEn,
+        clinicNameAr: trimmed.clinicName,
+        clinicNameEn: trimmed.clinicName,
         governorateId: trimmed.governorateId,
         cityId: trimmed.cityId,
         syndicateNumber: trimmed.syndicateNumber,
@@ -118,22 +116,13 @@ export function ClinicSignupForm({
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       <Field
-        id="signup-doctor-name-ar"
-        label={t("doctorNameAr")}
-        value={values.doctorNameAr}
-        onChange={(value) => set("doctorNameAr", value)}
-        invalid={missing.includes("doctorNameAr")}
+        id="signup-doctor-name"
+        label={t("doctorName")}
+        value={values.doctorName}
+        onChange={(value) => set("doctorName", value)}
+        invalid={missing.includes("doctorName")}
         error={t("required")}
         autoComplete="name"
-      />
-      <Field
-        id="signup-doctor-name-en"
-        label={t("doctorNameEn")}
-        value={values.doctorNameEn}
-        onChange={(value) => set("doctorNameEn", value)}
-        invalid={missing.includes("doctorNameEn")}
-        error={t("required")}
-        dir="ltr"
       />
       <Field
         id="signup-phone"
@@ -171,21 +160,12 @@ export function ClinicSignupForm({
       </div>
 
       <Field
-        id="signup-clinic-name-ar"
-        label={t("clinicNameAr")}
-        value={values.clinicNameAr}
-        onChange={(value) => set("clinicNameAr", value)}
-        invalid={missing.includes("clinicNameAr")}
+        id="signup-clinic-name"
+        label={t("clinicName")}
+        value={values.clinicName}
+        onChange={(value) => set("clinicName", value)}
+        invalid={missing.includes("clinicName")}
         error={t("required")}
-      />
-      <Field
-        id="signup-clinic-name-en"
-        label={t("clinicNameEn")}
-        value={values.clinicNameEn}
-        onChange={(value) => set("clinicNameEn", value)}
-        invalid={missing.includes("clinicNameEn")}
-        error={t("required")}
-        dir="ltr"
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
