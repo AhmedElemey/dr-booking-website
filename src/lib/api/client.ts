@@ -3,6 +3,7 @@ import type { Features } from "../clinic-config";
 import { parseResponse } from "./errors";
 import type {
   Appointment,
+  ClinicSignupInput,
   AppointmentMode,
   CouponCheck,
   FamilyMember,
@@ -141,6 +142,13 @@ export function createApiClient(locale: string, fetcher: Fetcher = fetch) {
         body: { phone, code },
       }),
     logout: () => call<{ ok: true }>("/auth/logout", { method: "POST", body: {} }),
+
+    /**
+     * The public clinic-signup request. The API answers 202 `{ received: true }` whatever the phone's
+     * history, so the page can only ever say the request arrived.
+     */
+    signupClinic: (input: ClinicSignupInput) =>
+      call<{ received: true }>("/clinic-signups", { method: "POST", body: input }),
 
     getMe: () => call<User>("/me"),
     // Deletes the signed-in patient's account (204). A 409 ACCOUNT_DELETE_REQUIRES_SUPPORT means the

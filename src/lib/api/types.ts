@@ -348,6 +348,20 @@ export type OtpVerifyResult = {
   user: User;
 };
 
+/** The public clinic-signup form's body (dr-booking-backend#290, CS1). */
+export type ClinicSignupInput = {
+  doctorNameAr: string;
+  doctorNameEn: string;
+  phone: string;
+  specialtyId: string;
+  clinicNameAr: string;
+  clinicNameEn: string;
+  governorateId: string;
+  cityId: string;
+  syndicateNumber: string;
+  note?: string;
+};
+
 /** Raw token response of `POST /auth/otp/verify` and `POST /auth/refresh`. */
 export type TokenResponse = {
   accessToken: string;

@@ -13,7 +13,7 @@ export function SiteFooter({
   features,
   areas = [],
 }: {
-  features: Pick<Features, "website">;
+  features: Pick<Features, "website" | "clinicSignup">;
   /** The governorates that have a doctor, already filtered by the caller; empty hides the row. */
   areas?: Pick<PlaceGovernorate, "code" | "name">[];
 }) {
@@ -46,6 +46,9 @@ export function SiteFooter({
         <FooterColumn title={t("company")}>
           <Link href="/about">{nav("about")}</Link>
           <Link href="/contact">{nav("contact")}</Link>
+          {features.clinicSignup ? (
+            <Link href="/register-clinic">{t("registerClinic")}</Link>
+          ) : null}
         </FooterColumn>
 
         <FooterColumn title={t("legal")}>

@@ -66,7 +66,8 @@
     "appStore": "App Store",
     "googlePlay": "Google Play",
     "forClinics": "Doctor or clinic staff? Manage your schedule in the {brand} dashboard.",
-    "rights": "© {year} {brand}. All rights reserved."
+    "rights": "© {year} {brand}. All rights reserved.",
+    "registerClinic": "Register your clinic"
   },
   "Home": {
     "metaTitle": "{brand}: book your doctor online in Egypt",
@@ -762,5 +763,37 @@
     "regionTitle": "Doctors in {name}",
     "regionDescription": "Doctors in {name}, bookable online, with their slots and clinic addresses.",
     "empty": "No doctors here yet. Try another specialty or area."
+  },
+  "Signup": {
+    "bannerTitle": "Are you a doctor? Register your clinic with us.",
+    "bannerText": "Send your clinic's details to join {brand}. We review the request and contact you on your number.",
+    "bannerCta": "Register your clinic",
+    "metaTitle": "Register your clinic",
+    "metaDescription": "Send your clinic's details to join {brand}. We review the request and contact you on your number.",
+    "title": "Register your clinic",
+    "intro": "Fill in the details below. We review the request and contact you on your number.",
+    "doctorNameAr": "Doctor's name in Arabic",
+    "doctorNameEn": "Doctor's name in English",
+    "clinicNameAr": "Clinic name in Arabic",
+    "clinicNameEn": "Clinic name in English",
+    "phoneLabel": "Mobile number",
+    "phoneHint": "An Egyptian mobile number, for example 010 1234 5678.",
+    "specialty": "Specialty",
+    "governorate": "Governorate",
+    "city": "City",
+    "choose": "Choose",
+    "syndicateNumber": "Syndicate registration number",
+    "syndicateHint": "Digits only. The card is checked after the account is created.",
+    "noteLabel": "Note (optional)",
+    "noteHint": "Anything you want us to know about the clinic.",
+    "consent": "By sending the request you agree to the <privacy>privacy policy</privacy>.",
+    "submit": "Send the request",
+    "sending": "Sending…",
+    "successTitle": "We received your request",
+    "successBody": "We will contact you on your number after the review.",
+    "backHome": "Back to the home page",
+    "required": "This field is required.",
+    "phoneInvalid": "Enter a valid Egyptian mobile number.",
+    "unavailable": "Registration is not available right now. Please try again later."
   }
 }

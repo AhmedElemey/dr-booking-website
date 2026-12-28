@@ -34,6 +34,7 @@ export const FEATURE_KEYS = [
   "recallCampaigns",
   "reports",
   "clinicReports",
+  "clinicSignup",
   "noShowRule", "partialRefund", "followUpVisits",
 ] as const;
 
