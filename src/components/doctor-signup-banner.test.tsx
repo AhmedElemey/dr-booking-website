@@ -71,6 +71,24 @@ describe("DoctorSignupBanner", () => {
     );
   });
 
+  it.each([
+    ["ar", "للأطباء", "←", /نراجع الطلب/],
+    ["en", "For doctors", "→", /We review the request/],
+  ] as const)("uses the %s badge and arrow direction", async (locale, badge, arrow, descriptionPattern) => {
+    stubApi({
+      "GET /api/features": () => Response.json({ features: { clinicSignup: true } }),
+      "GET /api/me": () => problem("UNAUTHORIZED", 401),
+    });
+
+    renderWithIntl(<DoctorSignupBanner enabled={false} />, locale);
+
+    expect(await screen.findByText(badge)).toBeTruthy();
+    expect(screen.getByText(arrow)).toBeTruthy();
+    const description = screen.getByText(descriptionPattern);
+    expect(description.className.split(" ")).toContain("hidden");
+    expect(description.className.split(" ")).toContain("sm:block");
+  });
+
   it("shows for a patient who has never booked", async () => {
     stubApi({
       "GET /api/features": () => Response.json({ features: { clinicSignup: true } }),
