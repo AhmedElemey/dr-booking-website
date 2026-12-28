@@ -8,6 +8,18 @@ function fakeFetch(response: Response) {
 }
 
 describe("createApiClient", () => {
+  it("reads public feature switches through the same-origin API", async () => {
+    const switches = { features: { clinicSignup: true } };
+    const fetcher = fakeFetch(Response.json(switches));
+    const api = createApiClient("ar", fetcher);
+
+    expect(await api.getFeatures()).toEqual(switches);
+    const [url, init] = (fetcher as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(url).toBe("/api/features");
+    expect(init.headers["Accept-Language"]).toBe("ar");
+    expect(init.cache).toBe("no-store");
+  });
+
   it("calls the same-origin proxy with the locale and no token handling", async () => {
     const fetcher = fakeFetch(Response.json({ items: [], page: 1, pageSize: 50, totalCount: 0 }));
     const api = createApiClient("ar", fetcher);

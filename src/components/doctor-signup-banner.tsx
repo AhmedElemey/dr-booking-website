@@ -13,19 +13,29 @@ import { useApiClient } from "./use-api";
 /**
  * «هل أنت طبيب؟ سجّل عيادتك معنا.» — the home-page banner for a doctor who is new to the platform
  * (dr-booking-backend#290, CS3). It decides its own audience in the browser so the home page stays
- * static: a visitor who is not signed in, or a patient who has never booked. The switch comes from the
- * server, so the banner is absent from the HTML while `clinicSignup` is off.
+ * static: a visitor who is not signed in, or a patient who has never booked. The switch is checked in
+ * the browser so a stale server-side fallback cannot keep the banner hidden.
  */
-export function DoctorSignupBanner({ enabled }: { enabled: boolean }) {
+export function DoctorSignupBanner({ enabled: serverEnabled }: { enabled: boolean }) {
   const t = useTranslations("Signup");
   const api = useApiClient();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
     let cancelled = false;
 
     async function decide() {
+      // The server snapshot is only a recheck signal. The browser response is authoritative.
+      setVisible(false);
+      let browserEnabled = false;
+      try {
+        const result = await api.getFeatures();
+        browserEnabled = result.features?.clinicSignup === true;
+      } catch {
+        return;
+      }
+      if (!browserEnabled) return;
+
       let signedOut = false;
       let isPatient = false;
       let hasBookings = false;
@@ -41,13 +51,19 @@ export function DoctorSignupBanner({ enabled }: { enabled: boolean }) {
           }
         }
       } catch (err) {
-        // No session: the visitor the banner is for. Anything else (the API is asleep) hides it
-        // rather than asking a patient who may already have a booking to register a clinic.
+        // No session: the visitor the banner is for. Any other error hides it.
         if (err instanceof ApiError && err.status === 401) signedOut = true;
         else return;
       }
       if (!cancelled) {
-        setVisible(showDoctorSignupBanner({ enabled, signedOut, hasBookings, isPatient }));
+        setVisible(
+          showDoctorSignupBanner({
+            enabled: browserEnabled,
+            signedOut,
+            hasBookings,
+            isPatient,
+          }),
+        );
       }
     }
 
@@ -55,7 +71,7 @@ export function DoctorSignupBanner({ enabled }: { enabled: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [api, enabled]);
+  }, [api, serverEnabled]);
 
   if (!visible) return null;
 
