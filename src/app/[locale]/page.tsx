@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { AppBlock } from "@/components/app-block";
 import { CityField } from "@/components/city-field";
+import { DoctorSignupBanner } from "@/components/doctor-signup-banner";
 import { BrandLogo } from "@/components/logo";
 import { SpecialtyIcon } from "@/components/specialty-icon";
 import { ltrTag } from "@/components/ltr-number";
@@ -213,6 +214,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           ))}
         </div>
       </section>
+
+<DoctorSignupBanner enabled={features.clinicSignup} />
 
 {features.mobileApp ? <AppBlock links={storeLinks()} /> : null}
 

@@ -50,6 +50,36 @@ describe("proxyAuthenticated", () => {
     expect(headers.get("cookie")).toBeNull();
   });
 
+  it("sends the visitor's own address with the signup form, and only there", async () => {
+    const backend = vi.fn().mockResolvedValue(json({ received: true }, 202));
+    const headers = new Headers({
+      "x-forwarded-for": "203.0.113.9, 198.51.100.7",
+      "content-type": "application/json",
+    });
+
+    await proxyAuthenticated(
+      request({ backend, path: "/clinic-signups", method: "POST", headers }),
+    );
+    expect((backend.mock.calls[0][1].headers as Headers).get("x-forwarded-for")).toBe("198.51.100.7");
+
+    const other = vi.fn().mockResolvedValue(json({ items: [] }));
+    await proxyAuthenticated(request({ backend: other, headers }));
+    expect((other.mock.calls[0][1].headers as Headers).get("x-forwarded-for")).toBeNull();
+  });
+
+  it("prefers the edge's own address header when it is there", async () => {
+    const backend = vi.fn().mockResolvedValue(json({ received: true }, 202));
+    const headers = new Headers({
+      "x-real-ip": "198.51.100.7",
+      "x-forwarded-for": "203.0.113.9",
+    });
+
+    await proxyAuthenticated(
+      request({ backend, path: "/clinic-signups", method: "POST", headers }),
+    );
+    expect((backend.mock.calls[0][1].headers as Headers).get("x-forwarded-for")).toBe("198.51.100.7");
+  });
+
   it("refreshes once on 401, retries with the new token and reports the new cookies", async () => {
     const backend = vi.fn(async (path: string, init: RequestInit) => {
       if (path === "/auth/refresh") {
@@ -221,6 +251,12 @@ describe("request guards", () => {
     expect(isProxiedPath(["clinics", "smile-care", "reports", "extra"], "POST")).toBe(false);
     expect(isProxiedPath(["clinics", "a/b", "reports"], "POST")).toBe(false);
     expect(isProxiedPath(["clinics", "..", "reports"], "POST")).toBe(false);
+    // The clinic-signup form posts here, and only a POST at the root is proxied.
+    expect(isProxiedPath(["clinic-signups"], "POST")).toBe(true);
+    expect(isProxiedPath(["clinic-signups"])).toBe(false);
+    expect(isProxiedPath(["clinic-signups"], "PUT")).toBe(false);
+    expect(isProxiedPath(["clinic-signups", "extra"], "POST")).toBe(false);
+    expect(isProxiedPath(["clinic-signups", ".."], "POST")).toBe(false);
     const id = "75a6c2f0-1b2d-4e5f-8a9b-0c1d2e3f4a5b";
     expect(isProxiedPath(["payments", id])).toBe(true);
     expect(isProxiedPath(["payments", "return"])).toBe(false);
