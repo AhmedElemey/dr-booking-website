@@ -25,17 +25,43 @@ const page = (totalCount: number) => ({
 const title = "Are you a doctor? Register your clinic with us.";
 
 describe("DoctorSignupBanner", () => {
-  it("renders nothing while the switch is off, and asks the API nothing", () => {
-    const calls = stubApi({});
+  it("shows when the browser switch is on even if the server snapshot is off", async () => {
+    const calls = stubApi({
+      "GET /api/features": () => Response.json({ features: { clinicSignup: true } }),
+      "GET /api/me": () => problem("UNAUTHORIZED", 401),
+    });
 
     renderWithIntl(<DoctorSignupBanner enabled={false} />);
 
-    expect(screen.queryByText(title)).toBeNull();
-    expect(calls).toHaveLength(0);
+    expect(await screen.findByText(title)).toBeTruthy();
+    expect(calls.map((call) => call.key)).toEqual(["GET /api/features", "GET /api/me"]);
+  });
+
+  it("hides when the browser switch is off even if the server snapshot is on", async () => {
+    const calls = stubApi({
+      "GET /api/features": () => Response.json({ features: { clinicSignup: false } }),
+    });
+
+    renderWithIntl(<DoctorSignupBanner enabled />);
+
+    await waitFor(() => expect(screen.queryByText(title)).toBeNull());
+    expect(calls.map((call) => call.key)).toEqual(["GET /api/features"]);
+  });
+
+  it("hides if the browser switch request fails", async () => {
+    const calls = stubApi({ "GET /api/features": () => problem("SERVICE_BUSY", 503) });
+
+    renderWithIntl(<DoctorSignupBanner enabled />);
+
+    await waitFor(() => expect(screen.queryByText(title)).toBeNull());
+    expect(calls.map((call) => call.key)).toEqual(["GET /api/features"]);
   });
 
   it("shows for a visitor who is not signed in", async () => {
-    stubApi({ "GET /api/me": () => problem("UNAUTHORIZED", 401) });
+    stubApi({
+      "GET /api/features": () => Response.json({ features: { clinicSignup: true } }),
+      "GET /api/me": () => problem("UNAUTHORIZED", 401),
+    });
 
     renderWithIntl(<DoctorSignupBanner enabled />);
 
@@ -47,6 +73,7 @@ describe("DoctorSignupBanner", () => {
 
   it("shows for a patient who has never booked", async () => {
     stubApi({
+      "GET /api/features": () => Response.json({ features: { clinicSignup: true } }),
       "GET /api/me": () => Response.json(patient),
       "GET /api/appointments": () => Response.json(page(0)),
     });
@@ -58,6 +85,7 @@ describe("DoctorSignupBanner", () => {
 
   it("stays away once the patient has a booking", async () => {
     stubApi({
+      "GET /api/features": () => Response.json({ features: { clinicSignup: true } }),
       "GET /api/me": () => Response.json(patient),
       "GET /api/appointments": () => Response.json(page(2)),
     });
@@ -69,6 +97,7 @@ describe("DoctorSignupBanner", () => {
 
   it("stays away from a clinic user", async () => {
     stubApi({
+      "GET /api/features": () => Response.json({ features: { clinicSignup: true } }),
       "GET /api/me": () => Response.json({ ...patient, role: "Doctor" }),
     });
 
@@ -78,7 +107,10 @@ describe("DoctorSignupBanner", () => {
   });
 
   it("stays away when the API is unreachable, rather than asking a patient to register", async () => {
-    stubApi({ "GET /api/me": () => problem("SERVICE_BUSY", 503) });
+    stubApi({
+      "GET /api/features": () => Response.json({ features: { clinicSignup: true } }),
+      "GET /api/me": () => problem("SERVICE_BUSY", 503),
+    });
 
     renderWithIntl(<DoctorSignupBanner enabled />);
 
