@@ -42,3 +42,10 @@ describe("routing", () => {
     }
   });
 });
+
+describe("review reply translation", () => {
+  it("uses the clinic terminology in Arabic and English", () => {
+    expect(ar.Reviews.clinicReply).toBe("رد العيادة");
+    expect(en.Reviews.clinicReply).toBe("Reply from the clinic");
+  });
+});
